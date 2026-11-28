@@ -1490,6 +1490,7 @@ class OmadaOpenApiClient:
     _CONTROLLER_KNOWN_DEVICES_PATH = "/openapi/v1/{controller_id}/devices/known-devices"
     _CONTROLLER_UNKNOWN_DEVICES_PATH = "/openapi/v1/{controller_id}/devices/unknown-devices"
     _CONTROLLER_BATCH_ADOPT_INFO_PATH = "/openapi/v1/{controller_id}/devices/batch/info"
+    _CONTROLLER_SITE_TAG_REFERENCE_PATH = "/openapi/v1/{controller_id}/sites/tags"
     _SITE_RADIUS_USERS_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/profiles/radius-server/users"
     _SITE_ENTITY_PATH = "/openapi/v1/{controller_id}/sites/{site_id}"
     _SITE_SESSION_LIMIT_PATH = (
@@ -2044,6 +2045,9 @@ class OmadaOpenApiClient:
     )
     _SITE_DOCUMENTED_URL_PRESENCE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/url"
+    )
+    _CONTROLLER_SITE_TAG_REFERENCE_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/tags"
     )
     _SITE_PORTAL_DOMAIN_SETTING_STATE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
@@ -3520,6 +3524,8 @@ class OmadaOpenApiClient:
         ("controller_device_access", "GET /v1/controller/settings/device-access"),
         ("controller_device_adoption_tip_summary",
          "GET /v1/controller/device-adoption-tip/summary"),
+        ("controller_site_tag_reference_inventory",
+         "GET /v1/controller/site-tag-references/coverage"),
         ("controller_placed_site_position_coverage",
          "GET /v1/controller/placed-site-position-coverage"),
         ("controller_unplaced_site_position_coverage",
@@ -13674,6 +13680,30 @@ class OmadaOpenApiClient:
             "controller_device_adoption_tip_summary", self._CONTROLLER_ADOPT_TIP_PATH,
             "project_controller_adopt_tip")
 
+    @_track_capability("controller_site_tag_reference_inventory")
+    def read_controller_site_tag_reference_inventory(self) -> dict[str, object]:
+        """Read a bounded tag reference list without exposing names or IDs."""
+        path = self._CONTROLLER_SITE_TAG_REFERENCE_PATH.format(
+            controller_id=self.config.controller_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        rows = payload.get("_site_tag_reference_items")
+        try:
+            from .controller_site_tag_reference_inventory import (
+                ControllerSiteTagReferenceInventoryError,
+                project_site_tag_reference_inventory,
+            )
+        except ImportError:  # direct execution in the image
+            from controller_site_tag_reference_inventory import (
+                ControllerSiteTagReferenceInventoryError,
+                project_site_tag_reference_inventory,
+            )
+        try:
+            projected = project_site_tag_reference_inventory(rows)
+        except ControllerSiteTagReferenceInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "controller_site_tag_reference_inventory",
+                "data": projected}
+
     @_track_capability("controller_placed_site_position_coverage")
     def read_controller_placed_site_position_coverage(self) -> dict[str, object]:
         """Read one fixed controller list and return field-shape counts only."""
@@ -19466,6 +19496,7 @@ class OmadaOpenApiClient:
                                   self._controller_general_settings_request_valid(path) or
                                   self._controller_device_access_request_valid(path) or
                                   self._controller_adopt_tip_request_valid(path) or
+                                  self._controller_site_tag_reference_request_valid(path) or
                                   self._controller_placed_site_position_request_valid(path) or
                                   self._controller_unplaced_site_position_request_valid(path) or
                                   self._controller_client_correction_options_request_valid(path) or
@@ -19746,6 +19777,9 @@ class OmadaOpenApiClient:
         except (json.JSONDecodeError, UnicodeDecodeError, RecursionError, ValueError, OverflowError) as exc:
             raise OpenApiError("openapi_response_invalid") from exc
         if not isinstance(payload, dict):
+            if (isinstance(payload, list)
+                    and self._controller_site_tag_reference_request_valid(path)):
+                return {"_site_tag_reference_items": payload}
             raise OpenApiError("openapi_response_invalid")
         if payload.get("errorCode") in (-1200, -1202):
             raise OpenApiError("openapi_permission_denied",
@@ -19762,6 +19796,8 @@ class OmadaOpenApiClient:
                 upstream_error_code=upstream if isinstance(upstream, int) and
                 not isinstance(upstream, bool) else None,
                 upstream_http_status=status)
+        if self._controller_site_tag_reference_request_valid(path):
+            raise OpenApiError("openapi_response_invalid")
         return payload
 
     def _switch_cable_test_action_path(self, path: str) -> bool:
@@ -21348,6 +21384,10 @@ class OmadaOpenApiClient:
 
     def _controller_adopt_tip_request_valid(self, path: str) -> bool:
         match = self._CONTROLLER_ADOPT_TIP_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _controller_site_tag_reference_request_valid(self, path: str) -> bool:
+        match = self._CONTROLLER_SITE_TAG_REFERENCE_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _controller_placed_site_position_request_valid(self, path: str) -> bool:
