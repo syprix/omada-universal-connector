@@ -340,6 +340,13 @@ truncation marker, so returned counts do not establish server completeness or
 active connections; this reader makes no policy or device-support inference.
 Live support remains unknown.
 
+`omada_site_portal_logout_enabled_coverage` reads the separate fixed
+site-scoped logout-enabled string list. It returns only bounded row and
+string/non-string type counts; it does not expose list values or infer portal
+identity, logout behavior, enforcement, or completeness. Empty, missing,
+malformed, invalid-item, and over-limit responses remain distinguishable. The
+source requires Site Device Manager View Only; live support remains unknown.
+
 A synthetic delivery response with 20 device/stack entries measured 120 tokens
 before and 96 after projection (20% fewer) using `js-tiktoken` 1.0.21 /
 `o200k_base`; serialized payload only.

@@ -1685,6 +1685,18 @@
             "projection": "site-bound HTTP/MCP GET; returns only the validated domain string, including an empty string; does not enforce a source-specific pattern."
           }
         },
+        "site_portal_logout_enabled_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getPortalListWithLogoutEnabled",
+            "tag": "Site Configuration",
+            "permission": "Site Device Manager View Only",
+            "query": "none",
+            "response": "A site-scoped list of strings (result). The response does not identify how each string maps to portal records.",
+            "projection": "Fixed site-bound HTTP/MCP GET; returns only a bounded row count, string/non-string type counts, and missing/malformed/over-limit state. No string values, identifiers, identity claims, enforcement inference, or completeness claim."
+          }
+        },
         "site_radius_user_summary": {
           "documented": true,
           "live_support": "unknown"
@@ -5383,6 +5395,18 @@
             "projection": "site-bound HTTP/MCP GET; returns only the validated domain string, including an empty string; does not enforce a source-specific pattern."
           }
         },
+        "site_portal_logout_enabled_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getPortalListWithLogoutEnabled",
+            "tag": "Site Configuration",
+            "permission": "Site Device Manager View Only",
+            "query": "none",
+            "response": "A site-scoped list of strings (result). The response does not identify how each string maps to portal records.",
+            "projection": "Fixed site-bound HTTP/MCP GET; returns only a bounded row count, string/non-string type counts, and missing/malformed/over-limit state. No string values, identifiers, identity claims, enforcement inference, or completeness claim."
+          }
+        },
         "site_radius_user_summary": {
           "documented": true,
           "live_support": "unknown"
@@ -9033,6 +9057,18 @@
             "query": "none",
             "response": "PortalLogoutConfigOpenApiVO with domain as a string. Two exports also specify a DNS-like pattern; the ER7212PC schema does not and its example permits an empty string.",
             "projection": "site-bound HTTP/MCP GET; returns only the validated domain string, including an empty string; does not enforce a source-specific pattern."
+          }
+        },
+        "site_portal_logout_enabled_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getPortalListWithLogoutEnabled",
+            "tag": "Site Configuration",
+            "permission": "Site Device Manager View Only",
+            "query": "none",
+            "response": "A site-scoped list of strings (result). The response does not identify how each string maps to portal records.",
+            "projection": "Fixed site-bound HTTP/MCP GET; returns only a bounded row count, string/non-string type counts, and missing/malformed/over-limit state. No string values, identifiers, identity claims, enforcement inference, or completeness claim."
           }
         },
         "site_radius_user_summary": {

@@ -3675,6 +3675,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_portal_logout_domain":
                     result = client.read_site_portal_logout_domain(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_portal_logout_enabled_coverage":
+                    result = client.read_site_portal_logout_enabled_coverage(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_portal_domain_setting_state":
                     result = client.read_site_portal_domain_setting_state(
                         registry_bindings["site_ref"])

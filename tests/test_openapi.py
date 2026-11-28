@@ -1748,6 +1748,65 @@ class OpenApiClientTests(unittest.TestCase):
         token.assert_not_called()
         request.assert_not_called()
 
+    def test_site_portal_logout_enabled_coverage_is_fixed_and_redacted(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        path = "/openapi/v1/controller_1/sites/site_1/portals/logout-enabled"
+        connection = self.respond({"errorCode": 0,
+                                   "result": ["private-portal-id", "another-id"]})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection):
+            result = self.client.read_site_portal_logout_enabled_coverage(site_ref)
+        self.assertEqual(connection.calls[0][0:2], ("GET", path))
+        self.assertEqual(result["resource"], "site_portal_logout_enabled_coverage")
+        self.assertEqual(result["data"], {
+            "source_state": "present", "row_count": 2,
+            "string_count": 2, "non_string_count": 0,
+        })
+        self.assertFalse(result["partial"])
+        self.assertNotIn("site_ref", result)
+        self.assertNotIn("private-portal-id", repr(result))
+        self.assertNotIn("another-id", repr(result))
+
+    def test_site_portal_logout_enabled_coverage_distinguishes_empty_missing_invalid_and_limit(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", side_effect=[
+                    {"result": []}, {}, {"result": None}, {"result": ["private", 3]},
+                    {"result": ["private"] * 257},
+                ]):
+            empty = self.client.read_site_portal_logout_enabled_coverage(site_ref)
+            missing = self.client.read_site_portal_logout_enabled_coverage(site_ref)
+            malformed = self.client.read_site_portal_logout_enabled_coverage(site_ref)
+            invalid = self.client.read_site_portal_logout_enabled_coverage(site_ref)
+            over_limit = self.client.read_site_portal_logout_enabled_coverage(site_ref)
+        self.assertEqual(empty["data"]["source_state"], "empty")
+        self.assertFalse(empty["partial"])
+        self.assertEqual(missing["data"]["source_state"], "missing")
+        self.assertEqual(malformed["data"]["source_state"], "malformed")
+        self.assertEqual(invalid["data"]["non_string_count"], 1)
+        self.assertTrue(invalid["partial"])
+        self.assertEqual(over_limit["data"]["source_state"], "over_limit")
+        self.assertEqual(over_limit["data"]["row_count"], 257)
+        self.assertTrue(over_limit["partial"])
+        for result in (empty, missing, malformed, invalid, over_limit):
+            self.assertNotIn("private", repr(result))
+
+    def test_site_portal_logout_enabled_coverage_rejects_unbound_site_and_paths(self) -> None:
+        with patch.object(self.client, "_access_token") as token, \
+                patch.object(self.client, "_request_json") as request:
+            with self.assertRaisesRegex(OpenApiError, "site_ref_unknown"):
+                self.client.read_site_portal_logout_enabled_coverage("b" * 24)
+        token.assert_not_called()
+        request.assert_not_called()
+        self.assertTrue(self.client._site_portal_logout_enabled_request_valid(
+            "/openapi/v1/controller_1/sites/site_1/portals/logout-enabled"))
+        self.assertFalse(self.client._site_portal_logout_enabled_request_valid(
+            "/openapi/v1/other/sites/site_1/portals/logout-enabled"))
+        self.assertFalse(self.client._site_portal_logout_enabled_request_valid(
+            "/openapi/v1/controller_1/sites/site_1/portals/logout-enabled?x=1"))
+
     def test_site_portal_inventory_empty_and_malformed_results_are_distinct(self) -> None:
         site_ref = "a" * 24
         self.client._site_ids_by_ref[site_ref] = "site_1"

@@ -1501,6 +1501,8 @@ class OmadaOpenApiClient:
     _SITE_DEVICE_MODEL_WHITELIST_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/device-white-list")
     _SITE_PORTAL_INVENTORY_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/portals"
+    _SITE_PORTAL_LOGOUT_ENABLED_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/portals/logout-enabled")
     _SITE_REBOOT_SCHEDULE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/reboot-schedules"
     _SITE_UPNP_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/upnp"
     _SITE_IOT_AGING_TIME_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/aging-time"
@@ -2033,6 +2035,10 @@ class OmadaOpenApiClient:
     )
     _SITE_PORTAL_LOGOUT_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/portal-logout"
+    )
+    _SITE_PORTAL_LOGOUT_ENABLED_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/portals/logout-enabled"
     )
     _SITE_PORTAL_DOMAIN_SETTING_STATE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
@@ -3660,6 +3666,8 @@ class OmadaOpenApiClient:
         ("site_disaster_mode_status", "GET /v1/sites/{site_ref}/disaster-mode-status"),
         ("site_specification_summary", "GET /v1/sites/{site_ref}/specification-summary"),
         ("site_portal_logout_domain", "GET /v1/sites/{site_ref}/portal-logout-domain"),
+        ("site_portal_logout_enabled_coverage",
+         "GET /v1/sites/{site_ref}/portals/logout-enabled-coverage"),
         ("site_portal_domain_setting_state",
          "GET /v1/sites/{site_ref}/portal-domain-setting-summary"),
         ("site_wids_config", "GET /v1/sites/{site_ref}/wireless-ids-config"),
@@ -15307,6 +15315,26 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_portal_logout_domain",
                 "site_ref": site_ref, "data": projected}
 
+    @_track_capability("site_portal_logout_enabled_coverage")
+    def read_site_portal_logout_enabled_coverage(self, site_ref: str) -> dict[str, object]:
+        """Read only bounded row/type coverage for the logout-enabled list."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_PORTAL_LOGOUT_ENABLED_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        try:
+            from .site_portal_logout_enabled_coverage import (
+                project_site_portal_logout_enabled,
+            )
+        except ImportError:  # direct execution in the image
+            from site_portal_logout_enabled_coverage import (
+                project_site_portal_logout_enabled,
+            )
+        projected = project_site_portal_logout_enabled(
+            payload.get("result"), present="result" in payload)
+        return {"status": "ok", "resource": "site_portal_logout_enabled_coverage",
+                **projected}
+
     @_track_capability("site_portal_domain_setting_state")
     def read_site_portal_domain_setting_state(self, site_ref: str) -> dict[str, object]:
         """Read portal auto-refresh state and URL presence without exposing the URL."""
@@ -19031,6 +19059,7 @@ class OmadaOpenApiClient:
                                   self._site_disaster_mode_status_request_valid(path) or
                                   self._site_specification_request_valid(path) or
                                   self._site_portal_logout_request_valid(path) or
+                                  self._site_portal_logout_enabled_request_valid(path) or
                                   self._site_portal_domain_setting_state_request_valid(path) or
                                   self._site_wids_config_request_valid(path) or
                                   self._site_wips_config_request_valid(path) or
@@ -20387,6 +20416,10 @@ class OmadaOpenApiClient:
 
     def _site_portal_logout_request_valid(self, path: str) -> bool:
         match = self._SITE_PORTAL_LOGOUT_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_portal_logout_enabled_request_valid(self, path: str) -> bool:
+        match = self._SITE_PORTAL_LOGOUT_ENABLED_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_portal_domain_setting_state_request_valid(self, path: str) -> bool:

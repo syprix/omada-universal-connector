@@ -1596,6 +1596,13 @@ class FakeOpenApiClient:
                     "truncation_status": "not_reported_by_contract",
                 }, "partial": False}
 
+    def read_site_portal_logout_enabled_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_portal_logout_enabled_coverage", site_ref))
+        return {"status": "ok", "resource": "site_portal_logout_enabled_coverage",
+                "data": {"source_state": "empty", "row_count": 0,
+                         "string_count": 0, "non_string_count": 0},
+                "partial": False}
+
     def read_site_capabilities(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_capabilities", site_ref))
         return {"status": "ok", "resource": "site_capabilities", "site_ref": site_ref,
@@ -6971,6 +6978,25 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(content["data"]["portal_count"], 0)
         self.assertEqual(self.fake.calls,
                          [("site_portal_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_portal_logout_enabled_coverage(self) -> None:
+        site_ref = "a" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/portals/logout-enabled-coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_portal_logout_enabled_coverage")
+        self.assertEqual(response["data"]["source_state"], "empty")
+        self.assertEqual(response["data"]["row_count"], 0)
+        request = {"jsonrpc": "2.0", "id": 158, "method": "tools/call",
+                   "params": {"name": "omada_site_portal_logout_enabled_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        content = response["result"]["structuredContent"]
+        self.assertEqual(content["resource"], "site_portal_logout_enabled_coverage")
+        self.assertEqual(content["data"]["source_state"], "empty")
+        self.assertEqual(self.fake.calls,
+                         [("site_portal_logout_enabled_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_capabilities(self) -> None:
         path = f"/v1/sites/{'a' * 24}/capabilities"
