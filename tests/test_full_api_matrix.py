@@ -922,6 +922,37 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertIn("object (opaque", er["operations"][
             "controller_placed_site_position_coverage"]["contract_review"]["response"])
 
+    def test_controller_site_tag_reference_contract_matrix_records_er_discrepancy(self):
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        path = "/openapi/v1/{controller_id}/sites/tags"
+        self.assertEqual(IMPLEMENTED[("GET", path)], "implemented_read")
+        for source in matrix["sources"]:
+            operation = source["operations"]["controller_site_tag_reference_inventory"]
+            review = operation["contract_review"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            self.assertEqual(review["method"], "GET")
+            self.assertEqual(review["path"], path.replace("{controller_id}", "{omadacId}"))
+            self.assertEqual(review["query"], {})
+            self.assertFalse(review["request_body"])
+            self.assertIn("tag values", review["connector_projection"].lower())
+        hardware = next(source for source in matrix["sources"]
+                        if source["label"] == "Hardware Controller 6.3.0")
+        cbc = next(source for source in matrix["sources"]
+                   if source["label"] == "CBC Standard 6.3.0")
+        er = next(source for source in matrix["sources"]
+                  if source["label"] == "ER7212PC 6.2.14")
+        for source in (hardware, cbc):
+            review = source["operations"]["controller_site_tag_reference_inventory"][
+                "contract_review"]
+            self.assertIn("naked array", review["response"])
+            self.assertIn("getTags_1", review["operation_id"])
+        er_review = er["operations"]["controller_site_tag_reference_inventory"][
+            "contract_review"]
+        self.assertIn("discrepancy", er_review["response"])
+        self.assertIn("getTags", er_review["operation_id"])
+
     def test_controller_unplaced_site_position_contract_matrix_is_documented_and_redacted(self):
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

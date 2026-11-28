@@ -47,6 +47,7 @@ class FakeOpenApiClient:
         self.voucher_duration_distribution_result: dict[str, object] | None = None
         self.voucher_unit_price_distribution_result: dict[str, object] | None = None
         self.documented_url_presence_result: dict[str, object] | None = None
+        self.site_tag_reference_result: dict[str, object] | None = None
 
     def list_sites(self) -> dict[str, object]:
         self.calls.append(("sites", None))
@@ -209,6 +210,22 @@ class FakeOpenApiClient:
                 "data": {"adopted_device_count": 0, "recommended_device_count": 2},
                 "missing_field_count": 0, "invalid_field_count": 0,
                 "unknown_field_count": 0, "partial": False}
+
+    def read_controller_site_tag_reference_inventory(self) -> dict[str, object]:
+        self.calls.append(("controller_site_tag_reference_inventory", None))
+        if self.site_tag_reference_result is not None:
+            return self.site_tag_reference_result
+        return {"status": "ok", "resource": "controller_site_tag_reference_inventory",
+                "data": {"source_state": "empty", "row_count": 0,
+                         "tag_id_coverage": {"present_count": 0, "string_type_count": 0,
+                                              "missing_count": 0, "null_count": 0,
+                                              "invalid_type_count": 0},
+                         "name_coverage": {"present_count": 0, "string_type_count": 0,
+                                           "missing_count": 0, "null_count": 0,
+                                           "invalid_type_count": 0},
+                         "invalid_row_count": 0, "unknown_field_count": 0,
+                         "partial": False, "tag_values_returned": False,
+                         "site_assignments_returned": False}}
 
     def read_controller_placed_site_position_coverage(self) -> dict[str, object]:
         self.calls.append(("controller_placed_site_position_coverage", None))
@@ -8128,6 +8145,36 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(structured["data"]["adopted_device_count"], 0)
         self.assertEqual(self.fake.calls,
                          [("controller_device_adoption_tip_summary", None)] * 2)
+
+    def test_http_and_mcp_expose_redacted_controller_site_tag_reference_coverage(self) -> None:
+        self.fake.site_tag_reference_result = {
+            "status": "ok", "resource": "controller_site_tag_reference_inventory",
+            "data": {"source_state": "list", "row_count": 1,
+                     "tag_id_coverage": {"present_count": 1, "string_type_count": 1,
+                                          "missing_count": 0, "null_count": 0,
+                                          "invalid_type_count": 0},
+                     "name_coverage": {"present_count": 1, "string_type_count": 1,
+                                       "missing_count": 0, "null_count": 0,
+                                       "invalid_type_count": 0},
+                     "invalid_row_count": 0, "unknown_field_count": 0,
+                     "partial": False, "tag_values_returned": False,
+                     "site_assignments_returned": False}}
+        path = "/v1/controller/site-tag-references/coverage"
+        status, response = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "controller_site_tag_reference_inventory")
+        self.assertEqual(response["data"]["row_count"], 1)
+        self.assertFalse(response["data"]["tag_values_returned"])
+        request = {"jsonrpc": "2.0", "id": 109, "method": "tools/call",
+                   "params": {"name": "omada_controller_site_tag_reference_inventory",
+                              "arguments": {}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        structured = response["result"]["structuredContent"]
+        self.assertEqual(structured["resource"], "controller_site_tag_reference_inventory")
+        self.assertEqual(structured["data"]["row_count"], 1)
+        self.assertEqual(self.fake.calls,
+                         [("controller_site_tag_reference_inventory", None)] * 2)
 
     def test_http_and_mcp_expose_redacted_controller_placed_site_coverage(self) -> None:
         path = "/v1/controller/placed-site-position-coverage"

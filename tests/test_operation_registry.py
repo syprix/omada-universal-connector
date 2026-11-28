@@ -19,6 +19,19 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(route.upstream_template, "/openapi/v1/{controller_id}/adopt-tip")
         self.assertEqual(dict(bindings), {})
 
+    def test_controller_site_tag_reference_inventory_is_fixed_redacted_read(self):
+        operation = REGISTRY.get("controller_site_tag_reference_inventory")
+        tool = _tool(operation)
+        self.assertEqual(tool["name"], "omada_controller_site_tag_reference_inventory")
+        self.assertEqual(tool["inputSchema"]["required"], [])
+        self.assertEqual(tool["inputSchema"]["additionalProperties"], False)
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        self.assertEqual(operation.max_items, 256)
+        route, bindings = REGISTRY.match(
+            "GET", "/v1/controller/site-tag-references/coverage")
+        self.assertEqual(route.upstream_template, "/openapi/v1/{controller_id}/sites/tags")
+        self.assertEqual(dict(bindings), {})
+
     def test_controller_placed_site_position_coverage_is_fixed_redacted_read(self):
         operation = REGISTRY.get("controller_placed_site_position_coverage")
         tool = _tool(operation)
@@ -1449,6 +1462,7 @@ class OperationRegistryTests(unittest.TestCase):
             "controller_general_settings",
             "controller_device_access",
             "controller_device_adoption_tip_summary",
+            "controller_site_tag_reference_inventory",
             "controller_placed_site_position_coverage",
             "controller_unplaced_site_position_coverage",
             "controller_client_correction_options_summary",

@@ -41,6 +41,15 @@ It reports redacted field-coverage counts for the documented `id`, `region`,
 It does not interpret `type` codes or return site values, identifiers or raw
 rows. A truncated page or an unreported total remains partial.
 
+`omada_controller_site_tag_reference_inventory` reads the controller-wide
+site-tag reference list and returns only a bounded row count and presence/type
+counts for the documented `tagId` and `name` fields. It does not return tag
+values or site assignments and is distinct from device-tag assignments and
+site inventory. Hardware Controller 6.3.0 and CBC Standard 6.3.0 document a
+naked array; the ER7212PC 6.2.14 export has a single-object response schema
+despite an array example, so its list behavior is left unresolved. Live support
+is unknown.
+
 On synthetic fixtures, `js-tiktoken` 1.0.21 with `o200k_base` counted 533
 tokens in a 20-row static-route interface response and 128 in its projection
 (75.98% fewer). A selected-SSID flow fixture (inventory, group membership and

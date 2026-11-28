@@ -1671,6 +1671,17 @@ Hardware Controller 6.3.0, and CBC Standard 6.3.0 exports. Offline HTTP/MCP and
 projection fixtures cover the fixed GET; live controller behavior remains
 unknown.
 
+The controller-wide site-tag reference reader is a separate fixed GET at
+`GET /v1/controller/site-tag-references/coverage`, backed by
+`/openapi/v1/{omadacId}/sites/tags`. It returns only a bounded row count and
+presence/type counts for the documented `tagId` and `name` strings. Tag values
+and site assignments are omitted; this does not read device-tag assignments
+or site inventory. Hardware Controller 6.3.0 and CBC Standard 6.3.0 document a
+naked array of tag rows. The ER7212PC 6.2.14 export uses a single-object schema
+despite showing an array example, so the reader does not infer that its list
+form is supported. Offline HTTP/MCP, transport-scope and projection fixtures
+cover the bounded read; live support remains unknown.
+
 The controller client-correction option catalog is a separate fixed GET at
 `GET /v1/controller/client-correction-options/summary`, mapped to the
 documented `/openapi/v1/{omadacId}/correction-list`. It exposes only bounded
