@@ -937,6 +937,8 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertEqual(review["query"], {})
             self.assertFalse(review["request_body"])
             self.assertIn("tag values", review["connector_projection"].lower())
+            self.assertIn("empty result array", review["connector_projection"].lower())
+            self.assertIn("synthetic-test coverage only", review["connector_projection"].lower())
         hardware = next(source for source in matrix["sources"]
                         if source["label"] == "Hardware Controller 6.3.0")
         cbc = next(source for source in matrix["sources"]

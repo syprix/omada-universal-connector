@@ -3768,7 +3768,7 @@
             "query": {},
             "request_body": false,
             "response": "result is a naked array of Site Tag rows. Each row has optional string properties name and tagId; neither field is required by the schema.",
-            "connector_projection": "Uses only the documented naked array form and is bounded to 256 received rows. Returns row, field presence and field-type counts plus malformed/unknown-field counts. Tag values and site assignments are omitted; server completeness is not asserted.",
+            "connector_projection": "Uses the documented naked array form and the narrowly observed OC200 success envelope, strict int errorCode zero plus result array, only on this exact route; bounded to 256 received rows. The live envelope observation had an empty result array. Nonempty wrapped rows are synthetic-test coverage only. Returns row and documented field presence/type counts plus malformed/unknown-field counts; tag values and site assignments are omitted, and server completeness is not asserted.",
             "live_support": "unknown"
           }
         }
@@ -7483,7 +7483,7 @@
             "query": {},
             "request_body": false,
             "response": "result is a naked array of Site Tag rows. Each row has optional string properties name and tagId; neither field is required by the schema.",
-            "connector_projection": "Uses only the documented naked array form and is bounded to 256 received rows. Returns row, field presence and field-type counts plus malformed/unknown-field counts. Tag values and site assignments are omitted; server completeness is not asserted.",
+            "connector_projection": "Uses the documented naked array form and the narrowly observed OC200 success envelope, strict int errorCode zero plus result array, only on this exact route; bounded to 256 received rows. The live envelope observation had an empty result array. Nonempty wrapped rows are synthetic-test coverage only. Returns row and documented field presence/type counts plus malformed/unknown-field counts; tag values and site assignments are omitted, and server completeness is not asserted.",
             "live_support": "unknown"
           }
         }
@@ -11105,7 +11105,7 @@
             "query": {},
             "request_body": false,
             "response": "The response schema references a single Site Tag object with optional string properties name and tagId, while the example shows an array. This is a source-contract discrepancy; it does not establish the list response used by the connector.",
-            "connector_projection": "No ER7212PC list-shape assumption is made. The bounded value-free reader follows the matching Hardware Controller and CBC array schemas only; it returns counts and does not expose tag values or site assignments.",
+            "connector_projection": "No ER7212PC list-shape assumption is made. The bounded value-free reader follows the matching Hardware Controller and CBC array schemas and additionally accepts only the narrowly observed OC200 success envelope on this exact route. That live envelope had an empty result array; nonempty wrapped rows are synthetic-test coverage only. The observation does not resolve the ER source discrepancy. The reader returns counts and does not expose tag values or site assignments.",
             "live_support": "unknown"
           }
         }

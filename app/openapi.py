@@ -19781,6 +19781,14 @@ class OmadaOpenApiClient:
                     and self._controller_site_tag_reference_request_valid(path)):
                 return {"_site_tag_reference_items": payload}
             raise OpenApiError("openapi_response_invalid")
+        if self._controller_site_tag_reference_request_valid(path):
+            if "errorCode" not in payload or type(payload.get("errorCode")) is not int:
+                raise OpenApiError("openapi_response_invalid")
+            if payload["errorCode"] == 0:
+                if ("_site_tag_reference_items" in payload
+                        or not isinstance(payload.get("result"), list)):
+                    raise OpenApiError("openapi_response_invalid")
+                return {"_site_tag_reference_items": payload["result"]}
         if payload.get("errorCode") in (-1200, -1202):
             raise OpenApiError("openapi_permission_denied",
                                upstream_error_code=payload["errorCode"],
