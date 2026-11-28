@@ -1807,6 +1807,58 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertFalse(self.client._site_portal_logout_enabled_request_valid(
             "/openapi/v1/controller_1/sites/site_1/portals/logout-enabled?x=1"))
 
+    def test_site_documented_url_presence_is_fixed_and_never_returns_source_value(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        path = "/openapi/v1/controller_1/sites/site_1/url"
+        connection = self.respond({"errorCode": 0,
+                                   "result": {"siteUrl": "PRIVATE-URL-SENTINEL"}})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection):
+            result = self.client.read_site_documented_url_presence(site_ref)
+        self.assertEqual(connection.calls[0][0:2], ("GET", path))
+        self.assertEqual(result["resource"], "site_documented_url_presence")
+        self.assertEqual(result["data"], {
+            "site_url_state": "present_nonempty", "field_present": True,
+            "type_valid": True})
+        for forbidden in ("PRIVATE-URL-SENTINEL", "site_ref"):
+            self.assertNotIn(forbidden, repr(result))
+
+    def test_site_documented_url_presence_distinguishes_missing_empty_and_invalid(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", side_effect=[
+                    {}, {"result": {}}, {"result": {"siteUrl": ""}},
+                    {"result": {"siteUrl": None}}, {"result": None},
+                ]):
+            missing_result = self.client.read_site_documented_url_presence(site_ref)
+            missing_field = self.client.read_site_documented_url_presence(site_ref)
+            empty = self.client.read_site_documented_url_presence(site_ref)
+            invalid_value = self.client.read_site_documented_url_presence(site_ref)
+            invalid_result = self.client.read_site_documented_url_presence(site_ref)
+        self.assertEqual(missing_result["data"]["site_url_state"], "missing")
+        self.assertEqual(missing_field["data"]["site_url_state"], "missing")
+        self.assertEqual(empty["data"]["site_url_state"], "empty")
+        self.assertEqual(invalid_value["data"]["site_url_state"], "invalid")
+        self.assertEqual(invalid_result["data"]["site_url_state"], "invalid")
+
+    def test_site_documented_url_presence_rejects_unbound_site_and_nonexact_paths(self) -> None:
+        with patch.object(self.client, "_access_token") as token, \
+                patch.object(self.client, "_request_json") as request:
+            with self.assertRaisesRegex(OpenApiError, "site_ref_unknown"):
+                self.client.read_site_documented_url_presence("b" * 24)
+        token.assert_not_called()
+        request.assert_not_called()
+        valid = "/openapi/v1/controller_1/sites/site_1/url"
+        self.assertTrue(self.client._site_documented_url_presence_request_valid(valid))
+        self.assertFalse(self.client._site_documented_url_presence_request_valid(
+            "/openapi/v1/other/sites/site_1/url"))
+        self.assertFalse(self.client._site_documented_url_presence_request_valid(
+            valid + "?query=value"))
+        self.assertFalse(self.client._site_documented_url_presence_request_valid(
+            valid + "/extra"))
+
     def test_site_portal_inventory_empty_and_malformed_results_are_distinct(self) -> None:
         site_ref = "a" * 24
         self.client._site_ids_by_ref[site_ref] = "site_1"

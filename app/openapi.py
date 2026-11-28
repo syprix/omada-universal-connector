@@ -1503,6 +1503,8 @@ class OmadaOpenApiClient:
     _SITE_PORTAL_INVENTORY_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/portals"
     _SITE_PORTAL_LOGOUT_ENABLED_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/portals/logout-enabled")
+    _SITE_DOCUMENTED_URL_PRESENCE_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/url")
     _SITE_REBOOT_SCHEDULE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/reboot-schedules"
     _SITE_UPNP_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/upnp"
     _SITE_IOT_AGING_TIME_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/aging-time"
@@ -2039,6 +2041,9 @@ class OmadaOpenApiClient:
     _SITE_PORTAL_LOGOUT_ENABLED_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/portals/logout-enabled"
+    )
+    _SITE_DOCUMENTED_URL_PRESENCE_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/url"
     )
     _SITE_PORTAL_DOMAIN_SETTING_STATE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
@@ -3668,6 +3673,8 @@ class OmadaOpenApiClient:
         ("site_portal_logout_domain", "GET /v1/sites/{site_ref}/portal-logout-domain"),
         ("site_portal_logout_enabled_coverage",
          "GET /v1/sites/{site_ref}/portals/logout-enabled-coverage"),
+        ("site_documented_url_presence",
+         "GET /v1/sites/{site_ref}/documented-url-presence"),
         ("site_portal_domain_setting_state",
          "GET /v1/sites/{site_ref}/portal-domain-setting-summary"),
         ("site_wids_config", "GET /v1/sites/{site_ref}/wireless-ids-config"),
@@ -15335,6 +15342,22 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_portal_logout_enabled_coverage",
                 **projected}
 
+    @_track_capability("site_documented_url_presence")
+    def read_site_documented_url_presence(self, site_ref: str) -> dict[str, object]:
+        """Read only whether the documented site URL string is present and typed."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_DOCUMENTED_URL_PRESENCE_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        try:
+            from .site_documented_url_presence import project_site_documented_url_presence
+        except ImportError:  # direct execution in the image
+            from site_documented_url_presence import project_site_documented_url_presence
+        projected = project_site_documented_url_presence(
+            payload.get("result"), result_present="result" in payload)
+        return {"status": "ok", "resource": "site_documented_url_presence",
+                **projected}
+
     @_track_capability("site_portal_domain_setting_state")
     def read_site_portal_domain_setting_state(self, site_ref: str) -> dict[str, object]:
         """Read portal auto-refresh state and URL presence without exposing the URL."""
@@ -19060,6 +19083,7 @@ class OmadaOpenApiClient:
                                   self._site_specification_request_valid(path) or
                                   self._site_portal_logout_request_valid(path) or
                                   self._site_portal_logout_enabled_request_valid(path) or
+                                  self._site_documented_url_presence_request_valid(path) or
                                   self._site_portal_domain_setting_state_request_valid(path) or
                                   self._site_wids_config_request_valid(path) or
                                   self._site_wips_config_request_valid(path) or
@@ -20420,6 +20444,10 @@ class OmadaOpenApiClient:
 
     def _site_portal_logout_enabled_request_valid(self, path: str) -> bool:
         match = self._SITE_PORTAL_LOGOUT_ENABLED_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_documented_url_presence_request_valid(self, path: str) -> bool:
+        match = self._SITE_DOCUMENTED_URL_PRESENCE_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_portal_domain_setting_state_request_valid(self, path: str) -> bool:

@@ -2222,6 +2222,32 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertEqual(row["connector_source_status"], "implemented_read")
         self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
 
+    def test_site_documented_url_presence_matches_all_source_exports(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        for source in matrix["sources"]:
+            row = source["operations"]["site_documented_url_presence"]
+            review = row["contract_review"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["live_support"], "unknown")
+            self.assertEqual(review["operation_id"], "getSiteUrlByOpenApi")
+            self.assertIn("Site Settings Manager View Only", review["permission"])
+            self.assertIn("Network Config Page View Only", review["permission"])
+            self.assertIn("siteUrl", review["response"])
+            self.assertNotIn("URL value", review["projection"])
+        spec = document()
+        spec["paths"] = {
+            "/openapi/v1/{omadacId}/sites/{siteId}/url": {
+                "get": {"operationId": "getSiteUrlByOpenApi",
+                        "description": "Site Settings Manager View Only",
+                        "responses": {"200": {}}},
+            },
+        }
+        path = self.write_zip("site-documented-url.zip", spec)
+        row = build_matrix([("hardware", path)])["operations"][0]
+        self.assertEqual(row["connector_source_status"], "implemented_read")
+        self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
+
     def test_site_wids_config_matches_all_source_exports(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

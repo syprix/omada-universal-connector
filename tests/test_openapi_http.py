@@ -1603,6 +1603,12 @@ class FakeOpenApiClient:
                          "string_count": 0, "non_string_count": 0},
                 "partial": False}
 
+    def read_site_documented_url_presence(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_documented_url_presence", site_ref))
+        return {"status": "ok", "resource": "site_documented_url_presence",
+                "data": {"site_url_state": "empty", "field_present": True,
+                         "type_valid": True}}
+
     def read_site_capabilities(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_capabilities", site_ref))
         return {"status": "ok", "resource": "site_capabilities", "site_ref": site_ref,
@@ -6997,6 +7003,26 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(content["data"]["source_state"], "empty")
         self.assertEqual(self.fake.calls,
                          [("site_portal_logout_enabled_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_documented_url_presence_without_value(self) -> None:
+        site_ref = "a" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/documented-url-presence", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_documented_url_presence")
+        self.assertEqual(response["data"]["site_url_state"], "empty")
+        self.assertNotIn("siteUrl", repr(response))
+        request = {"jsonrpc": "2.0", "id": 159, "method": "tools/call",
+                   "params": {"name": "omada_site_documented_url_presence",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        content = response["result"]["structuredContent"]
+        self.assertEqual(content["resource"], "site_documented_url_presence")
+        self.assertEqual(content["data"]["site_url_state"], "empty")
+        self.assertNotIn("siteUrl", repr(content))
+        self.assertEqual(self.fake.calls,
+                         [("site_documented_url_presence", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_capabilities(self) -> None:
         path = f"/v1/sites/{'a' * 24}/capabilities"
