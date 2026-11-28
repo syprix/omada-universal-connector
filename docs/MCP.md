@@ -889,6 +889,13 @@ missing result, malformed result, invalid item types, or an over-limit list.
 All three source exports specify `Site Device Manager View Only`; live support
 remains unknown.
 
+`omada_site_documented_url_presence` reads the separate parameterless
+`getSiteUrlByOpenApi` site GET. It reports only whether the documented string
+field is missing, empty, valid and nonempty, or invalid. The URL itself is
+never returned, parsed, resolved or used to infer reachability or remote
+access. The source requires Site Settings Manager View Only or Network Config
+Page View Only; live support is unknown.
+
 `omada_site_portal_domain_setting_state` reads the separate portal `autoRefresh` setting. It returns the strict Boolean state and whether a nonempty URL was reported only when auto-refresh is explicitly false. The URL value, host and path are never returned; the URL field is not inspected when auto-refresh is enabled or unknown. Missing and invalid values remain distinct, and unknown fields are counted only. The source requires Network Config Page View Only; live support is unknown.
 
 

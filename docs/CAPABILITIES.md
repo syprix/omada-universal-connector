@@ -347,6 +347,14 @@ identity, logout behavior, enforcement, or completeness. Empty, missing,
 malformed, invalid-item, and over-limit responses remain distinguishable. The
 source requires Site Device Manager View Only; live support remains unknown.
 
+`GET /v1/sites/{site_ref}/documented-url-presence` and
+`omada_site_documented_url_presence` read the separate parameterless
+`getSiteUrlByOpenApi` site GET. The result reports only whether `siteUrl` is
+missing, empty, a valid nonempty string, or invalid. It never returns the URL
+or derives its host, path, query, resolution, reachability or remote-access
+behavior. The source requires Site Settings Manager View Only or Network
+Config Page View Only; live support remains unknown.
+
 A synthetic delivery response with 20 device/stack entries measured 120 tokens
 before and 96 after projection (20% fewer) using `js-tiktoken` 1.0.21 /
 `o200k_base`; serialized payload only.
