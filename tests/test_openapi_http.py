@@ -46,6 +46,7 @@ class FakeOpenApiClient:
         self.voucher_history_statistics_result: dict[str, object] | None = None
         self.voucher_duration_distribution_result: dict[str, object] | None = None
         self.voucher_unit_price_distribution_result: dict[str, object] | None = None
+        self.documented_url_presence_result: dict[str, object] | None = None
 
     def list_sites(self) -> dict[str, object]:
         self.calls.append(("sites", None))
@@ -1605,6 +1606,8 @@ class FakeOpenApiClient:
 
     def read_site_documented_url_presence(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_documented_url_presence", site_ref))
+        if self.documented_url_presence_result is not None:
+            return self.documented_url_presence_result
         return {"status": "ok", "resource": "site_documented_url_presence",
                 "data": {"site_url_state": "empty", "field_present": True,
                          "type_valid": True}}
@@ -7023,6 +7026,34 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertNotIn("siteUrl", repr(content))
         self.assertEqual(self.fake.calls,
                          [("site_documented_url_presence", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_disabled_management_host_status(self) -> None:
+        site_ref = "a" * 24
+        self.fake.documented_url_presence_result = {
+            "status": "unavailable", "resource": "site_documented_url_presence",
+            "data": {"site_url_state": "unavailable_management_host_disabled",
+                     "field_present": None, "type_valid": None},
+        }
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/documented-url-presence", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["status"], "unavailable")
+        self.assertEqual(response["data"]["site_url_state"],
+                         "unavailable_management_host_disabled")
+        self.assertIsNone(response["data"]["field_present"])
+        self.assertIsNone(response["data"]["type_valid"])
+        request = {"jsonrpc": "2.0", "id": 160, "method": "tools/call",
+                   "params": {"name": "omada_site_documented_url_presence",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = response["result"]["structuredContent"]
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(result["data"]["site_url_state"],
+                         "unavailable_management_host_disabled")
+        self.assertIsNone(result["data"]["field_present"])
+        self.assertIsNone(result["data"]["type_valid"])
+        self.assertNotIn("siteUrl", repr(result))
 
     def test_http_and_mcp_expose_site_capabilities(self) -> None:
         path = f"/v1/sites/{'a' * 24}/capabilities"

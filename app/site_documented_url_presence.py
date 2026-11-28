@@ -4,9 +4,15 @@ from __future__ import annotations
 from typing import Any
 
 
-def project_site_documented_url_presence(result: Any, *, result_present: bool = True) -> dict[str, object]:
+def project_site_documented_url_presence(
+        result: Any, *, result_present: bool = True,
+        management_host_disabled: bool = False) -> dict[str, object]:
     """Classify the documented string field without retaining its value."""
-    if not result_present:
+    if management_host_disabled:
+        state = "unavailable_management_host_disabled"
+        field_present = None
+        type_valid = None
+    elif not result_present:
         state = "missing"
         field_present = False
         type_valid = None

@@ -353,7 +353,11 @@ source requires Site Device Manager View Only; live support remains unknown.
 missing, empty, a valid nonempty string, or invalid. It never returns the URL
 or derives its host, path, query, resolution, reachability or remote-access
 behavior. The source requires Site Settings Manager View Only or Network
-Config Page View Only; live support remains unknown.
+Config Page View Only. For upstream HTTP 200 with the documented numeric
+controller code `-53124`, the reader returns state
+`unavailable_management_host_disabled`; URL-field presence and type remain
+unknown. Other controller errors keep the existing error response. This does
+not establish a URL value or a successful URL read.
 
 A synthetic delivery response with 20 device/stack entries measured 120 tokens
 before and 96 after projection (20% fewer) using `js-tiktoken` 1.0.21 /
