@@ -880,6 +880,15 @@ A synthetic page of eight gateways, each with one WAN status record, measured 1,
 
 `omada_site_portal_logout_domain` reads the site-bound portal logout domain. The three source exports define `domain` as a string; two add a domain pattern, while one omits it and shows an empty-string example. The connector accepts any documented string, including empty, and does not infer or enforce a controller-specific pattern. Permission and live support are unspecified/unknown.
 
+`omada_site_portal_logout_enabled_coverage` reads the separate, parameterless
+`getPortalListWithLogoutEnabled` site GET. It returns a bounded count of list
+rows and string/non-string items only; no string values or identifiers are
+returned, and the counts do not establish portal identity, behavior,
+enforcement, or server completeness. A valid empty list is distinct from a
+missing result, malformed result, invalid item types, or an over-limit list.
+All three source exports specify `Site Device Manager View Only`; live support
+remains unknown.
+
 `omada_site_portal_domain_setting_state` reads the separate portal `autoRefresh` setting. It returns the strict Boolean state and whether a nonempty URL was reported only when auto-refresh is explicitly false. The URL value, host and path are never returned; the URL field is not inspected when auto-refresh is enabled or unknown. Missing and invalid values remain distinct, and unknown fields are counted only. The source requires Network Config Page View Only; live support is unknown.
 
 

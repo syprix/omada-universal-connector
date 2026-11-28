@@ -2197,6 +2197,31 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertEqual(row["connector_source_status"], "implemented_read")
         self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
 
+    def test_site_portal_logout_enabled_coverage_matches_all_source_exports(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        for source in matrix["sources"]:
+            row = source["operations"]["site_portal_logout_enabled_coverage"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["live_support"], "unknown")
+            self.assertEqual(row["contract_review"]["operation_id"],
+                             "getPortalListWithLogoutEnabled")
+            self.assertEqual(row["contract_review"]["permission"],
+                             "Site Device Manager View Only")
+            self.assertIn("list of strings", row["contract_review"]["response"])
+        spec = document()
+        spec["paths"] = {
+            "/openapi/v1/{omadacId}/sites/{siteId}/portals/logout-enabled": {
+                "get": {"operationId": "getPortalListWithLogoutEnabled",
+                        "description": "Site Device Manager View Only",
+                        "responses": {"200": {}}},
+            },
+        }
+        path = self.write_zip("site-portal-logout-enabled.zip", spec)
+        row = build_matrix([("hardware", path)])["operations"][0]
+        self.assertEqual(row["connector_source_status"], "implemented_read")
+        self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
+
     def test_site_wids_config_matches_all_source_exports(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

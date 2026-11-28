@@ -115,6 +115,7 @@ OPERATIONS = {
     'site_disaster_mode_status': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/setting/disaster'),
     'site_specification_summary': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/specification'),
     'site_portal_logout_domain': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/portal-logout'),
+    'site_portal_logout_enabled_coverage': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/portals/logout-enabled'),
     'site_wids_config': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/network-security/wireless-ids'),
     'site_wips_config': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/network-security/wireless-ips'),
     'site_acl_config_mode': ('GET', '/openapi/v1/{omadacId}/sites/{siteId}/acls/osg-config-mode'),
