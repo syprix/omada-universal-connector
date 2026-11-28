@@ -1677,10 +1677,15 @@ The controller-wide site-tag reference reader is a separate fixed GET at
 presence/type counts for the documented `tagId` and `name` strings. Tag values
 and site assignments are omitted; this does not read device-tag assignments
 or site inventory. Hardware Controller 6.3.0 and CBC Standard 6.3.0 document a
-naked array of tag rows. The ER7212PC 6.2.14 export uses a single-object schema
-despite showing an array example, so the reader does not infer that its list
-form is supported. Offline HTTP/MCP, transport-scope and projection fixtures
-cover the bounded read; live support remains unknown.
+naked array of tag rows. One OC200 read also observed an upstream success
+envelope with a strict numeric zero code and an empty `result` array; that
+response had previously been rejected locally. The connector now accepts
+that result-container form on this fixed route. A nonempty wrapped list has
+been tested synthetically only, not observed live. The ER7212PC 6.2.14 export
+uses a single-object schema despite showing an array example, so this OC200
+observation does not resolve its source discrepancy. Offline HTTP/MCP, parser,
+transport-scope and projection fixtures cover both forms; live behavior beyond
+the observed empty wrapped list remains unknown.
 
 The controller client-correction option catalog is a separate fixed GET at
 `GET /v1/controller/client-correction-options/summary`, mapped to the

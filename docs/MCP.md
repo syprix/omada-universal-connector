@@ -46,9 +46,13 @@ site-tag reference list and returns only a bounded row count and presence/type
 counts for the documented `tagId` and `name` fields. It does not return tag
 values or site assignments and is distinct from device-tag assignments and
 site inventory. Hardware Controller 6.3.0 and CBC Standard 6.3.0 document a
-naked array; the ER7212PC 6.2.14 export has a single-object response schema
-despite an array example, so its list behavior is left unresolved. Live support
-is unknown.
+naked array. One OC200 read separately observed a success envelope with a
+strict numeric zero code and an empty `result` array. The connector accepts
+that form only on this fixed route. Nonempty wrapped rows are covered by
+synthetic tests only; they have not been observed live. The ER7212PC 6.2.14
+export has a single-object response schema despite an array example, and the
+OC200 observation does not resolve that source discrepancy. Values and
+assignments remain omitted.
 
 On synthetic fixtures, `js-tiktoken` 1.0.21 with `o200k_base` counted 533
 tokens in a 20-row static-route interface response and 128 in its projection

@@ -88,6 +88,63 @@ class ControllerSiteTagReferenceClientTests(unittest.TestCase):
         self.assertEqual(connection.calls[0][0:2], ("GET", path))
         connection.close()
 
+    def test_success_envelope_normalizes_only_strict_zero_code_and_list(self) -> None:
+        path = "/openapi/v1/controller_1/sites/tags"
+        for rows in ([], [{"tagId": "synthetic-id", "name": "synthetic-name"}]):
+            with self.subTest(row_count=len(rows)):
+                connection = FakeConnection(FakeResponse({"errorCode": 0, "result": rows}))
+                with patch.object(self.client, "_connection", return_value=connection):
+                    result = self.client._request_json("GET", path, token="token")
+                self.assertEqual(result, {"_site_tag_reference_items": rows})
+                self.assertEqual(connection.calls[0][0:2], ("GET", path))
+                connection.close()
+
+    def test_success_envelope_projects_empty_and_synthetic_filled_rows(self) -> None:
+        path = "/openapi/v1/controller_1/sites/tags"
+        for rows, expected_count in (([], 0),
+                                     ([{"tagId": "synthetic-id",
+                                        "name": "synthetic-name"}], 1)):
+            connection = FakeConnection(FakeResponse({"errorCode": 0, "result": rows}))
+            with self.subTest(row_count=len(rows)), \
+                    patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_connection", return_value=connection):
+                result = self.client.read_controller_site_tag_reference_inventory()
+            self.assertEqual(result["data"]["row_count"], expected_count)
+            self.assertEqual(result["data"]["source_state"], "empty" if not rows else "list")
+            if rows:
+                self.assertEqual(result["data"]["tag_id_coverage"]["string_type_count"], 1)
+                self.assertEqual(result["data"]["name_coverage"]["string_type_count"], 1)
+            self.assertNotIn("synthetic-id", repr(result))
+            self.assertNotIn("synthetic-name", repr(result))
+
+    def test_success_envelope_requires_int_zero_and_array_result(self) -> None:
+        path = "/openapi/v1/controller_1/sites/tags"
+        invalid_payloads = (
+            {"result": []}, {"errorCode": None, "result": []},
+            {"errorCode": "0", "result": []}, {"errorCode": 0.0, "result": []},
+            {"errorCode": False, "result": []}, {"errorCode": 0, "result": None},
+            {"errorCode": 0, "result": {}}, {"errorCode": 0, "result": "[]"},
+            {"errorCode": 0},
+            {"errorCode": 0, "result": [], "_site_tag_reference_items": []},
+        )
+        for payload in invalid_payloads:
+            with self.subTest(payload_shape=tuple(payload)):
+                connection = FakeConnection(FakeResponse(payload))
+                with patch.object(self.client, "_connection", return_value=connection), \
+                        self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                    self.client._request_json("GET", path, token="token")
+                self.assertTrue(connection.closed)
+
+    def test_success_envelope_is_not_enabled_for_other_reads(self) -> None:
+        path = "/openapi/v1/controller_1/sites?page=1&pageSize=2"
+        payload = {"errorCode": 0, "result": []}
+        connection = FakeConnection(FakeResponse(payload))
+        with patch.object(self.client, "_connection", return_value=connection):
+            result = self.client._request_json("GET", path, token="token")
+        self.assertEqual(result, payload)
+        self.assertEqual(connection.calls[0][0:2], ("GET", path))
+        connection.close()
+
     def test_success_object_with_internal_container_key_is_rejected(self) -> None:
         path = "/openapi/v1/controller_1/sites/tags"
         payload = {"errorCode": 0,
@@ -102,13 +159,19 @@ class ControllerSiteTagReferenceClientTests(unittest.TestCase):
 
     def test_numeric_error_object_keeps_existing_upstream_error_handling(self) -> None:
         path = "/openapi/v1/controller_1/sites/tags"
-        connection = FakeConnection(FakeResponse({"errorCode": -77, "msg": "synthetic"}))
-        with patch.object(self.client, "_connection", return_value=connection), \
-                self.assertRaisesRegex(OpenApiError, "openapi_rejected") as caught:
-            self.client._request_json("GET", path, token="token")
-        self.assertEqual(caught.exception.upstream_error_code, -77)
-        self.assertEqual(caught.exception.upstream_http_status, 200)
-        self.assertTrue(connection.closed)
+        cases = ((-77, "openapi_rejected"), (-1200, "openapi_permission_denied"),
+                 (-1202, "openapi_permission_denied"),
+                 (-44106, "openapi_authentication_failed"))
+        for code, expected_error in cases:
+            connection = FakeConnection(FakeResponse({"errorCode": code,
+                                                       "result": [], "msg": "synthetic"}))
+            with self.subTest(error_code=code), \
+                    patch.object(self.client, "_connection", return_value=connection), \
+                    self.assertRaisesRegex(OpenApiError, expected_error) as caught:
+                self.client._request_json("GET", path, token="token")
+            self.assertEqual(caught.exception.upstream_error_code, code)
+            self.assertEqual(caught.exception.upstream_http_status, 200)
+            self.assertTrue(connection.closed)
 
     def test_arrays_remain_invalid_for_other_reads_and_wrong_routes(self) -> None:
         with patch.object(self.client, "_connection") as connection:
