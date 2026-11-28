@@ -308,6 +308,7 @@ IMPLEMENTED: dict[tuple[str, str], str] = {
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/clients/{client_mac}/client-history"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/latest-firmware-info"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/adopt-result"): "implemented_read",
+    ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/remember"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/check-mac-type"): "implemented_read",
     ("GET", "/openapi/v2/{controller_id}/sites/{site_id}/devices/{device_mac}/device-link-topology"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/devices/un-support-radsec"): "implemented_read",

@@ -1713,6 +1713,19 @@ so route-specific schema equivalence remains unconfirmed. Projection, bounds,
 fixed-path binding, HTTP/MCP dispatch and source mapping have offline tests.
 Live support remains unknown.
 
+### Remember policy on one inventoried device
+
+`GET /v1/sites/{site_ref}/devices/{device_ref}/remember-policy` reads the
+documented device-level `remember` mode for one currently inventory-bound AP or
+gateway. The device GET is separate from the site-wide Boolean setting: its
+strict int32 values map to `disabled`, `enabled` and `follow_site`. The reader
+does not infer the effective setting when the device follows the site. It
+returns no site/device identifiers or raw mode number, and rejects missing or
+invalid values and devices outside the supported AP/gateway scope. All three
+manufacturer exports document the GET with Site Device Manager View Only.
+HTTP/MCP, fixed-path, site/device binding and mode fixtures are covered
+offline; live support remains unknown.
+
 
 ## Site MAC-authentication SSID inventory
 

@@ -348,6 +348,18 @@
           "documented": true,
           "live_support": "unknown"
         },
+        "device_remember_policy": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getDeviceRememberMe",
+            "permission": "Site Device Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/devices/{deviceMac}/remember",
+            "request": "Required omadacId, siteId, and deviceMac path parameters; no query or body. Connector binds deviceMac to a current same-site inventory reference and supports the inventoried AP and gateway categories.",
+            "response": "DeviceRememberConfig.remember is strict int32: 0=disable, 1=enable, 2=follow site.",
+            "projection": "Only enum labels disabled, enabled, or follow_site are returned. The separate site-wide Boolean is not used to infer an effective value. No IDs or source integer are returned; missing, boolean, out-of-enum, and references absent from the current same-site inventory are rejected."
+          }
+        },
         "device_health_incidents": {
           "documented": true,
           "live_support": "unknown"
@@ -4034,6 +4046,18 @@
           "documented": true,
           "live_support": "unknown"
         },
+        "device_remember_policy": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getDeviceRememberMe",
+            "permission": "Site Device Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/devices/{deviceMac}/remember",
+            "request": "Required omadacId, siteId, and deviceMac path parameters; no query or body. Connector binds deviceMac to a current same-site inventory reference and supports the inventoried AP and gateway categories.",
+            "response": "DeviceRememberConfig.remember is strict int32: 0=disable, 1=enable, 2=follow site.",
+            "projection": "Only enum labels disabled, enabled, or follow_site are returned. The separate site-wide Boolean is not used to infer an effective value. No IDs or source integer are returned; missing, boolean, out-of-enum, and references absent from the current same-site inventory are rejected."
+          }
+        },
         "device_health_incidents": {
           "documented": true,
           "live_support": "unknown"
@@ -7681,6 +7705,18 @@
         "device_adopt_result": {
           "documented": true,
           "live_support": "unknown"
+        },
+        "device_remember_policy": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getDeviceRememberMe",
+            "permission": "Site Device Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/devices/{deviceMac}/remember",
+            "request": "Required omadacId, siteId, and deviceMac path parameters; no query or body. Connector binds deviceMac to a current same-site inventory reference and supports the inventoried AP and gateway categories.",
+            "response": "DeviceRememberConfig.remember is strict int32: 0=disable, 1=enable, 2=follow site.",
+            "projection": "Only enum labels disabled, enabled, or follow_site are returned. The separate site-wide Boolean is not used to infer an effective value. No IDs or source integer are returned; missing, boolean, out-of-enum, and references absent from the current same-site inventory are rejected."
+          }
         },
         "device_health_incidents": {
           "documented": false,

@@ -334,6 +334,16 @@ class OperationRegistryTests(unittest.TestCase):
                          "device_topology_client_inventory_coverage")
         self.assertEqual(dict(bindings), {"site_ref": "a" * 24, "device_ref": "b" * 24})
 
+    def test_device_remember_policy_binds_site_and_device(self):
+        operation = REGISTRY.get("device_remember_policy")
+        self.assertEqual(_tool(operation)["inputSchema"]["required"],
+                         ["site_ref", "device_ref"])
+        route, bindings = REGISTRY.match(
+            "GET", "/v1/sites/" + "a" * 24 + "/devices/" + "b" * 24 +
+            "/remember-policy")
+        self.assertEqual(route.operation_id, "device_remember_policy")
+        self.assertEqual(dict(bindings), {"site_ref": "a" * 24, "device_ref": "b" * 24})
+
     def test_site_network_delivery_summary_binds_selected_network(self):
         operation = REGISTRY.get("site_network_delivery_summary")
         self.assertEqual(_tool(operation)["inputSchema"]["required"],
@@ -1830,6 +1840,7 @@ class OperationRegistryTests(unittest.TestCase):
             "ap_wlan_overrides",
             "device_firmware",
             "device_adopt_result",
+            "device_remember_policy",
             "device_mac_type",
             "device_link_topology",
             "device_topology_client_inventory_coverage",
