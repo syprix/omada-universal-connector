@@ -836,7 +836,8 @@ class OperationRegistryTests(unittest.TestCase):
     def test_ap_and_general_webfilter_summaries_are_site_bound(self):
         for operation_id, route_path in (
                 ("site_ap_webfilter_summary", "/ap-webfilter/summary"),
-                ("site_url_filter_general_summary", "/url-filter-general/summary")):
+                ("site_url_filter_general_summary", "/url-filter-general/summary"),
+                ("site_url_filter_category_coverage", "/url-filter-categories/coverage")):
             operation = REGISTRY.get(operation_id)
             self.assertEqual(_tool(operation)["inputSchema"]["required"], ["site_ref"])
             route, bindings = REGISTRY.match("GET", "/v1/sites/" + "a" * 24 + route_path)
@@ -1601,6 +1602,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_gateway_webfilter_summary",
             "site_ap_webfilter_summary",
             "site_url_filter_general_summary",
+            "site_url_filter_category_coverage",
             "site_lan_interface_isolation_summary",
             "site_ospf_interface_summary",
             "site_switch_qos_summary",

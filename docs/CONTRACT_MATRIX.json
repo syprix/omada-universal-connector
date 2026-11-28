@@ -3162,6 +3162,19 @@
             "projection": "Returns only the reported SafeSearch and block-page flags, distinguishing unknown from false. Omits blockPageMessage. Describes controller-reported configuration only; effective enforcement is not inferred."
           }
         },
+        "site_url_filter_category_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getCategory",
+            "permission": "Site Settings Manager View Only; Network Config Page View Only; or Site Device Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/url-filters/category",
+            "query": {},
+            "request_body": false,
+            "response": "The operation is documented, but this export omits its 200 response schema.",
+            "projection": "The reader accepts the ER7212PC-documented result.categories object and result.protocolVer string form; Hardware 6.3 and CBC omit the response schema. It counts only top-level category-map entries and reports the protocol-version field's type state. Category keys and values, protocol contents, category meaning, selected/active status and enforcement are omitted or not inferred. A 1,000-entry bound applies."
+          }
+        },
         "site_lan_interface_isolation_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -6906,6 +6919,19 @@
             "projection": "Returns only the reported SafeSearch and block-page flags, distinguishing unknown from false. Omits blockPageMessage. Describes controller-reported configuration only; effective enforcement is not inferred."
           }
         },
+        "site_url_filter_category_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getCategory",
+            "permission": "Site Settings Manager View Only; Network Config Page View Only; or Site Device Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/url-filters/category",
+            "query": {},
+            "request_body": false,
+            "response": "The operation is documented, but this export omits its 200 response schema.",
+            "projection": "The reader accepts the ER7212PC-documented result.categories object and result.protocolVer string form; Hardware 6.3 and CBC omit the response schema. It counts only top-level category-map entries and reports the protocol-version field's type state. Category keys and values, protocol contents, category meaning, selected/active status and enforcement are omitted or not inferred. A 1,000-entry bound applies."
+          }
+        },
         "site_lan_interface_isolation_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -10561,6 +10587,19 @@
             "request_body": false,
             "response": "UrlFilterGlobalOpenApiVO has required safeSearch:boolean and blockPage:boolean. Optional blockPageMessage:string is documented.",
             "projection": "Returns only the reported SafeSearch and block-page flags, distinguishing unknown from false. Omits blockPageMessage. Describes controller-reported configuration only; effective enforcement is not inferred."
+          }
+        },
+        "site_url_filter_category_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getCategory",
+            "permission": "Site Settings Manager View Only; Network Config Page View Only; or Site Device Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/url-filters/category",
+            "query": {},
+            "request_body": false,
+            "response": "UrlCategoryOpenApiVO declares categories:object and protocolVer:string; the category object internal shape is unspecified.",
+            "projection": "The reader accepts the ER7212PC-documented result.categories object and result.protocolVer string form; Hardware 6.3 and CBC omit the response schema. It counts only top-level category-map entries and reports the protocol-version field's type state. Category keys and values, protocol contents, category meaning, selected/active status and enforcement are omitted or not inferred. A 1,000-entry bound applies."
           }
         },
         "site_lan_interface_isolation_summary": {

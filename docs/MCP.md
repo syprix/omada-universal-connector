@@ -1222,6 +1222,13 @@ identities, and makes no enforcement claim.
 the documented SafeSearch and block-page flags. The optional message text is
 omitted, and effective filtering is not inferred.
 
+`omada_site_url_filter_category_coverage` accepts a `site_ref` and reports a
+bounded count of top-level URL-category map entries plus the protocol-version
+field's type state. Keys, category values, and the protocol-version value are
+omitted. It does not identify selected or active categories or infer
+enforcement. Hardware 6.3 and CBC document the GET but omit its response
+schema; ER7212PC documents an object and string field. Live support is unknown.
+
 `omada_site_wan_unsupported_function_summary` reads the selected site's
 DS-Lite/MAP-E limitation list with the fixed documented `filter=1` query. It
 returns an entry count and result quality only; API label text is neither
