@@ -15344,15 +15344,26 @@ class OmadaOpenApiClient:
 
     @_track_capability("site_documented_url_presence")
     def read_site_documented_url_presence(self, site_ref: str) -> dict[str, object]:
-        """Read only whether the documented site URL string is present and typed."""
+        """Read redacted URL field state and classify the documented host error."""
         site_id = self._resolve_site_ref(site_ref)
         path = self._SITE_DOCUMENTED_URL_PRESENCE_PATH.format(
             controller_id=self.config.controller_id, site_id=site_id)
-        payload = self._request_json("GET", path, token=self._access_token())
         try:
             from .site_documented_url_presence import project_site_documented_url_presence
         except ImportError:  # direct execution in the image
             from site_documented_url_presence import project_site_documented_url_presence
+        token = self._access_token()
+        try:
+            payload = self._request_json("GET", path, token=token)
+        except OpenApiError as exc:
+            if (type(exc.upstream_http_status) is int and exc.upstream_http_status == 200
+                    and type(exc.upstream_error_code) is int
+                    and exc.upstream_error_code == -53124):
+                projected = project_site_documented_url_presence(
+                    None, management_host_disabled=True)
+                return {"status": "unavailable", "resource": "site_documented_url_presence",
+                        **projected}
+            raise
         projected = project_site_documented_url_presence(
             payload.get("result"), result_present="result" in payload)
         return {"status": "ok", "resource": "site_documented_url_presence",

@@ -3750,8 +3750,8 @@
               "siteId required"
             ],
             "query": "none",
-            "response": "result.siteUrl is a string in all three local exports; the URL value is not needed for this projection.",
-            "projection": "Fixed site-bound HTTP/MCP GET; returns only missing, empty, valid nonempty, or invalid type/presence state. Never returns the URL or derives host/path/query, resolution, reachability, or remote-access behavior."
+            "response": "result.siteUrl is a string in all three local exports; the URL value is not needed for this projection. The exports document controller code -53124 as \"Device Management Host not enable\"; on upstream HTTP 200 this maps to unavailable, with field presence and type unknown.",
+            "projection": "Fixed site-bound HTTP/MCP GET; returns only missing, empty, valid nonempty, or invalid type/presence state. Never returns the URL or derives host/path/query, resolution, reachability, or remote-access behavior. Exact numeric -53124 with upstream HTTP 200 maps to unavailable management host; other controller errors retain existing handling."
           }
         }
       }
@@ -7447,8 +7447,8 @@
               "siteId required"
             ],
             "query": "none",
-            "response": "result.siteUrl is a string in all three local exports; the URL value is not needed for this projection.",
-            "projection": "Fixed site-bound HTTP/MCP GET; returns only missing, empty, valid nonempty, or invalid type/presence state. Never returns the URL or derives host/path/query, resolution, reachability, or remote-access behavior."
+            "response": "result.siteUrl is a string in all three local exports; the URL value is not needed for this projection. The exports document controller code -53124 as \"Device Management Host not enable\"; on upstream HTTP 200 this maps to unavailable, with field presence and type unknown.",
+            "projection": "Fixed site-bound HTTP/MCP GET; returns only missing, empty, valid nonempty, or invalid type/presence state. Never returns the URL or derives host/path/query, resolution, reachability, or remote-access behavior. Exact numeric -53124 with upstream HTTP 200 maps to unavailable management host; other controller errors retain existing handling."
           }
         }
       }
@@ -11051,8 +11051,8 @@
               "siteId required"
             ],
             "query": "none",
-            "response": "result.siteUrl is a string in all three local exports; the URL value is not needed for this projection.",
-            "projection": "Fixed site-bound HTTP/MCP GET; returns only missing, empty, valid nonempty, or invalid type/presence state. Never returns the URL or derives host/path/query, resolution, reachability, or remote-access behavior."
+            "response": "result.siteUrl is a string in all three local exports; the URL value is not needed for this projection. The exports document controller code -53124 as \"Device Management Host not enable\"; on upstream HTTP 200 this maps to unavailable, with field presence and type unknown.",
+            "projection": "Fixed site-bound HTTP/MCP GET; returns only missing, empty, valid nonempty, or invalid type/presence state. Never returns the URL or derives host/path/query, resolution, reachability, or remote-access behavior. Exact numeric -53124 with upstream HTTP 200 maps to unavailable management host; other controller errors retain existing handling."
           }
         }
       }

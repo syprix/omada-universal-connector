@@ -1843,6 +1843,54 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertEqual(invalid_value["data"]["site_url_state"], "invalid")
         self.assertEqual(invalid_result["data"]["site_url_state"], "invalid")
 
+    def test_site_documented_url_presence_classifies_only_disabled_management_host(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        error = OpenApiError("openapi_rejected", upstream_error_code=-53124,
+                             upstream_http_status=200)
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", side_effect=error):
+            result = self.client.read_site_documented_url_presence(site_ref)
+        self.assertEqual(result, {
+            "status": "unavailable", "resource": "site_documented_url_presence",
+            "data": {"site_url_state": "unavailable_management_host_disabled",
+                     "field_present": None, "type_valid": None},
+        })
+        for forbidden in ("siteUrl", "site_1", "-53124"):
+            self.assertNotIn(forbidden, repr(result))
+
+    def test_site_documented_url_presence_does_not_classify_oauth_error_as_target_error(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        oauth_error = OpenApiError("openapi_rejected", upstream_error_code=-53124,
+                                   upstream_http_status=200)
+        with patch.object(self.client, "_access_token", side_effect=oauth_error) as token, \
+                patch.object(self.client, "_request_json") as request:
+            with self.assertRaises(OpenApiError) as raised:
+                self.client.read_site_documented_url_presence(site_ref)
+        self.assertIs(raised.exception, oauth_error)
+        token.assert_called_once_with()
+        request.assert_not_called()
+
+    def test_site_documented_url_presence_preserves_other_and_mistyped_errors(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site_1"
+        errors = (
+            OpenApiError("openapi_rejected", upstream_error_code=-53123,
+                         upstream_http_status=200),
+            OpenApiError("openapi_rejected", upstream_error_code=True,
+                         upstream_http_status=200),
+            OpenApiError("openapi_rejected", upstream_error_code=-53124,
+                         upstream_http_status=503),
+        )
+        for error in errors:
+            with self.subTest(code_type=type(error.upstream_error_code).__name__,
+                              upstream_status=error.upstream_http_status), \
+                    patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_request_json", side_effect=error):
+                with self.assertRaises(OpenApiError):
+                    self.client.read_site_documented_url_presence(site_ref)
+
     def test_site_documented_url_presence_rejects_unbound_site_and_nonexact_paths(self) -> None:
         with patch.object(self.client, "_access_token") as token, \
                 patch.object(self.client, "_request_json") as request:

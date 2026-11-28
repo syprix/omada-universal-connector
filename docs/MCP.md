@@ -894,7 +894,11 @@ remains unknown.
 field is missing, empty, valid and nonempty, or invalid. The URL itself is
 never returned, parsed, resolved or used to infer reachability or remote
 access. The source requires Site Settings Manager View Only or Network Config
-Page View Only; live support is unknown.
+Page View Only. The observed upstream HTTP 200 with documented numeric
+controller code `-53124` returns status `unavailable` and state
+`unavailable_management_host_disabled`; URL-field presence and type remain
+unknown. Other controller errors keep the existing error response. This
+classification does not establish a URL value or a successful URL read.
 
 `omada_site_portal_domain_setting_state` reads the separate portal `autoRefresh` setting. It returns the strict Boolean state and whether a nonempty URL was reported only when auto-refresh is explicitly false. The URL value, host and path are never returned; the URL field is not inspected when auto-refresh is enabled or unknown. Missing and invalid values remain distinct, and unknown fields are counted only. The source requires Network Config Page View Only; live support is unknown.
 
