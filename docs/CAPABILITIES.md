@@ -2115,6 +2115,15 @@ options endpoint's response exception and makes no group-use or enforcement
 inference. The source requires Site Hotspot Manager View Only; live support is
 unknown.
 
+## Site hotspot voucher-group configuration limit
+
+`GET /v1/sites/{site_ref}/hotspot/voucher-groups/config-limit` reads the
+parameterless `getGroupConfigLimit` endpoint. It returns only validated
+documented `amountLimit` int32 values, defined as maximum voucher counts per
+group, without group identities or unknown source values. The bounded result
+distinguishes empty, missing, null and invalid responses and marks partial
+rows. It requires Site Hotspot Manager View Only; live support is unknown.
+
 ## All-time hotspot voucher summary
 
 `GET /v1/sites/{site_ref}/hotspot/vouchers/all-time-summary` reads the selected site's documented all-time hotspot voucher summary. It reports independent `voucher_counts` and `voucher_durations_minutes` maps for `current`, `inuse`, `expired`, `unused` and `created`. Missing values are `null`; `missing_fields` and `invalid_fields` identify each affected metric. Amount and currency source values are omitted. The output contains no voucher codes or user data and does not report revenue or derive relationships among category totals. `supportVoucherTrafficStat` is reported only as the documented capability flag; it is not a traffic measurement. Live support is unknown.

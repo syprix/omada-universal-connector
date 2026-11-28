@@ -3565,6 +3565,20 @@
             "connector_projection": "Fixed site-bound first-page GET with page=1 and effective page size capped at 100; no sorting, search/time filters, next page or detail lookup. Reports paging/row counts and presence/int32-type coverage for the five documented counters only. Counter values, group identifiers/names, voucher codes, price, currency, portal values and all other field values are omitted; other fields are inspected by key name only for unknown-field counts. Missing totalRows is null and partial; a coherent empty zero-total page is complete. Rows greater than totalRows are rejected, as are other inconsistent page metadata; no options-reader exception is reused. No group-use or enforcement inference is made."
           }
         },
+        "site_hotspot_voucher_group_config_limit": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGroupConfigLimit",
+            "permission": "Site Hotspot Manager View Only",
+            "path": "/openapi/v1/{omadacId}/sites/{siteId}/hotspot/voucher-groups/config-limit",
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseListVoucherConfigLimitOpenApiVO defines result as an array of VoucherConfigLimitOpenApiVO. Each item documents optional amountLimit:int32, described as the maximum number of vouchers in a voucher group.",
+            "platform_difference": "All three supplied exports document the same parameterless GET, permission and result/amountLimit schema. Hardware Controller and CBC use */* response media; ER7212PC uses application/json.",
+            "connector_projection": "Fixed site-bound GET with no query or follow-up request; maximum 100 rows. Distinguishes missing, null, invalid and valid-empty result containers, plus missing/null/invalid amountLimit fields. Returns only the validated documented amountLimit int32 values and bounded counts; group identities and unknown source values are omitted. No voucher-value or enforcement inference is made."
+          }
+        },
         "site_oui_profile_list_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -7293,6 +7307,20 @@
             "connector_projection": "Fixed site-bound first-page GET with page=1 and effective page size capped at 100; no sorting, search/time filters, next page or detail lookup. Reports paging/row counts and presence/int32-type coverage for the five documented counters only. Counter values, group identifiers/names, voucher codes, price, currency, portal values and all other field values are omitted; other fields are inspected by key name only for unknown-field counts. Missing totalRows is null and partial; a coherent empty zero-total page is complete. Rows greater than totalRows are rejected, as are other inconsistent page metadata; no options-reader exception is reused. No group-use or enforcement inference is made."
           }
         },
+        "site_hotspot_voucher_group_config_limit": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGroupConfigLimit",
+            "permission": "Site Hotspot Manager View Only",
+            "path": "/openapi/v1/{omadacId}/sites/{siteId}/hotspot/voucher-groups/config-limit",
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseListVoucherConfigLimitOpenApiVO defines result as an array of VoucherConfigLimitOpenApiVO. Each item documents optional amountLimit:int32, described as the maximum number of vouchers in a voucher group.",
+            "platform_difference": "All three supplied exports document the same parameterless GET, permission and result/amountLimit schema. Hardware Controller and CBC use */* response media; ER7212PC uses application/json.",
+            "connector_projection": "Fixed site-bound GET with no query or follow-up request; maximum 100 rows. Distinguishes missing, null, invalid and valid-empty result containers, plus missing/null/invalid amountLimit fields. Returns only the validated documented amountLimit int32 values and bounded counts; group identities and unknown source values are omitted. No voucher-value or enforcement inference is made."
+          }
+        },
         "site_oui_profile_list_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -10929,6 +10957,20 @@
             "response": "OperationResponseGridVOVoucherGroupOpenApiVO defines totalRows:int64, currentPage/currentSize:int32 and data[] VoucherGroupOpenApiVO rows. The optional int32 fields are unusedCount:int32, usedCount:int32, inUseCount:int32, expiredCount:int32 and totalCount:int32.",
             "platform_difference": "The three supplied exports document the same GET, permission, pagination and five int32 fields. Hardware Controller and CBC use */* response media; ER7212PC uses application/json.",
             "connector_projection": "Fixed site-bound first-page GET with page=1 and effective page size capped at 100; no sorting, search/time filters, next page or detail lookup. Reports paging/row counts and presence/int32-type coverage for the five documented counters only. Counter values, group identifiers/names, voucher codes, price, currency, portal values and all other field values are omitted; other fields are inspected by key name only for unknown-field counts. Missing totalRows is null and partial; a coherent empty zero-total page is complete. Rows greater than totalRows are rejected, as are other inconsistent page metadata; no options-reader exception is reused. No group-use or enforcement inference is made."
+          }
+        },
+        "site_hotspot_voucher_group_config_limit": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGroupConfigLimit",
+            "permission": "Site Hotspot Manager View Only",
+            "path": "/openapi/v1/{omadacId}/sites/{siteId}/hotspot/voucher-groups/config-limit",
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseListVoucherConfigLimitOpenApiVO defines result as an array of VoucherConfigLimitOpenApiVO. Each item documents optional amountLimit:int32, described as the maximum number of vouchers in a voucher group.",
+            "platform_difference": "All three supplied exports document the same parameterless GET, permission and result/amountLimit schema. Hardware Controller and CBC use */* response media; ER7212PC uses application/json.",
+            "connector_projection": "Fixed site-bound GET with no query or follow-up request; maximum 100 rows. Distinguishes missing, null, invalid and valid-empty result containers, plus missing/null/invalid amountLimit fields. Returns only the validated documented amountLimit int32 values and bounded counts; group identities and unknown source values are omitted. No voucher-value or enforcement inference is made."
           }
         },
         "site_oui_profile_list_summary": {
