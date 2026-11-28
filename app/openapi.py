@@ -1198,6 +1198,7 @@ class OmadaOpenApiClient:
     _AP_OVERVIEW_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/aps/{device_mac}"
     _DEVICE_FIRMWARE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/latest-firmware-info"
     _DEVICE_ADOPT_RESULT_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/adopt-result"
+    _DEVICE_REMEMBER_POLICY_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/remember"
     _DEVICE_MAC_TYPE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/check-mac-type"
     _DEVICE_LINK_TOPOLOGY_PATH = "/openapi/v2/{controller_id}/sites/{site_id}/devices/{device_mac}/device-link-topology"
     _DEVICE_TOPOLOGY_CLIENTS_PATH = "/openapi/v2/{controller_id}/sites/{site_id}/topology/devices/{device_mac}/all-clients"
@@ -2984,6 +2985,10 @@ class OmadaOpenApiClient:
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/devices/"
         r"(?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2}/adopt-result"
     )
+    _DEVICE_REMEMBER_POLICY_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})/devices/"
+        r"((?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2})/remember"
+    )
     _DEVICE_MAC_TYPE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/devices/"
         r"(?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2}/check-mac-type"
@@ -3562,6 +3567,7 @@ class OmadaOpenApiClient:
         ("controller_device_batch_adopt_summary", "GET /v1/controller/devices/batch-adopt-summary"),
         ("site_pending_devices_summary", "GET /v1/sites/{site_ref}/pending-devices/summary"),
         ("device_adopt_result", "GET /v1/sites/{site_ref}/devices/{device_ref}/adopt-result"),
+        ("device_remember_policy", "GET /v1/sites/{site_ref}/devices/{device_ref}/remember-policy"),
         ("device_mac_type", "GET /v1/sites/{site_ref}/devices/{device_ref}/mac-type"),
         ("device_link_topology", "GET /v1/sites/{site_ref}/devices/{device_ref}/link-topology"),
         ("device_topology_client_inventory_coverage", "GET /v1/sites/{site_ref}/devices/{device_ref}/topology-clients/coverage"),
@@ -4303,6 +4309,34 @@ class OmadaOpenApiClient:
             raise OpenApiError("openapi_response_invalid") from exc
         return {"status": "ok", "resource": "device_adopt_result", "device_ref": device_ref,
                 **projected}
+
+    @_track_capability("device_remember_policy")
+    def read_device_remember_policy(self, site_ref: str,
+                                    device_ref: str) -> dict[str, object]:
+        site_id, mac = self._device_read_context(site_ref, device_ref)
+        if device_ref in self._device_macs_by_site_ref.get(site_ref, {}):
+            device_class = "ap"
+        elif device_ref in self._gateway_macs_by_site_ref.get(site_ref, {}):
+            device_class = "gateway"
+        else:
+            raise OpenApiError("device_type_unsupported")
+        path = self._DEVICE_REMEMBER_POLICY_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id, device_mac=mac)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            from .device_remember_policy import (
+                DeviceRememberPolicyError, project_device_remember_policy)
+        except ImportError:  # direct execution in the image
+            from device_remember_policy import (
+                DeviceRememberPolicyError, project_device_remember_policy)
+        try:
+            projected = project_device_remember_policy(payload.get("result"))
+        except DeviceRememberPolicyError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "device_remember_policy",
+                "device_class": device_class, **projected}
 
     @_track_capability("device_mac_type")
     def read_device_mac_type(self, site_ref: str, device_ref: str) -> dict[str, object]:
@@ -18896,6 +18930,7 @@ class OmadaOpenApiClient:
                                   self._DEVICE_REQUEST.fullmatch(path) or
                                   self._DEVICE_FIRMWARE_REQUEST.fullmatch(path) or
                                   self._device_adopt_result_request_valid(path) or
+                                  self._device_remember_policy_request_valid(path) or
                                   self._device_mac_type_request_valid(path) or
                                   self._device_link_topology_request_valid(path) or
                                   self._device_topology_clients_request_valid(path) or
@@ -21444,6 +21479,18 @@ class OmadaOpenApiClient:
     def _device_adopt_result_request_valid(self, path: str) -> bool:
         match = self._DEVICE_ADOPT_RESULT_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
+
+    def _device_remember_policy_request_valid(self, path: str) -> bool:
+        match = self._DEVICE_REMEMBER_POLICY_REQUEST.fullmatch(path)
+        if not match or match.group(1) != self.config.controller_id:
+            return False
+        mac = match.group(3).replace(":", "").replace("-", "").casefold()
+        return any(site_id == match.group(2) and any(
+            candidate.replace(":", "").replace("-", "").casefold() == mac
+            for device_map in (self._device_macs_by_site_ref,
+                               self._gateway_macs_by_site_ref)
+            for candidate in device_map.get(site_ref, {}).values())
+            for site_ref, site_id in self._site_ids_by_ref.items())
 
     def _device_mac_type_request_valid(self, path: str) -> bool:
         match = self._DEVICE_MAC_TYPE_REQUEST.fullmatch(path)

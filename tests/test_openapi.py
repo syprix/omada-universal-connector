@@ -603,6 +603,72 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertFalse(self.client._device_topology_clients_request_valid(
             good.replace("filters.type=0,1", "filters.type=0")))
 
+    def test_device_remember_policy_binds_one_ap_or_gateway_and_redacts(self) -> None:
+        site_ref, ap_ref, gateway_ref, switch_ref = (
+            "a" * 24, "b" * 24, "c" * 24, "d" * 24)
+        ap_mac, gateway_mac, switch_mac = (
+            "00:11:22:33:44:55", "00:11:22:33:44:66", "00:11:22:33:44:77")
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        self.client._inventory_macs_by_site_ref[site_ref] = {
+            ap_ref: ap_mac, gateway_ref: gateway_mac, switch_ref: switch_mac}
+        self.client._device_macs_by_site_ref[site_ref] = {ap_ref: ap_mac}
+        self.client._gateway_macs_by_site_ref[site_ref] = {gateway_ref: gateway_mac}
+        responses = [{"errorCode": 0, "result": {"remember": 0}},
+                     {"errorCode": 0, "result": {"remember": 2}}]
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", side_effect=responses) as request:
+            ap = self.client.read_device_remember_policy(site_ref, ap_ref)
+            gateway = self.client.read_device_remember_policy(site_ref, gateway_ref)
+        self.assertEqual(ap["remember_policy"], "disabled")
+        self.assertEqual(gateway["remember_policy"], "follow_site")
+        self.assertEqual((ap["device_class"], gateway["device_class"]), ("ap", "gateway"))
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(request.call_args_list[0].args[1],
+                         "/openapi/v1/controller_1/sites/site-1/devices/"
+                         "00:11:22:33:44:55/remember")
+        self.assertEqual(request.call_args_list[1].args[1],
+                         "/openapi/v1/controller_1/sites/site-1/devices/"
+                         "00:11:22:33:44:66/remember")
+        for secret in (site_ref, ap_ref, gateway_ref, ap_mac, gateway_mac, '"remember": 0'):
+            self.assertNotIn(secret, json.dumps(ap) + json.dumps(gateway))
+        with patch.object(self.client, "_request_json") as request:
+            with self.assertRaisesRegex(OpenApiError, "device_type_unsupported"):
+                self.client.read_device_remember_policy(site_ref, switch_ref)
+            with self.assertRaises(OpenApiError):
+                self.client.read_device_remember_policy("e" * 24, ap_ref)
+            with self.assertRaises(OpenApiError):
+                self.client.read_device_remember_policy(site_ref, "f" * 24)
+            request.assert_not_called()
+
+    def test_device_remember_policy_rejects_missing_or_invalid_source_value(self) -> None:
+        site_ref, device_ref = "a" * 24, "b" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        self.client._inventory_macs_by_site_ref[site_ref] = {device_ref: "00:11:22:33:44:55"}
+        self.client._device_macs_by_site_ref[site_ref] = {device_ref: "00:11:22:33:44:55"}
+        for result in ({}, {"remember": None}, {"remember": True},
+                       {"remember": -1}, {"remember": 3}, {"remember": "1"}):
+            with self.subTest(result=result), \
+                    patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_request_json", return_value={
+                        "errorCode": 0, "result": result}):
+                with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                    self.client.read_device_remember_policy(site_ref, device_ref)
+
+    def test_device_remember_policy_path_guard_binds_site_and_inventory_device(self) -> None:
+        site_ref, device_ref, switch_ref = "a" * 24, "b" * 24, "c" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        self.client._inventory_macs_by_site_ref[site_ref] = {
+            device_ref: "00:11:22:33:44:55", switch_ref: "00:11:22:33:44:77"}
+        self.client._device_macs_by_site_ref[site_ref] = {device_ref: "00:11:22:33:44:55"}
+        good = "/openapi/v1/controller_1/sites/site-1/devices/00:11:22:33:44:55/remember"
+        self.assertTrue(self.client._device_remember_policy_request_valid(good))
+        for bad in (good.replace("controller_1", "other"),
+                    good.replace("site-1", "other-site"),
+                    good.replace("00:11:22:33:44:55", "00:11:22:33:44:66"),
+                    good.replace("00:11:22:33:44:55", "00:11:22:33:44:77"),
+                    good.replace("/remember", "/remember-device")):
+            self.assertFalse(self.client._device_remember_policy_request_valid(bad))
+
     def test_network_delivery_read_binds_selected_site_network_and_redacts_ids(self):
         site_ref, network_ref = "a" * 24, "b" * 24
         self.client._site_ids_by_ref[site_ref] = "site-1"

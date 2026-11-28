@@ -1302,3 +1302,9 @@ not assign meaning to null and do not change partial status.
 
 
 `omada_site_application_control_assigned_restriction_inventory_coverage` reads only the first site-bound page of `getAssignRestrictions` and returns redacted pagination and field-form counts, not restriction values or identifiers.
+
+`omada_device_remember_policy` reads the documented device-level remember
+mode for one inventory-bound AP or gateway. Its fixed GET is distinct from the
+site-wide Boolean remember setting; `follow_site` is reported as that policy
+and is not resolved to an effective value. The tool omits site/device IDs and
+the source integer.

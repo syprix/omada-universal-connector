@@ -529,6 +529,12 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "device_adopt_result", "device_ref": device_ref,
                 "data": {"adopt_error_code": 0, "credentials_required": False}}
 
+    def read_device_remember_policy(self, site_ref: str,
+                                    device_ref: str) -> dict[str, object]:
+        self.calls.append(("device_remember_policy", site_ref + ":" + device_ref))
+        return {"status": "ok", "resource": "device_remember_policy",
+                "device_class": "ap", "remember_policy": "follow_site"}
+
     def read_device_mac_type(self, site_ref: str, device_ref: str) -> dict[str, object]:
         self.calls.append(("device_mac_type", site_ref + ":" + device_ref))
         return {"status": "ok", "resource": "device_mac_type", "device_ref": device_ref,
@@ -9150,6 +9156,22 @@ class OpenApiHttpTests(unittest.TestCase):
                          "site_remember_setting_summary")
         self.assertEqual(self.fake.calls,
                          [("site_remember_setting_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_device_remember_policy(self) -> None:
+        site_ref, device_ref = "a" * 24, "b" * 24
+        path = f"/v1/sites/{site_ref}/devices/{device_ref}/remember-policy"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(direct["resource"], "device_remember_policy")
+        self.assertEqual(direct["remember_policy"], "follow_site")
+        request = {"jsonrpc": "2.0", "id": 961, "method": "tools/call",
+                   "params": {"name": "omada_device_remember_policy",
+                              "arguments": {"site_ref": site_ref, "device_ref": device_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(self.fake.calls,
+                         [("device_remember_policy", site_ref + ":" + device_ref)] * 2)
 
     def test_http_and_mcp_expose_site_client_connection_summary(self) -> None:
         site_ref = "a" * 24

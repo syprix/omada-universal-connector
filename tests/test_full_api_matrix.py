@@ -304,6 +304,17 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertEqual(row["connector_source_status"], "implemented_read")
         self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
 
+    def test_device_remember_policy_is_documented_and_mapped(self) -> None:
+        path = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/remember"
+        self.assertEqual(IMPLEMENTED[("GET", path)], "implemented_read")
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        for source in matrix["sources"]:
+            row = source["operations"]["device_remember_policy"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["contract_review"]["operation_id"], "getDeviceRememberMe")
+            self.assertEqual(row["live_support"], "unknown")
+
     def test_gateway_qos_service_reference_inventory_is_distinct_and_documented(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

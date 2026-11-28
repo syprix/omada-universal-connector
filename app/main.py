@@ -3289,6 +3289,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "device_adopt_result":
                     result = client.read_device_adopt_result(
                         registry_bindings["site_ref"], registry_bindings["device_ref"])
+                elif registry_operation == "device_remember_policy":
+                    result = client.read_device_remember_policy(
+                        registry_bindings["site_ref"], registry_bindings["device_ref"])
                 elif registry_operation == "device_mac_type":
                     result = client.read_device_mac_type(
                         registry_bindings["site_ref"], registry_bindings["device_ref"])
