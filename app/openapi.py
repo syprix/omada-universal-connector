@@ -1685,6 +1685,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/url-filters/eap")
     _SITE_URL_FILTER_GENERAL_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/url-filters/globalUrlFilter")
+    _SITE_URL_FILTER_CATEGORY_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/url-filters/category")
     _SITE_LAN_INTERFACE_ISOLATION_PATH = (
         "/openapi/v2/{controller_id}/sites/{site_id}/lan-networks/isolate/interfaces")
     _SITE_OSPF_INTERFACE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ospf/interface"
@@ -2322,6 +2324,10 @@ class OmadaOpenApiClient:
     _SITE_URL_FILTER_GENERAL_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})"
         r"/url-filters/globalUrlFilter"
+    )
+    _SITE_URL_FILTER_CATEGORY_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})"
+        r"/url-filters/category"
     )
     _SITE_LAN_INTERFACE_ISOLATION_REQUEST = re.compile(
         r"/openapi/v2/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})"
@@ -3377,6 +3383,7 @@ class OmadaOpenApiClient:
         ("site_gateway_webfilter_summary", "GET /v1/sites/{site_ref}/gateway-webfilter/summary"),
         ("site_ap_webfilter_summary", "GET /v1/sites/{site_ref}/ap-webfilter/summary"),
         ("site_url_filter_general_summary", "GET /v1/sites/{site_ref}/url-filter-general/summary"),
+        ("site_url_filter_category_coverage", "GET /v1/sites/{site_ref}/url-filter-categories/coverage"),
         ("site_lan_interface_isolation_summary", "GET /v1/sites/{site_ref}/lan/interfaces/isolation-summary"),
         ("site_ospf_interface_summary", "GET /v1/sites/{site_ref}/ospf/interfaces/summary"),
         ("site_switch_qos_summary", "GET /v1/sites/{site_ref}/switches/qos-rules/summary"),
@@ -9560,6 +9567,26 @@ class OmadaOpenApiClient:
             raise OpenApiError("openapi_response_invalid")
         try:
             projected = summarize_url_filter_general(payload.get("result"))
+        except ValueError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"site_ref": site_ref, **projected}
+
+    @_track_capability("site_url_filter_category_coverage")
+    def read_site_url_filter_category_coverage(self, site_ref: str) -> dict[str, object]:
+        """Count the opaque URL-filter category reference container."""
+        try:
+            from .site_url_filter_category_coverage import summarize_url_filter_categories
+        except ImportError:  # direct execution in the image
+            from site_url_filter_category_coverage import summarize_url_filter_categories
+        site_id = self._resolve_site_ref(site_ref)
+        payload = self._request_json(
+            "GET", self._SITE_URL_FILTER_CATEGORY_PATH.format(
+                controller_id=self.config.controller_id, site_id=site_id),
+            token=self._access_token())
+        if type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = summarize_url_filter_categories(payload.get("result"))
         except ValueError:
             raise OpenApiError("openapi_response_invalid") from None
         return {"site_ref": site_ref, **projected}
@@ -19178,6 +19205,7 @@ class OmadaOpenApiClient:
                                   self._site_gateway_webfilter_request_valid(path) or
                                   self._site_ap_webfilter_request_valid(path) or
                                   self._site_url_filter_general_request_valid(path) or
+                                  self._site_url_filter_category_request_valid(path) or
                                   self._site_lan_interface_isolation_request_valid(path) or
                                   self._site_ospf_interface_request_valid(path) or
                                   self._site_switch_qos_rules_request_valid(path) or
@@ -20960,6 +20988,10 @@ class OmadaOpenApiClient:
 
     def _site_url_filter_general_request_valid(self, path: str) -> bool:
         match = self._SITE_URL_FILTER_GENERAL_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_url_filter_category_request_valid(self, path: str) -> bool:
+        match = self._SITE_URL_FILTER_CATEGORY_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_lan_interface_isolation_request_valid(self, path: str) -> bool:

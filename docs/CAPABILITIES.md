@@ -2311,6 +2311,13 @@ block-page flags. It omits the optional block-page message and describes
 controller-reported settings only. Effective filtering is not inferred. Live
 support for both reads remains unknown.
 
+`site_url_filter_category_coverage` reads the separate site URL-filter category
+reference endpoint. It reports only the top-level category-map count and the
+documented protocol-version field's type state; keys, values and protocol
+contents are omitted. The ER7212PC export documents the response, while the
+Hardware 6.3 and CBC exports omit that schema. Category selection, active use,
+and enforcement are not inferred; live support remains unknown.
+
 ## WAN limitation entry summary
 
 `GET /v1/sites/{site_ref}/wan/unsupported-functions/summary` and

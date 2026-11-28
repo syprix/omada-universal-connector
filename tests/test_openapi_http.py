@@ -970,6 +970,13 @@ class FakeOpenApiClient:
                 "reported_settings": {"safeSearch": "enabled", "blockPage": "disabled"},
                 "block_page_message_returned": False, "enforcement_inferred": False}
 
+    def read_site_url_filter_category_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_url_filter_category_coverage", site_ref))
+        return {"status": "ok", "resource": "site_url_filter_category_coverage",
+                "site_ref": site_ref, "category_container_state": "object",
+                "reported_category_count": 2, "protocol_version_state": "string",
+                "category_values_returned": False, "partial": False}
+
     def read_site_lan_interface_isolation_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_lan_interface_isolation_summary", site_ref))
         return {"status": "ok", "resource": "site_lan_interface_isolation_summary",
@@ -3678,6 +3685,10 @@ class OpenApiHttpTests(unittest.TestCase):
             "/openapi/v1/ctrl/sites/site_1/url-filters/globalUrlFilter"))
         self.assertFalse(client._site_url_filter_general_request_valid(
             "/openapi/v1/other/sites/site_1/url-filters/globalUrlFilter"))
+        self.assertTrue(client._site_url_filter_category_request_valid(
+            "/openapi/v1/ctrl/sites/site_1/url-filters/category"))
+        self.assertFalse(client._site_url_filter_category_request_valid(
+            "/openapi/v1/other/sites/site_1/url-filters/category"))
         calls = []
 
         def upstream(method, path, **kwargs):
@@ -3691,6 +3702,10 @@ class OpenApiHttpTests(unittest.TestCase):
                               "existKeyword": False, "existCategory": True,
                               "existTimeSchedule": False, "urls": ["private.example"],
                               "sourceIds": ["private-id"]}]}}
+            if path == "/openapi/v1/ctrl/sites/site_1/url-filters/category":
+                return {"errorCode": 0, "result": {
+                    "categories": {"private-category": {"private": "value"}},
+                    "protocolVer": "private-protocol-version"}}
             return {"errorCode": 0, "result": {
                 "safeSearch": True, "blockPage": False,
                 "blockPageMessage": "private message"}}
@@ -3699,15 +3714,19 @@ class OpenApiHttpTests(unittest.TestCase):
                 patch.object(client, "_request_json", side_effect=upstream):
             ap = client.read_site_ap_webfilter_summary(site_ref)
             general = client.read_site_url_filter_general_summary(site_ref)
+            categories = client.read_site_url_filter_category_coverage(site_ref)
         self.assertEqual(ap["by_documented_endpoint_rule_type"]["ap"], 1)
         self.assertNotIn("private.example", json.dumps(ap))
         self.assertNotIn("private-id", json.dumps(ap))
         self.assertEqual(general["reported_settings"],
                          {"safeSearch": "enabled", "blockPage": "disabled"})
         self.assertNotIn("private message", json.dumps(general))
+        self.assertEqual(categories["reported_category_count"], 1)
+        self.assertNotIn("private.example", json.dumps(categories))
         self.assertEqual(calls, [
             ("GET", "/openapi/v1/ctrl/sites/site_1/url-filters/eap?page=1&pageSize=100"),
-            ("GET", "/openapi/v1/ctrl/sites/site_1/url-filters/globalUrlFilter")])
+            ("GET", "/openapi/v1/ctrl/sites/site_1/url-filters/globalUrlFilter"),
+            ("GET", "/openapi/v1/ctrl/sites/site_1/url-filters/category")])
 
     def test_lan_isolation_and_ospf_adapters_validate_and_redact(self) -> None:
         site_ref = "a" * 24
@@ -5922,6 +5941,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(response["result"]["structuredContent"], direct)
         self.assertEqual(self.fake.calls,
                          [("site_url_filter_general_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_url_filter_category_coverage(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/url-filter-categories/coverage"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200, repr(direct))
+        self.assertEqual(direct["resource"], "site_url_filter_category_coverage")
+        request = {"jsonrpc": "2.0", "id": 338, "method": "tools/call",
+                   "params": {"name": "omada_site_url_filter_category_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(self.fake.calls,
+                         [("site_url_filter_category_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_lan_interface_isolation_summary(self) -> None:
         site_ref = "a" * 24
