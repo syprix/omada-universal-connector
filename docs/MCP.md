@@ -1351,4 +1351,4 @@ site-wide Boolean remember setting; `follow_site` is reported as that policy
 and is not resolved to an effective value. The tool omits site/device IDs and
 the source integer.
 
-`omada_site_upgrade_schedule_inventory_coverage` reads one site's documented upgrade-schedule list through a fixed, parameterless GET. It returns bounded row and field-shape counts only and does not establish server-side completeness; identifiers, names, times, device MACs, and nested values are omitted. Although manufacturer field descriptions use “Reboot Schedule”, the result does not claim upgrade/reboot semantics or execution.
+`omada_site_upgrade_schedule_inventory_coverage` reads one site's documented upgrade-schedule list through a fixed, parameterless GET. It returns bounded row and field-shape counts only and does not establish server-side completeness; identifiers, names, times, device MACs, and nested values are omitted. Although manufacturer field descriptions use “Reboot Schedule”, the result does not claim upgrade/reboot semantics or execution. When a successful controller envelope omits the result field, coverage is partial and the row count is unavailable.

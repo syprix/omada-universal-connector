@@ -439,7 +439,8 @@ try:
         SiteRebootScheduleError, summarize_site_reboot_schedules,
     )
     from .site_upgrade_schedule_inventory import (
-        SiteUpgradeScheduleInventoryError, project_site_upgrade_schedule_inventory,
+        SiteUpgradeScheduleInventoryError, missing_site_upgrade_schedule_result,
+        project_site_upgrade_schedule_inventory,
     )
     from .site_upnp_summary import SiteUpnpSummaryError, summarize_site_upnp
     from .site_gre_tunnel_summary import SiteGreTunnelSummaryError, summarize_site_gre_tunnel
@@ -680,7 +681,8 @@ except ImportError:  # direct execution in the image
         SiteRebootScheduleError, summarize_site_reboot_schedules,
     )
     from site_upgrade_schedule_inventory import (
-        SiteUpgradeScheduleInventoryError, project_site_upgrade_schedule_inventory,
+        SiteUpgradeScheduleInventoryError, missing_site_upgrade_schedule_result,
+        project_site_upgrade_schedule_inventory,
     )
     from site_upnp_summary import SiteUpnpSummaryError, summarize_site_upnp
     from site_gre_tunnel_summary import SiteGreTunnelSummaryError, summarize_site_gre_tunnel
@@ -14469,10 +14471,13 @@ class OmadaOpenApiClient:
         path = self._SITE_UPGRADE_SCHEDULE_INVENTORY_PATH.format(
             controller_id=self.config.controller_id, site_id=site_id)
         payload = self._request_json("GET", path, token=self._access_token())
-        try:
-            projected = project_site_upgrade_schedule_inventory(payload.get("result"))
-        except SiteUpgradeScheduleInventoryError:
-            raise OpenApiError("openapi_response_invalid") from None
+        if "result" not in payload:
+            projected = missing_site_upgrade_schedule_result()
+        else:
+            try:
+                projected = project_site_upgrade_schedule_inventory(payload["result"])
+            except SiteUpgradeScheduleInventoryError:
+                raise OpenApiError("openapi_response_invalid") from None
         return {"status": "partial" if projected["partial"] else "ok",
                 "resource": "site_upgrade_schedule_inventory_coverage",
                 "site_ref": site_ref, **projected}
