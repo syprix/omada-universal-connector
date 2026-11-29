@@ -438,6 +438,9 @@ try:
     from .site_reboot_schedule_summary import (
         SiteRebootScheduleError, summarize_site_reboot_schedules,
     )
+    from .site_upgrade_schedule_inventory import (
+        SiteUpgradeScheduleInventoryError, project_site_upgrade_schedule_inventory,
+    )
     from .site_upnp_summary import SiteUpnpSummaryError, summarize_site_upnp
     from .site_gre_tunnel_summary import SiteGreTunnelSummaryError, summarize_site_gre_tunnel
     from .site_ssl_vpn_summary import SiteSslVpnSummaryError, summarize_site_ssl_vpn
@@ -675,6 +678,9 @@ except ImportError:  # direct execution in the image
     from site_entity_summary import SiteEntitySummaryError, summarize_site_entity
     from site_reboot_schedule_summary import (
         SiteRebootScheduleError, summarize_site_reboot_schedules,
+    )
+    from site_upgrade_schedule_inventory import (
+        SiteUpgradeScheduleInventoryError, project_site_upgrade_schedule_inventory,
     )
     from site_upnp_summary import SiteUpnpSummaryError, summarize_site_upnp
     from site_gre_tunnel_summary import SiteGreTunnelSummaryError, summarize_site_gre_tunnel
@@ -1507,6 +1513,8 @@ class OmadaOpenApiClient:
     _SITE_DOCUMENTED_URL_PRESENCE_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/url")
     _SITE_REBOOT_SCHEDULE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/reboot-schedules"
+    _SITE_UPGRADE_SCHEDULE_INVENTORY_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/upgrade-schedules")
     _SITE_UPNP_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/upnp"
     _SITE_IOT_AGING_TIME_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/aging-time"
     _SITE_IOT_RADIO_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/radio"
@@ -3645,6 +3653,8 @@ class OmadaOpenApiClient:
         ("site_overview", "GET /v1/sites/{site_ref}/health/summary"),
         ("site_topology", "GET /v1/sites/{site_ref}/topology"),
         ("site_reboot_schedule_summary", "GET /v1/sites/{site_ref}/reboot-schedule-summary"),
+        ("site_upgrade_schedule_inventory_coverage",
+         "GET /v1/sites/{site_ref}/upgrade-schedule-inventory/coverage"),
         ("site_health_timeline", "GET /v1/sites/{site_ref}/health/timeline"),
         ("site_longest_client_uptime_summary",
          "GET /v1/sites/{site_ref}/dashboard/longest-client-uptime-summary"),
@@ -14451,6 +14461,22 @@ class OmadaOpenApiClient:
         return {"status": projected["status"], "resource": "site_reboot_schedule_summary",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_upgrade_schedule_inventory_coverage")
+    def read_site_upgrade_schedule_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        """Read bounded shape coverage without interpreting schedule behavior."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_UPGRADE_SCHEDULE_INVENTORY_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        try:
+            projected = project_site_upgrade_schedule_inventory(payload.get("result"))
+        except SiteUpgradeScheduleInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "partial" if projected["partial"] else "ok",
+                "resource": "site_upgrade_schedule_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     @_track_capability("site_upnp_summary")
     def read_site_upnp_summary(self, site_ref: str) -> dict[str, object]:
         """Summarize UPnP settings without exposing controller reference IDs."""
@@ -19159,6 +19185,7 @@ class OmadaOpenApiClient:
                                   self._site_device_model_whitelist_request_valid(path) or
                                   self._site_portal_inventory_request_valid(path) or
                                   self._site_reboot_schedule_request_valid(path) or
+                                  self._site_upgrade_schedule_inventory_request_valid(path) or
                                   self._site_upnp_request_valid(path) or
                                   self._site_iot_aging_time_request_valid(path) or
                                   self._site_iot_radio_request_valid(path) or
@@ -20358,6 +20385,12 @@ class OmadaOpenApiClient:
     def _site_reboot_schedule_request_valid(self, path: str) -> bool:
         match = re.fullmatch(
             r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/reboot-schedules",
+            path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_upgrade_schedule_inventory_request_valid(self, path: str) -> bool:
+        match = re.fullmatch(
+            r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/upgrade-schedules",
             path)
         return bool(match and match.group(1) == self.config.controller_id)
 

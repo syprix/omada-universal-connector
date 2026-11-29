@@ -417,6 +417,14 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(route.operation_id, "site_lan_port_profiles_summary")
         self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
 
+    def test_site_upgrade_schedule_inventory_coverage_is_site_bound(self):
+        operation = REGISTRY.get("site_upgrade_schedule_inventory_coverage")
+        self.assertEqual(_tool(operation)["inputSchema"]["required"], ["site_ref"])
+        route, bindings = REGISTRY.match(
+            "GET", "/v1/sites/" + "a" * 24 + "/upgrade-schedule-inventory/coverage")
+        self.assertEqual(route.operation_id, "site_upgrade_schedule_inventory_coverage")
+        self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
+
     def test_controller_upgrade_plans_summary_is_controller_scoped(self):
         operation = REGISTRY.get("controller_upgrade_plans_summary")
         self.assertEqual(_tool(operation)["inputSchema"]["required"], [])
@@ -1735,6 +1743,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_overview", "site_health_timeline", "site_longest_client_uptime_summary",
             "site_topology",
             "site_reboot_schedule_summary",
+            "site_upgrade_schedule_inventory_coverage",
 
 "site_stack_connections_summary",
             "site_stack_network_summary",

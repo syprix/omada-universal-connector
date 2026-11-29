@@ -3798,6 +3798,24 @@
             "connector_projection": "Uses the documented naked array form and the narrowly observed OC200 success envelope, strict int errorCode zero plus result array, only on this exact route; bounded to 256 received rows. The live envelope observation had an empty result array. Nonempty wrapped rows are synthetic-test coverage only. Returns row and documented field presence/type counts plus malformed/unknown-field counts; tag values and site assignments are omitted, and server completeness is not asserted.",
             "live_support": "unknown"
           }
+        },
+        "site_upgrade_schedule_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getUpgradeScheduleList",
+            "method": "GET",
+            "path": "/openapi/v1/{omadacId}/sites/{siteId}/upgrade-schedules",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {},
+            "request_body": false,
+            "response": "result is an array of UpgradeScheduleQueryOpenApiVO rows. The schema documents id and name as strings, status as boolean, deviceMacs as a string array, type as int32, nextExecuteTime as int64, and occurrenceTime as an object. name, status, deviceMacs, and type are required in all three schemas.",
+            "projection": "Fixed site-bound GET with a 64-row bound. Returns only row count and per-field presence/type counters, plus invalid-row and unknown-field counts. It omits identifiers, names, time values, device references, and nested content. Source field descriptions use “Reboot Schedule”; this reader does not infer reboot or upgrade behavior, execution, or completion."
+          }
         }
       }
     },
@@ -7540,6 +7558,24 @@
             "connector_projection": "Uses the documented naked array form and the narrowly observed OC200 success envelope, strict int errorCode zero plus result array, only on this exact route; bounded to 256 received rows. The live envelope observation had an empty result array. Nonempty wrapped rows are synthetic-test coverage only. Returns row and documented field presence/type counts plus malformed/unknown-field counts; tag values and site assignments are omitted, and server completeness is not asserted.",
             "live_support": "unknown"
           }
+        },
+        "site_upgrade_schedule_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getUpgradeScheduleList",
+            "method": "GET",
+            "path": "/openapi/v1/{omadacId}/sites/{siteId}/upgrade-schedules",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {},
+            "request_body": false,
+            "response": "result is an array of UpgradeScheduleQueryOpenApiVO rows. The schema documents id and name as strings, status as boolean, deviceMacs as a string array, type as int32, nextExecuteTime as int64, and occurrenceTime as an object. name, status, deviceMacs, and type are required in all three schemas.",
+            "projection": "Fixed site-bound GET with a 64-row bound. Returns only row count and per-field presence/type counters, plus invalid-row and unknown-field counts. It omits identifiers, names, time values, device references, and nested content. Source field descriptions use “Reboot Schedule”; this reader does not infer reboot or upgrade behavior, execution, or completion."
+          }
         }
       }
     },
@@ -11188,6 +11224,24 @@
             "response": "The response schema references a single Site Tag object with optional string properties name and tagId, while the example shows an array. This is a source-contract discrepancy; it does not establish the list response used by the connector.",
             "connector_projection": "No ER7212PC list-shape assumption is made. The bounded value-free reader follows the matching Hardware Controller and CBC array schemas and additionally accepts only the narrowly observed OC200 success envelope on this exact route. That live envelope had an empty result array; nonempty wrapped rows are synthetic-test coverage only. The observation does not resolve the ER source discrepancy. The reader returns counts and does not expose tag values or site assignments.",
             "live_support": "unknown"
+          }
+        },
+        "site_upgrade_schedule_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getUpgradeScheduleList",
+            "method": "GET",
+            "path": "/openapi/v1/{omadacId}/sites/{siteId}/upgrade-schedules",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {},
+            "request_body": false,
+            "response": "result is an array of UpgradeScheduleQueryOpenApiVO rows. The schema documents id and name as strings, status as boolean, deviceMacs as a string array, type as int32, nextExecuteTime as int64, and occurrenceTime as an object. name, status, deviceMacs, and type are required in all three schemas.",
+            "projection": "Fixed site-bound GET with a 64-row bound. Returns only row count and per-field presence/type counters, plus invalid-row and unknown-field counts. It omits identifiers, names, time values, device references, and nested content. Source field descriptions use “Reboot Schedule”; this reader does not infer reboot or upgrade behavior, execution, or completion."
           }
         }
       }
