@@ -142,8 +142,8 @@ class OperationEvidenceTests(unittest.TestCase):
         self.assertEqual(generated, expected)
         self.assertEqual(generated["operation_count"], 2445)
         self.assertEqual(generated["connector_evidence_counts"], {
-            "not_mapped": 1893,
-            "fixed_get_registry_route": 527,
+            "not_mapped": 1892,
+            "fixed_get_registry_route": 528,
             "manual_source_map_only": 25,
         })
         registry_rows = [row for row in generated["operations"]
@@ -157,6 +157,7 @@ class OperationEvidenceTests(unittest.TestCase):
         self.assertIn("site_ids_ips_config_summary", indexed)
         self.assertIn("site_s2s_vpn_v2_summary", indexed)
         self.assertIn("site_stack_network_summary", indexed)
+        self.assertIn("site_upgrade_schedule_inventory_coverage", indexed)
         self.assertIn("site_stack_dhcp_user_summary", indexed)
         self.assertIn("site_rate_limit_profiles_summary", indexed)
         self.assertIn("site_switch_oui_vlan_summary", indexed)
@@ -208,6 +209,11 @@ class OperationEvidenceTests(unittest.TestCase):
         matrix = json.loads((root / "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
         self.assertEqual(len(matrix["sources"]), 3)
         for source in matrix["sources"]:
+            upgrade_schedules = source["operations"][
+                "site_upgrade_schedule_inventory_coverage"]["contract_review"]
+            self.assertEqual(upgrade_schedules["operation_id"], "getUpgradeScheduleList")
+            self.assertIn("does not infer reboot or upgrade behavior",
+                          upgrade_schedules["projection"])
             vpn_client = source["operations"]["site_vpn_client_config_summary"]["contract_review"]
             self.assertEqual(vpn_client["operation_id"], "getGridVpnClientV2")
             sdwan_devices = source["operations"]["controller_sdwan_group_devices_summary"]

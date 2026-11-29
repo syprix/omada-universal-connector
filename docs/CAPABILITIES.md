@@ -2419,3 +2419,7 @@ contract, so support is not claimed there.
 ## Site Application Control assigned restriction inventory coverage
 
 `GET /v1/sites/{site_ref}/application-control/assigned-restriction-inventory/coverage` reads page 1 of `getAssignRestrictions`, with page size capped at 100. It emits pagination and field presence/type counts only; restriction values and identifiers are omitted. Live support is unknown.
+
+## Site upgrade-schedule inventory coverage
+
+`GET /v1/sites/{site_ref}/upgrade-schedule-inventory/coverage` reads the documented site upgrade-schedule list at `/upgrade-schedules`. It returns a bounded row count and field presence/type counters only, and does not establish server-side completeness. It omits identifiers, names, time values, device MACs, and nested values. Manufacturer field descriptions call these “Reboot Schedule” fields; this reader does not infer reboot or upgrade behavior, execution, or completion. No live compatibility check has been made.

@@ -1340,6 +1340,22 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertEqual(result["resource"], "site_reboot_schedule_summary")
         self.assertEqual(result["schedule_rows"][0][6], [device_ref])
 
+    def test_site_upgrade_schedule_inventory_uses_fixed_site_route_without_inventory(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        payload = {"result": [{"name": "private-name", "status": True,
+                               "deviceMacs": ["private-mac"], "type": 1}]}
+        with (patch.object(self.client, "_access_token", return_value="token"),
+              patch.object(self.client, "_request_json", return_value=payload) as request):
+            result = self.client.read_site_upgrade_schedule_inventory_coverage(site_ref)
+        request.assert_called_once_with(
+            "GET", "/openapi/v1/controller_1/sites/site-1/upgrade-schedules", token="token")
+        self.assertEqual(result["resource"], "site_upgrade_schedule_inventory_coverage")
+        self.assertEqual(result["row_count"], 1)
+        self.assertFalse(result["partial"])
+        self.assertNotIn("private-name", repr(result))
+        self.assertNotIn("private-mac", repr(result))
+
     def test_reboot_schedule_source_path_is_controller_bound(self) -> None:
         path = "/openapi/v1/controller_1/sites/site-1/reboot-schedules"
         with patch.object(self.client, "_connection",

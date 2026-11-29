@@ -1333,6 +1333,10 @@ REGISTRY = OperationRegistry((
               "/v1/sites/{site_ref}/reboot-schedule-summary", "GET",
               "/openapi/v1/{controller_id}/sites/{site_id}/reboot-schedules",
               (("controller_id", "$config"), ("site_id", "site_ref")), max_items=64),
+    Operation("site_upgrade_schedule_inventory_coverage", "GET",
+              "/v1/sites/{site_ref}/upgrade-schedule-inventory/coverage", "GET",
+              "/openapi/v1/{controller_id}/sites/{site_id}/upgrade-schedules",
+              (("controller_id", "$config"), ("site_id", "site_ref")), max_items=64),
 
 Operation("site_stack_connections_summary", "GET",
               "/v1/sites/{site_ref}/stack-connections-summary", "GET",
