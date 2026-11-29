@@ -19185,6 +19185,7 @@ class OmadaOpenApiClient:
                                   self._site_device_model_whitelist_request_valid(path) or
                                   self._site_portal_inventory_request_valid(path) or
                                   self._site_reboot_schedule_request_valid(path) or
+                                  self._site_upgrade_schedule_inventory_request_valid(path) or
                                   self._site_upnp_request_valid(path) or
                                   self._site_iot_aging_time_request_valid(path) or
                                   self._site_iot_radio_request_valid(path) or
@@ -20384,6 +20385,12 @@ class OmadaOpenApiClient:
     def _site_reboot_schedule_request_valid(self, path: str) -> bool:
         match = re.fullmatch(
             r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/reboot-schedules",
+            path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_upgrade_schedule_inventory_request_valid(self, path: str) -> bool:
+        match = re.fullmatch(
+            r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/upgrade-schedules",
             path)
         return bool(match and match.group(1) == self.config.controller_id)
 

@@ -1356,6 +1356,43 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertNotIn("private-name", repr(result))
         self.assertNotIn("private-mac", repr(result))
 
+    def test_site_upgrade_schedule_inventory_passes_real_request_json_allowlist(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        self.respond({"errorCode": 0, "result": [
+            {"name": "private-name", "status": True,
+             "deviceMacs": ["private-mac"], "type": 1},
+        ]})
+        with (patch.object(self.client, "_access_token", return_value="token"),
+              patch.object(self.client, "_connection",
+                           return_value=self.connections[-1]) as connection):
+            result = self.client.read_site_upgrade_schedule_inventory_coverage(site_ref)
+
+        connection.assert_called_once_with()
+        self.assertEqual(self.connections[-1].calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"))
+        self.assertEqual(result["row_count"], 1)
+        self.assertFalse(result["partial"])
+        self.assertNotIn("private-name", json.dumps(result))
+        self.assertNotIn("private-mac", json.dumps(result))
+
+    def test_upgrade_schedule_allowlist_rejects_nonexact_requests_before_connecting(self) -> None:
+        base = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
+        rejected = (
+            ("GET", base + "?page=1"),
+            ("GET", base.replace("controller_1", "controller_2")),
+            ("POST", base),
+            ("GET", base + "/extra"),
+            ("GET", base.removesuffix("upgrade-schedules") + "upgrade-schedule"),
+            ("GET", base + "-extra"),
+        )
+        with patch.object(self.client, "_connection") as connection:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connection.assert_not_called()
+
     def test_reboot_schedule_source_path_is_controller_bound(self) -> None:
         path = "/openapi/v1/controller_1/sites/site-1/reboot-schedules"
         with patch.object(self.client, "_connection",
