@@ -2120,9 +2120,13 @@ unknown.
 `GET /v1/sites/{site_ref}/hotspot/voucher-groups/config-limit` reads the
 parameterless `getGroupConfigLimit` endpoint. It returns only validated
 documented `amountLimit` int32 values, defined as maximum voucher counts per
-group, without group identities or unknown source values. The bounded result
-distinguishes empty, missing, null and invalid responses and marks partial
-rows. It requires Site Hotspot Manager View Only; live support is unknown.
+group, without group identities or unknown source values. The manufacturer
+schemas document a result array of objects. On one OC200 read, the successful
+response instead contained a single object with only a valid `amountLimit`
+int32; the connector labels this distinct form
+`single_object` and reports one entry. Other object shapes remain invalid.
+The bounded result distinguishes empty, missing, null and invalid responses
+and marks partial rows. It requires Site Hotspot Manager View Only.
 
 ## All-time hotspot voucher summary
 

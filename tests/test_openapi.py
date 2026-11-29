@@ -1012,6 +1012,38 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertFalse(self.client._site_hotspot_voucher_group_config_limit_request_valid(
             request.call_args.args[1] + "?page=1"))
 
+    def test_voucher_group_config_limit_accepts_only_observed_single_object_form(self):
+        site_ref = "e" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-config-limit"
+        for value in (-(2**31), 2**31 - 1):
+            with self.subTest(value=value), \
+                    patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_request_json", return_value={
+                        "errorCode": 0, "result": {"amountLimit": value}}) as request:
+                result = self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+            self.assertEqual(request.call_args.args[:2], (
+                "GET", "/openapi/v1/controller_1/sites/site-config-limit/"
+                "hotspot/voucher-groups/config-limit"))
+            self.assertEqual(result["source_state"], "single_object")
+            self.assertEqual(result["reported_entry_count"], 1)
+            self.assertEqual(result["amount_limit_values"], [value])
+            self.assertEqual(result["status"], "ok")
+
+        for malformed in (
+                {"amountLimit": True}, {"amountLimit": None}, {},
+                {"amountLimit": 25, "extra": "private"},
+                {"amountLimit": {"nested": 25}}):
+            with self.subTest(malformed=malformed), \
+                    patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_request_json", return_value={
+                        "errorCode": 0, "result": malformed}) as request:
+                result = self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+            self.assertEqual(request.call_args.args[0], "GET")
+            self.assertEqual(result["status"], "partial")
+            self.assertEqual(result["source_state"], "result_invalid")
+            self.assertEqual(result["amount_limit_values"], [])
+            self.assertEqual(result["invalid_container_count"], 1)
+
     def test_voucher_group_config_limit_preserves_missing_null_and_controller_errors(self):
         site_ref = "8" * 24
         self.client._site_ids_by_ref[site_ref] = "site-config-limit"

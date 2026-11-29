@@ -17,6 +17,7 @@ from app.change_journal import ChangePlanJournal, derive_controller_binding
 from app.device_upgrade_result import DeviceUpgradeResultError, project_device_upgrade_result
 from app.openapi import OmadaOpenApiClient, OpenApiConfig, OpenApiError
 from app.site_setting_existence import FIELDS
+from app.site_hotspot_voucher_group_config_limit import project_voucher_group_config_limit
 from app.site_capabilities import FIELDS as SITE_CAPABILITY_FIELDS
 from app.site_switch_support import FIELDS as SITE_SWITCH_SUPPORT_FIELDS
 from tests.test_wifi_diagnose import FIXED_DIAGNOSTIC_ROUTES, _complete_payloads
@@ -43,6 +44,8 @@ class FakeOpenApiClient:
             "totalRows": 0, "currentPage": 1, "currentSize": 0, "data": []}
         self.voucher_group_inventory_source: dict[str, object] = {
             "totalRows": 0, "currentPage": 1, "currentSize": 0, "data": []}
+        self.voucher_group_config_limit_result: object = [
+            {"amountLimit": 25}, {"amountLimit": 100}]
         self.voucher_history_statistics_result: dict[str, object] | None = None
         self.voucher_duration_distribution_result: dict[str, object] | None = None
         self.voucher_unit_price_distribution_result: dict[str, object] | None = None
@@ -1300,13 +1303,10 @@ class FakeOpenApiClient:
 
     def read_site_hotspot_voucher_group_config_limit(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_hotspot_voucher_group_config_limit", site_ref))
-        return {"status": "ok", "resource": "site_hotspot_voucher_group_config_limit",
-                "site_ref": site_ref, "source_state": "list",
-                "reported_entry_count": 2, "amount_limit_values": [25, 100],
-                "amount_limit_missing_count": 0, "amount_limit_null_count": 0,
-                "amount_limit_invalid_count": 0, "invalid_row_count": 0,
-                "invalid_container_count": 0,
-                "unknown_field_count": 0, "partial": False}
+        projected = project_voucher_group_config_limit(self.voucher_group_config_limit_result)
+        return {"status": "partial" if projected["partial"] else "ok",
+                "resource": "site_hotspot_voucher_group_config_limit",
+                "site_ref": site_ref, **projected}
 
     def read_site_lan_network_interface_summary(self, site_ref: str,
                                                 interface_type: int | None = None) -> dict[str, object]:
@@ -6551,6 +6551,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(rpc["result"]["structuredContent"], direct)
         self.assertEqual(self.fake.calls,
+                         [("site_hotspot_voucher_group_config_limit", site_ref)] * 2)
+
+        self.fake.voucher_group_config_limit_result = {"amountLimit": 2**31 - 1}
+        status, object_direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(object_direct["source_state"], "single_object")
+        self.assertEqual(object_direct["reported_entry_count"], 1)
+        self.assertEqual(object_direct["amount_limit_values"], [2**31 - 1])
+        object_request = {"jsonrpc": "2.0", "id": 272, "method": "tools/call",
+                          "params": {"name": "omada_site_hotspot_voucher_group_config_limit",
+                                     "arguments": {"site_ref": site_ref}}}
+        status, object_rpc = self.request_post("/mcp", object_request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(object_rpc["result"]["structuredContent"], object_direct)
+        self.assertEqual(self.fake.calls[-2:],
                          [("site_hotspot_voucher_group_config_limit", site_ref)] * 2)
 
     def test_http_and_mcp_preserve_missing_voucher_group_total_vs_zero(self) -> None:

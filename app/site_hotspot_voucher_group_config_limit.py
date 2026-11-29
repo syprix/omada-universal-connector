@@ -43,6 +43,22 @@ def project_voucher_group_config_limit(result: object) -> dict[str, Any]:
             "unknown_field_count": 0,
             "partial": True,
         }
+    if isinstance(result, Mapping):
+        if (len(result) == 1 and "amountLimit" in result
+                and type(result["amountLimit"]) is int
+                and _INT32_MIN <= result["amountLimit"] <= _INT32_MAX):
+            return {
+                "source_state": "single_object",
+                "reported_entry_count": 1,
+                "amount_limit_values": [result["amountLimit"]],
+                "amount_limit_missing_count": 0,
+                "amount_limit_null_count": 0,
+                "amount_limit_invalid_count": 0,
+                "invalid_row_count": 0,
+                "invalid_container_count": 0,
+                "unknown_field_count": 0,
+                "partial": False,
+            }
     if not isinstance(result, list):
         return {
             "source_state": "result_invalid",
