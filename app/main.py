@@ -3512,6 +3512,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_hotspot_voucher_group_inventory_coverage":
                     result = client.read_site_hotspot_voucher_group_inventory_coverage(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_hotspot_voucher_group_config_limit":
+                    result = client.read_site_hotspot_voucher_group_config_limit(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_hotspot_voucher_history_unit_price_distribution_coverage":
                     result = client.read_site_hotspot_voucher_history_unit_price_distribution_coverage(
                         registry_bindings["site_ref"])

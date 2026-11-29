@@ -1533,6 +1533,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/hotspot/voucher-group-options")
     _SITE_HOTSPOT_VOUCHER_GROUP_INVENTORY_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/hotspot/voucher-groups")
+    _SITE_HOTSPOT_VOUCHER_GROUP_CONFIG_LIMIT_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/hotspot/voucher-groups/config-limit")
     _SITE_IOT_TRANSMIT_POWER_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/radio/transmit-power"
     _SITE_BLUETOOTH_ADVERTISING_V2_PATH = "/openapi/v2/{controller_id}/sites/{site_id}/setting/iot/devices/config"
     _SITE_REMEMBER_SETTING_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/remember-device"
@@ -2186,6 +2188,10 @@ class OmadaOpenApiClient:
     _SITE_HOTSPOT_VOUCHER_GROUP_INVENTORY_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/hotspot/voucher-groups\?page=1&pageSize=([1-9][0-9]{0,2})"
+    )
+    _SITE_HOTSPOT_VOUCHER_GROUP_CONFIG_LIMIT_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/hotspot/voucher-groups/config-limit"
     )
     _SITE_ES_NETWORK_OVERVIEW_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
@@ -3421,6 +3427,8 @@ class OmadaOpenApiClient:
          "GET /v1/sites/{site_ref}/hotspot/voucher-group-options/coverage"),
         ("site_hotspot_voucher_group_inventory_coverage",
          "GET /v1/sites/{site_ref}/hotspot/voucher-groups/coverage"),
+        ("site_hotspot_voucher_group_config_limit",
+         "GET /v1/sites/{site_ref}/hotspot/voucher-groups/config-limit"),
         ("site_lan_network_interface_summary", "GET /v1/sites/{site_ref}/lan-network-interfaces/summary"),
         ("controller_upgrade_plans_summary", "GET /v1/controller/firmware-upgrade-plans/summary"),
         ("controller_try_beta_settings_summary", "GET /v1/controller/firmware-preview-settings/summary"),
@@ -10788,6 +10796,38 @@ class OmadaOpenApiClient:
         except SiteVoucherGroupInventoryCoverageError:
             raise OpenApiError("openapi_response_invalid") from None
         return {"status": "ok", "resource": "site_hotspot_voucher_group_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
+    @_track_capability("site_hotspot_voucher_group_config_limit")
+    def read_site_hotspot_voucher_group_config_limit(
+            self, site_ref: str) -> dict[str, object]:
+        """Read documented voucher amount limits without group identities."""
+        try:
+            from .site_hotspot_voucher_group_config_limit import (
+                MISSING_VOUCHER_GROUP_CONFIG_LIMIT_RESULT,
+                VoucherGroupConfigLimitError,
+                project_voucher_group_config_limit,
+            )
+        except ImportError:  # direct execution in the image
+            from site_hotspot_voucher_group_config_limit import (
+                MISSING_VOUCHER_GROUP_CONFIG_LIMIT_RESULT,
+                VoucherGroupConfigLimitError,
+                project_voucher_group_config_limit,
+            )
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_HOTSPOT_VOUCHER_GROUP_CONFIG_LIMIT_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, Mapping) or type(payload.get("errorCode")) is not int
+                or payload.get("errorCode") != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_voucher_group_config_limit(
+                payload.get("result", MISSING_VOUCHER_GROUP_CONFIG_LIMIT_RESULT))
+        except VoucherGroupConfigLimitError:
+            raise OpenApiError("openapi_response_invalid") from None
+        status = "partial" if projected["partial"] else "ok"
+        return {"status": status, "resource": "site_hotspot_voucher_group_config_limit",
                 "site_ref": site_ref, **projected}
 
     @_track_capability("site_lan_network_interface_summary")
@@ -19186,6 +19226,7 @@ class OmadaOpenApiClient:
                                   self._site_voucher_currency_options_request_valid(path) or
                                   self._site_hotspot_voucher_group_options_request_valid(path) or
                                   self._site_hotspot_voucher_group_inventory_request_valid(path) or
+                                  self._site_hotspot_voucher_group_config_limit_request_valid(path) or
                                   self._site_switch_port_detail_request_valid(path) or
                                   self._site_es_network_overview_request_valid(path) or
                                   self._site_es_general_config_request_valid(path) or
@@ -20703,6 +20744,10 @@ class OmadaOpenApiClient:
         match = self._SITE_HOTSPOT_VOUCHER_GROUP_INVENTORY_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id and
                     1 <= int(match.group(2)) <= 100)
+
+    def _site_hotspot_voucher_group_config_limit_request_valid(self, path: str) -> bool:
+        match = self._SITE_HOTSPOT_VOUCHER_GROUP_CONFIG_LIMIT_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_es_network_overview_request_valid(self, path: str) -> bool:
         match = self._SITE_ES_NETWORK_OVERVIEW_REQUEST.fullmatch(path)

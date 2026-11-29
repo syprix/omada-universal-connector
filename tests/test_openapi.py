@@ -987,6 +987,54 @@ class OpenApiClientTests(unittest.TestCase):
         for bad in (sent + "&page=1", sent.replace("1700086400", "1700086401")):
             self.assertFalse(self.client._site_voucher_history_unit_price_distribution_request_valid(bad))
 
+    def test_voucher_group_config_limit_uses_fixed_site_get_and_redacts_rows(self):
+        site_ref = "f" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-config-limit"
+        payload = {"errorCode": 0, "result": [
+            {"amountLimit": 25, "privateGroupId": "group-secret"},
+            {"amountLimit": 2**31, "unknownSecret": "private-value"},
+        ]}
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value=payload) as request:
+            result = self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+        self.assertEqual(request.call_args.args[:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-config-limit/"
+            "hotspot/voucher-groups/config-limit"))
+        self.assertEqual(result["source_state"], "list")
+        self.assertEqual(result["amount_limit_values"], [25])
+        self.assertEqual(result["amount_limit_invalid_count"], 1)
+        self.assertEqual(result["unknown_field_count"], 2)
+        self.assertTrue(result["partial"])
+        self.assertNotIn("group-secret", json.dumps(result))
+        self.assertNotIn("private-value", json.dumps(result))
+        self.assertTrue(self.client._site_hotspot_voucher_group_config_limit_request_valid(
+            request.call_args.args[1]))
+        self.assertFalse(self.client._site_hotspot_voucher_group_config_limit_request_valid(
+            request.call_args.args[1] + "?page=1"))
+
+    def test_voucher_group_config_limit_preserves_missing_null_and_controller_errors(self):
+        site_ref = "8" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-config-limit"
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value={"errorCode": 0}):
+            missing = self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+        self.assertEqual(missing["source_state"], "result_missing")
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value={
+                    "errorCode": 0, "result": None}):
+            null = self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+        self.assertEqual(null["source_state"], "result_null")
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value={
+                    "errorCode": -33000, "result": []}):
+            with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value={
+                    "errorCode": False, "result": []}):
+            with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                self.client.read_site_hotspot_voucher_group_config_limit(site_ref)
+
     def test_voucher_duration_distribution_preserves_missing_and_null_result_states(self):
         site_ref = "d" * 24
         self.client._site_ids_by_ref[site_ref] = "site-duration"

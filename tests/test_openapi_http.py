@@ -1298,6 +1298,16 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_hotspot_voucher_group_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    def read_site_hotspot_voucher_group_config_limit(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_hotspot_voucher_group_config_limit", site_ref))
+        return {"status": "ok", "resource": "site_hotspot_voucher_group_config_limit",
+                "site_ref": site_ref, "source_state": "list",
+                "reported_entry_count": 2, "amount_limit_values": [25, 100],
+                "amount_limit_missing_count": 0, "amount_limit_null_count": 0,
+                "amount_limit_invalid_count": 0, "invalid_row_count": 0,
+                "invalid_container_count": 0,
+                "unknown_field_count": 0, "partial": False}
+
     def read_site_lan_network_interface_summary(self, site_ref: str,
                                                 interface_type: int | None = None) -> dict[str, object]:
         self.calls.append(("site_lan_network_interface_summary", site_ref, interface_type))
@@ -6525,6 +6535,23 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertFalse(zero_rpc["result"]["structuredContent"]["partial"])
         self.assertEqual(self.fake.calls,
                          [("site_hotspot_voucher_group_inventory_coverage", site_ref)] * 6)
+
+    def test_http_and_mcp_expose_voucher_group_config_limit(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/hotspot/voucher-groups/config-limit"
+        request = {"jsonrpc": "2.0", "id": 271, "method": "tools/call",
+                   "params": {"name": "omada_site_hotspot_voucher_group_config_limit",
+                              "arguments": {"site_ref": site_ref}}}
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(direct["resource"], "site_hotspot_voucher_group_config_limit")
+        self.assertEqual(direct["amount_limit_values"], [25, 100])
+        self.assertNotIn("private", json.dumps(direct))
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(rpc["result"]["structuredContent"], direct)
+        self.assertEqual(self.fake.calls,
+                         [("site_hotspot_voucher_group_config_limit", site_ref)] * 2)
 
     def test_http_and_mcp_preserve_missing_voucher_group_total_vs_zero(self) -> None:
         site_ref = "a" * 24

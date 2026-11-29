@@ -207,6 +207,24 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertIn("rows greater than totalrows are rejected",
                           review["connector_projection"].lower())
 
+    def test_hotspot_voucher_group_config_limit_matches_three_source_contracts(self):
+        path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
+        matrix = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        route = ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/hotspot/"
+                 "voucher-groups/config-limit")
+        self.assertEqual(IMPLEMENTED[route], "implemented_read")
+        for source in matrix["sources"]:
+            operation = source["operations"]["site_hotspot_voucher_group_config_limit"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            review = operation["contract_review"]
+            self.assertEqual(review["operation_id"], "getGroupConfigLimit")
+            self.assertEqual(review["permission"], "Site Hotspot Manager View Only")
+            self.assertEqual(review["query"], {})
+            self.assertIn("amountLimit:int32", review["response"])
+            self.assertIn("maximum 100 rows", review["connector_projection"])
+
     def test_lan_switch_assignment_and_v2_ssid_topology_contracts_are_distinct(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))
