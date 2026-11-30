@@ -1356,6 +1356,32 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertNotIn("private-name", repr(result))
         self.assertNotIn("private-mac", repr(result))
 
+    def test_site_upgrade_schedule_inventory_distinguishes_missing_null_and_empty(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        path = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
+        for payload in ({"errorCode": 0}, {"errorCode": 0, "result": None},
+                        {"errorCode": 0, "result": []}):
+            with self.subTest(payload=payload):
+                connection = self.respond(payload)
+                with (patch.object(self.client, "_access_token", return_value="token"),
+                      patch.object(self.client, "_connection", return_value=connection)):
+                    if "result" not in payload:
+                        result = self.client.read_site_upgrade_schedule_inventory_coverage(site_ref)
+                        self.assertEqual(result["status"], "partial")
+                        self.assertEqual(result["result_state"], "missing")
+                        self.assertIsNone(result["row_count"])
+                        self.assertTrue(result["partial"])
+                    elif payload["result"] is None:
+                        with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                            self.client.read_site_upgrade_schedule_inventory_coverage(site_ref)
+                    else:
+                        result = self.client.read_site_upgrade_schedule_inventory_coverage(site_ref)
+                        self.assertEqual(result["status"], "ok")
+                        self.assertEqual(result["row_count"], 0)
+                        self.assertFalse(result["partial"])
+                self.assertEqual([call[:2] for call in connection.calls], [("GET", path)])
+
     def test_site_upgrade_schedule_inventory_passes_real_request_json_allowlist(self) -> None:
         site_ref = "a" * 24
         self.client._site_ids_by_ref[site_ref] = "site-1"

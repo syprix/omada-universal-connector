@@ -96,3 +96,12 @@ def project_site_upgrade_schedule_inventory(result: object) -> dict[str, object]
         "source_values_returned": False,
         "schedule_semantics_interpreted": False,
     }
+
+
+def missing_site_upgrade_schedule_result() -> dict[str, object]:
+    return {"row_count": None, "field_coverage": None,
+            "invalid_row_count": 0, "unknown_field_occurrence_count": 0,
+            "partial": True, "result_state": "missing",
+            "server_completeness_established": False,
+            "source_values_returned": False,
+            "schedule_semantics_interpreted": False}
