@@ -15025,7 +15025,24 @@ class OmadaOpenApiClient:
         site_id = self._resolve_site_ref(site_ref)
         path = self._SITE_CLIENT_FREQUENCY_DISTRIBUTION_PATH.format(
             controller_id=self.config.controller_id, site_id=site_id)
-        result = self._request_json("GET", path, token=self._access_token()).get("result")
+        payload = self._request_json("GET", path, token=self._access_token())
+        result = payload.get("result")
+        if (
+            type(payload.get("errorCode")) is int
+            and payload["errorCode"] == 0
+            and isinstance(result, list)
+            and 0 < len(result) <= 16
+            and all(isinstance(row, dict) for row in result)
+        ):
+            return {
+                "status": "partial",
+                "resource": "site_client_frequency_distribution_summary",
+                "site_ref": site_ref,
+                "partial": True,
+                "data": {},
+                "source_shape": "unmapped_object_list",
+                "observed_row_count": len(result),
+            }
         try:
             from .site_client_connection_summary import (
                 SiteClientConnectionSummaryError,

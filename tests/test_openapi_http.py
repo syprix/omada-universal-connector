@@ -9614,6 +9614,27 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(self.fake.calls,
                          [("site_client_frequency_distribution_summary", site_ref)] * 2)
 
+    def test_http_and_mcp_preserve_partial_client_frequency_shape(self) -> None:
+        site_ref = "a" * 24
+        operation = "site_client_frequency_distribution_summary"
+        payload = {"status": "partial", "resource": operation, "site_ref": site_ref,
+                   "partial": True, "data": {}, "source_shape": "unmapped_object_list",
+                   "observed_row_count": 2}
+        with patch.object(self.fake, "read_site_client_frequency_distribution_summary",
+                          return_value=payload) as reader:
+            status, body = self.request(
+                f"/v1/sites/{site_ref}/client-frequency-distribution-summary", self.token)
+            self.assertEqual((status, body), (200, payload))
+            status, response = self.request_post("/mcp", {
+                "jsonrpc": "2.0", "id": 145, "method": "tools/call",
+                "params": {"name": "omada_" + operation,
+                           "arguments": {"site_ref": site_ref}},
+            }, self.token)
+            self.assertEqual(status, 200)
+            self.assertFalse(response["result"]["isError"])
+            self.assertEqual(response["result"]["structuredContent"], payload)
+            self.assertEqual(reader.call_count, 2)
+
     def test_http_and_mcp_expose_site_device_traffic_summary(self) -> None:
         site_ref = "a" * 24
         status, response = self.request(f"/v1/sites/{site_ref}/device-traffic-summary", self.token)
