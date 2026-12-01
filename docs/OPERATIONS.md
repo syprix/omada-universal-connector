@@ -30,6 +30,23 @@ compatibility or live support.
    separate caller token. Inspect `partial` and per-route errors; a healthy
    process does not prove the controller or every route is reachable.
 
+For the controller available-roles read only, an operator may optionally set
+`OMADA_CONTROLLER_AVAILABLE_ROLES_ACCESS_TOKEN_FILE` to a protected file
+containing an externally authorized Omada access token. The existing secret
+file reader requires a regular file owned by the connector user with mode
+`0400` or `0600`. When configured, this token is used only for
+`GET /v1/controller/roles/available-summary`; a missing or rejected token
+fails that read without falling back to client credentials. The setting is not
+accepted through HTTP or MCP, and the connector does not perform interactive
+authorization or refresh the token. Leave it unset for the existing
+client-credentials behavior. Verify compatibility with the exact controller
+version before use. The [Controller v6.0 User Guide](https://support.omadanetworks.com/en/document/111217/)
+already describes Authorization Code mode; the newer detailed
+[manufacturer guide](https://support.omadanetworks.com/us/document/139218/)
+states Controller 6.4 or later for its examples. Neither document is a
+practice result for the OC200 running 6.3.0.45: that exact controller's
+authorization-code token flow still needs a live, read-only confirmation.
+
 The diagnostic tool can be used with a known site reference or `--site-auto`
 when exactly one valid site is available. Its optional selectors require a
 controlling terminal. Refer to the README for command examples and limits.
