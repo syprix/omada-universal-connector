@@ -2423,3 +2423,13 @@ contract, so support is not claimed there.
 ## Site upgrade-schedule inventory coverage
 
 `GET /v1/sites/{site_ref}/upgrade-schedule-inventory/coverage` reads the documented site upgrade-schedule list at `/upgrade-schedules`. It returns a bounded row count and field presence/type counters only, and does not establish server-side completeness. It omits identifiers, names, time values, device MACs, and nested values. Manufacturer field descriptions call these “Reboot Schedule” fields; this reader does not infer reboot or upgrade behavior, execution, or completion. When a successful controller envelope omits the result field, coverage is partial and the row count is unavailable.
+
+## Site IP/MAC-binding general summary
+
+`GET /v1/sites/{site_ref}/ip-mac-binding-general-summary` reads the fixed,
+query-free site IP/MAC-binding settings endpoint. It returns the documented
+`enable` boolean and presence/type counters for other documented fields.
+LAN/WAN identifiers, interval and other setting values are omitted. Missing or
+invalid fields mark the projection partial. The source requires Site Settings
+Manager View Only, Device Config Page View Only, or Site Device Manager View
+Only. Live support is unknown.

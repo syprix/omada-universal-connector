@@ -1602,6 +1602,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_application_traffic_summary",
             "site_wan_lan_status_summary",
             "site_arp_detect_status_summary",
+            "site_ip_mac_binding_general_summary",
             "site_disaster_mode_status",
             "site_specification_summary",
             "site_portal_logout_domain",
@@ -2012,6 +2013,16 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(bindings, (("site_ref", site_ref),))
         with self.assertRaises(RegistryError):
             REGISTRY.match("GET", f"/v1/sites/{site_ref}/arp-detect-status-summary?site_id=private")
+
+    def test_site_ip_mac_binding_general_uses_only_opaque_site_reference(self):
+        site_ref = "0123456789abcdef01234567"
+        operation, bindings = REGISTRY.match(
+            "GET", f"/v1/sites/{site_ref}/ip-mac-binding-general-summary")
+        self.assertEqual(operation.operation_id, "site_ip_mac_binding_general_summary")
+        self.assertEqual(bindings, (("site_ref", site_ref),))
+        with self.assertRaises(RegistryError):
+            REGISTRY.match(
+                "GET", f"/v1/sites/{site_ref}/ip-mac-binding-general-summary?site_id=private")
 
     def test_site_disaster_mode_route_uses_opaque_site_reference(self):
         site_ref = "0123456789abcdef01234567"
