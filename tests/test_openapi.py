@@ -1402,6 +1402,50 @@ class OpenApiClientTests(unittest.TestCase):
         self.assertNotIn("private-name", json.dumps(result))
         self.assertNotIn("private-mac", json.dumps(result))
 
+    def test_site_ip_mac_binding_general_uses_fixed_site_path_and_redacts_values(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        connection = self.respond({"errorCode": 0, "result": {
+            "enable": True, "lanIds": ["private-lan-id"],
+            "wanIds": ["private-wan-id"], "imbPass": False,
+            "garp": True, "interval": 9876,
+        }})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection) as connect:
+            result = self.client.read_site_ip_mac_binding_general_summary(site_ref)
+        connect.assert_called_once_with()
+        self.assertEqual(connection.calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-1/ip-mac-bind"))
+        self.assertEqual(result["data"], {"binding_enabled": True})
+        self.assertFalse(result["partial"])
+        self.assertNotIn("private-lan-id", json.dumps(result))
+        self.assertNotIn("private-wan-id", json.dumps(result))
+        self.assertNotIn("9876", json.dumps(result))
+
+    def test_site_ip_mac_binding_general_requires_fresh_site_binding(self) -> None:
+        with patch.object(self.client, "_access_token") as token, \
+                patch.object(self.client, "_request_json") as request:
+            with self.assertRaisesRegex(OpenApiError, "site_ref_unknown"):
+                self.client.read_site_ip_mac_binding_general_summary("b" * 24)
+        token.assert_not_called()
+        request.assert_not_called()
+
+    def test_site_ip_mac_binding_general_rejects_nonexact_paths(self) -> None:
+        base = "/openapi/v1/controller_1/sites/site-1/ip-mac-bind"
+        rejected = (
+            ("GET", base + "?page=1"),
+            ("GET", base.replace("controller_1", "controller_2")),
+            ("POST", base),
+            ("GET", base + "s"),
+            ("GET", base + "/extra"),
+        )
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
     def test_upgrade_schedule_allowlist_rejects_nonexact_requests_before_connecting(self) -> None:
         base = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
         rejected = (

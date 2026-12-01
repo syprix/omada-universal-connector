@@ -2133,6 +2133,27 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertEqual(row["connector_source_status"], "implemented_read")
         self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
 
+    def test_site_ip_mac_binding_general_summary_matches_all_source_exports(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        for source in matrix["sources"]:
+            row = source["operations"]["site_ip_mac_binding_general_summary"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["live_support"], "unknown")
+            self.assertEqual(row["contract_review"]["operation_id"],
+                             "getIpMacBindingGeneralSetting")
+        spec = document()
+        spec["paths"] = {
+            "/openapi/v1/{omadacId}/sites/{siteId}/ip-mac-bind": {
+                "get": {"operationId": "getIpMacBindingGeneralSetting",
+                        "responses": {"200": {}}},
+            },
+        }
+        path = self.write_zip("ip-mac-binding-general.zip", spec)
+        row = build_matrix([("hardware", path)])["operations"][0]
+        self.assertEqual(row["connector_source_status"], "implemented_read")
+        self.assertEqual(row["live_status"], "unknown_not_checked_by_this_offline_tool")
+
     def test_ap_retry_drop_is_reviewed_against_all_source_exports(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

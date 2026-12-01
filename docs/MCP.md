@@ -878,6 +878,8 @@ A synthetic 100-client response with three nested app details per row measured 2
 
 `omada_site_arp_detect_status_summary` reads the documented ARP-detection and snooping flags for one site. It returns only the two booleans with partial-response counts. The source operations specify no permission value; live support remains unknown. A synthetic complete envelope measured 24 source tokens and 59 projected tokens (js-tiktoken 1.0.21 / o200k_base), so this small read adds 35 tokens on its own.
 
+`omada_site_ip_mac_binding_general_summary` reads the fixed site IP/MAC-binding general setting. It returns the required `enable` boolean and presence/type counters for the other documented fields. LAN/WAN identifiers, interval and other configuration values are omitted. Missing or invalid fields mark the result partial. The documented permissions are Site Settings Manager View Only, Device Config Page View Only, or Site Device Manager View Only; live support is unknown.
+
 `getGridArpDetects` is documented with required `page` and `pageSize` parameters, but all three exports leave its result as a generic object and do not reference a row schema. It is not exposed over HTTP or MCP until the response contract defines fields that can be projected safely. Live support remains unknown.
 
 `omada_site_disaster_mode_status` returns the site’s documented `status` int32 code after validation. The exports give no code meanings, so the value is not labeled as an enabled/disabled state. The source operation specifies no permission; live support remains unknown. A synthetic full envelope measured 14 source tokens versus 52 projected tokens (+38) with js-tiktoken 1.0.21 / o200k_base; this simple status read is not token-saving by itself.
