@@ -1,4 +1,4 @@
-"""Fixed, read-only Omada Open API client (client-credentials OAuth).
+"""Fixed, read-only Omada Open API client (client credentials by default).
 
 This module deliberately has no caller-selected path or HTTP route. Credentials
 are supplied as file paths and are never included in errors or result objects.
@@ -24,7 +24,7 @@ import unicodedata
 from collections.abc import Callable, Mapping
 from datetime import datetime, timezone, timedelta
 from functools import wraps
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlsplit
 
 _HEALTH_INCIDENT_WINDOW_MS = 24 * 60 * 60 * 1000
@@ -1133,6 +1133,7 @@ class OpenApiConfig:
     max_response_bytes: int = 262_144
     reference_key_file: str | None = None
     expose_descriptive_names: bool = False
+    controller_available_roles_access_token_file: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if (not isinstance(self.base_url, str) or self.base_url != self.base_url.strip() or
@@ -1180,6 +1181,9 @@ class OpenApiConfig:
             raise OpenApiError("openapi_configuration_invalid") from exc
         tls_trust = os.getenv("OMADA_TLS_TRUST", "pin_sha256").strip()
         cert_sha256 = os.getenv("OMADA_CERT_SHA256", "").strip().lower()
+        access_token_file = os.getenv("OMADA_CONTROLLER_AVAILABLE_ROLES_ACCESS_TOKEN_FILE")
+        if access_token_file is not None:
+            access_token_file = access_token_file.strip()
         return cls(
             base_url=required("OMADA_BASE_URL"),
             controller_id=required("OMADA_CONTROLLER_ID"),
@@ -1193,6 +1197,7 @@ class OpenApiConfig:
             reference_key_file=os.getenv("OMADA_REFERENCE_KEY_FILE") or None,
             expose_descriptive_names=(os.getenv("OMADA_EXPOSE_DESCRIPTIVE_NAMES", "")
                                       .strip().lower() == "true"),
+            controller_available_roles_access_token_file=access_token_file,
         )
 
 
@@ -14356,7 +14361,15 @@ class OmadaOpenApiClient:
     def read_controller_available_roles(self) -> dict[str, object]:
         path = self._CONTROLLER_AVAILABLE_ROLES_PATH.format(
             controller_id=self.config.controller_id)
-        result = self._request_json("GET", path, token=self._access_token()).get("result")
+        token_file = self.config.controller_available_roles_access_token_file
+        if token_file is None:
+            token = self._access_token()
+        else:
+            token = self._read_secret(token_file)
+            if (len(token) > 8_192 or not token.isascii() or
+                    any(not (0x21 <= ord(char) <= 0x7e) for char in token)):
+                raise OpenApiError("openapi_authentication_failed")
+        result = self._request_json("GET", path, token=token).get("result")
         try:
             projected = project_controller_roles(result, includes_privilege=False)
         except ControllerRolesError:
