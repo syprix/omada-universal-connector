@@ -142,8 +142,8 @@ class OperationEvidenceTests(unittest.TestCase):
         self.assertEqual(generated, expected)
         self.assertEqual(generated["operation_count"], 2445)
         self.assertEqual(generated["connector_evidence_counts"], {
-            "not_mapped": 1884,
-            "fixed_get_registry_route": 536,
+            "not_mapped": 1883,
+            "fixed_get_registry_route": 537,
             "manual_source_map_only": 25,
         })
         registry_rows = [row for row in generated["operations"]
@@ -161,6 +161,7 @@ class OperationEvidenceTests(unittest.TestCase):
         self.assertIn("site_ip_mac_binding_inventory_coverage", indexed)
         self.assertIn("site_past_connection_inventory_coverage", indexed)
         self.assertIn("site_network_report_tab_inventory_coverage", indexed)
+        self.assertIn("site_network_wizard_" + "default_network_coverage", indexed)
         self.assertIn("site_eligible_client_recovery_inventory_coverage", indexed)
         self.assertIn("site_eligible_device_recovery_inventory_coverage", indexed)
         self.assertIn("site_monitor_device_inventory_coverage", indexed)

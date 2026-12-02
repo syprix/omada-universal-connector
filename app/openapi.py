@@ -1597,6 +1597,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/monitor-client/grids")
     _SITE_NETWORK_REPORT_TAB_INVENTORY_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/report/allTabs")
+    _SITE_NETWORK_WIZARD_DEFAULT_NETWORK_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/quick-action/network-wizard/default-network")
     _SITE_DISASTER_MODE_STATUS_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/setting/disaster")
     _SITE_SPECIFICATION_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/specification"
@@ -2092,6 +2094,10 @@ class OmadaOpenApiClient:
     )
     _SITE_NETWORK_REPORT_TAB_INVENTORY_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/report/allTabs"
+    )
+    _SITE_NETWORK_WIZARD_DEFAULT_NETWORK_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/quick-action/network-wizard/default-network"
     )
     _SITE_DISASTER_MODE_STATUS_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/setting/disaster"
@@ -3754,6 +3760,7 @@ class OmadaOpenApiClient:
         ("site_ip_mac_binding_inventory_coverage", "GET /v1/sites/{site_ref}/ip-mac-binding-inventory-coverage"),
         ("site_past_connection_inventory_coverage", "GET /v1/sites/{site_ref}/past-connection-inventory-coverage"),
         ("site_network_report_tab_inventory_coverage", "GET /v1/sites/{site_ref}/report-tab-inventory-coverage"),
+        ("site_network_wizard_default_network_coverage", "GET /v1/sites/{site_ref}/network-wizard/default-network-coverage"),
         ("site_eligible_client_recovery_inventory_coverage", "GET /v1/sites/{site_ref}/eligible-client-recovery-inventory-coverage"),
         ("site_eligible_device_recovery_inventory_coverage", "GET /v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage"),
         ("site_monitor_device_inventory_coverage", "GET /v1/sites/{site_ref}/monitor-device-inventory-coverage"),
@@ -15597,6 +15604,37 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_network_report_tab_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_network_wizard_default_network_coverage")
+    def read_site_network_wizard_default_network_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        """Read the network-wizard default and expose only required field types."""
+        try:
+            from .site_network_wizard_default_network_coverage import (
+                MISSING_SITE_NETWORK_WIZARD_DEFAULT_RESULT,
+                SiteNetworkWizardDefaultNetworkError,
+                project_site_network_wizard_default_network_coverage,
+            )
+        except ImportError:  # direct execution in the image
+            from site_network_wizard_default_network_coverage import (
+                MISSING_SITE_NETWORK_WIZARD_DEFAULT_RESULT,
+                SiteNetworkWizardDefaultNetworkError,
+                project_site_network_wizard_default_network_coverage,
+            )
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_NETWORK_WIZARD_DEFAULT_NETWORK_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                or payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_site_network_wizard_default_network_coverage(
+                payload.get("result", MISSING_SITE_NETWORK_WIZARD_DEFAULT_RESULT))
+        except SiteNetworkWizardDefaultNetworkError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_network_wizard_default_network_coverage",
+                "site_ref": site_ref, **projected}
+
     @_track_capability("site_eligible_client_recovery_inventory_coverage")
     def read_site_eligible_client_recovery_inventory_coverage(
             self, site_ref: str) -> dict[str, object]:
@@ -19574,6 +19612,7 @@ class OmadaOpenApiClient:
                                   self._site_monitored_device_inventory_request_valid(path) or
                                   self._site_monitored_client_inventory_request_valid(path) or
                                   self._site_network_report_tab_inventory_request_valid(path) or
+                                  self._site_network_wizard_default_network_request_valid(path) or
                                   self._site_disaster_mode_status_request_valid(path) or
                                   self._site_specification_request_valid(path) or
                                   self._site_portal_logout_request_valid(path) or
@@ -20977,6 +21016,10 @@ class OmadaOpenApiClient:
 
     def _site_network_report_tab_inventory_request_valid(self, path: str) -> bool:
         match = self._SITE_NETWORK_REPORT_TAB_INVENTORY_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_network_wizard_default_network_request_valid(self, path: str) -> bool:
+        match = self._SITE_NETWORK_WIZARD_DEFAULT_NETWORK_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_disaster_mode_status_request_valid(self, path: str) -> bool:

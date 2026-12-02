@@ -2529,3 +2529,14 @@ Manager View Only; Hardware/CBC use `*/*` while ER7212PC uses
 `application/json`. An observed successful envelope with an object in `result`
 is reported as `unmapped_result_object`, partial, with no inferred row count or
 field coverage. Live support is unknown.
+
+## Site network wizard default network coverage
+
+`GET /v1/sites/{site_ref}/network-wizard/default-network-coverage` reads the
+site's parameterless `getNetworkWizardDefaultNetwork` response. It returns
+only presence/type states for the required `name` (string), `purpose` (int32),
+and `igmpSnoopEnable` (boolean) fields; missing, null, or invalid fields mark
+the result partial. No field values or nested configuration are returned. The
+source permission is Site Home View Only or Site Dashboard Manager View Only.
+This wizard-default read is separate from configured LAN inventory and does
+not establish an active LAN or device association. Live support is unknown.
