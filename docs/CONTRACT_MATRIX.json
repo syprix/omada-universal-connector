@@ -4102,6 +4102,23 @@
             "response": "OperationResponseSiteJumboOpenApiVO; result.size is optional int32, documented in the range 1518–9216 bytes; controller error -1300 is documented.",
             "connector_projection": "Returns the configured size in bytes only when it is a strict int32 within 1518–9216; missing, null, wrong type, and out-of-range values are unknown, with no default. It describes the site setting only and does not establish device association, effective MTU, or model support."
           }
+        },
+        "site_audit_notification": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getAuditLogSettingForMsp_1",
+            "permission": "Site Log & Audit Log Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/site/audit-notification",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseAuditLogNotificationSettingOpenApiVO; result has optional object webhookConfig and optional array auditLogNotifications.",
+            "projection": "Only top-level presence and types plus a bounded auditLogNotifications array count. Does not inspect nested webhookConfig contents or notification rows; exposes no rules, URLs, IDs, tokens, configuration values or source text."
+          }
         }
       }
     },
@@ -8148,6 +8165,23 @@
             "response": "OperationResponseSiteJumboOpenApiVO; result.size is optional int32, documented in the range 1518–9216 bytes; controller error -1300 is documented.",
             "connector_projection": "Returns the configured size in bytes only when it is a strict int32 within 1518–9216; missing, null, wrong type, and out-of-range values are unknown, with no default. It describes the site setting only and does not establish device association, effective MTU, or model support."
           }
+        },
+        "site_audit_notification": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getAuditLogSettingForMsp_1",
+            "permission": "Site Log & Audit Log Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/site/audit-notification",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseAuditLogNotificationSettingOpenApiVO; result has optional object webhookConfig and optional array auditLogNotifications.",
+            "projection": "Only top-level presence and types plus a bounded auditLogNotifications array count. Does not inspect nested webhookConfig contents or notification rows; exposes no rules, URLs, IDs, tokens, configuration values or source text."
+          }
         }
       }
     },
@@ -12100,6 +12134,23 @@
             "query": {},
             "response": "No matching GET path is documented in this export.",
             "connector_projection": "The reader follows the Hardware Controller and CBC 6.3 contract; this export does not document the route. No ER7212PC support is inferred."
+          }
+        },
+        "site_audit_notification": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getAuditLogSettingForMsp",
+            "permission": "Site Log & Audit Log Manager View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/site/audit-notification",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseAuditLogNotificationSettingOpenApiVO; result has optional object webhookConfig and optional array auditLogNotifications.",
+            "projection": "Only top-level presence and types plus a bounded auditLogNotifications array count. Does not inspect nested webhookConfig contents or notification rows; exposes no rules, URLs, IDs, tokens, configuration values or source text."
           }
         }
       }

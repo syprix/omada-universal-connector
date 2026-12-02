@@ -1233,6 +1233,11 @@ class FakeOpenApiClient:
                                                             "unknown": 0}},
                 "external_destination_or_delivery_inferred": False}
 
+    def read_site_audit_notification(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_audit_notification", site_ref))
+        return {"status": "ok", "resource": "site_audit_notification",
+                "site_ref": site_ref, "partial": False}
+
     def read_site_voucher_all_time_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_voucher_all_time_summary", site_ref))
         return {"status": "ok", "resource": "site_voucher_all_time_summary",
@@ -6644,6 +6649,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(response["result"]["structuredContent"], direct)
         self.assertEqual(self.fake.calls,
                          [("site_log_notification_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_audit_notification(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/audit-notification"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        request = {"jsonrpc": "2.0", "id": 2481, "method": "tools/call",
+                   "params": {"name": "omada_site_audit_notification",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(direct["resource"], "site_audit_notification")
+        self.assertEqual(self.fake.calls,
+                         [("site_audit_notification", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_voucher_all_time_summary(self) -> None:
         site_ref = "a" * 24

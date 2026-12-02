@@ -605,6 +605,9 @@ try:
     from .controller_audit_notification import (
         ControllerAuditNotificationError, project_controller_audit_notification,
     )
+    from .site_audit_notification import (
+        SiteAuditNotificationError, project_site_audit_notification,
+    )
     from .controller_ui_interface import (
         ControllerUiInterfaceError, project_controller_ui_interface,
     )
@@ -846,6 +849,9 @@ except ImportError:  # direct execution in the image
     )
     from controller_audit_notification import (
         ControllerAuditNotificationError, project_controller_audit_notification,
+    )
+    from site_audit_notification import (
+        SiteAuditNotificationError, project_site_audit_notification,
     )
     from controller_ui_interface import (
         ControllerUiInterfaceError, project_controller_ui_interface,
@@ -1891,6 +1897,8 @@ class OmadaOpenApiClient:
     _CONTROLLER_EVENT_PATH = "/openapi/v1/{controller_id}/logs/events"
     _CONTROLLER_ALERT_PATH = "/openapi/v1/{controller_id}/logs/alerts"
     _SITE_AUDIT_LOG_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/audit-logs"
+    _SITE_AUDIT_NOTIFICATION_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/site/audit-notification")
     _AP_SSID_OVERRIDE_AUDIT_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/audit-logs/"
         r"(?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2}/ssid-overrides")
@@ -1911,6 +1919,7 @@ class OmadaOpenApiClient:
         "site_lan_multicast_summary": "paged_100",
         "site_bandwidth_rules_summary": "paged_100",
         "site_log_notification_summary": "plain",
+        "site_audit_notification": "plain",
         "site_lan_network_interface_summary": "optional_interface",
         "controller_try_beta_settings_summary": "plain",
         "controller_auto_check_upgrade_summary": "paged_100",
@@ -2807,6 +2816,10 @@ class OmadaOpenApiClient:
     _CONTROLLER_AUDIT_NOTIFICATION_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/audit-notification"
     )
+    _SITE_AUDIT_NOTIFICATION_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
+        r"([A-Za-z0-9_-]{1,128})/site/audit-notification"
+    )
     _CONTROLLER_UI_INTERFACE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/controller/setting/ui-interface"
     )
@@ -3519,6 +3532,7 @@ class OmadaOpenApiClient:
         ("site_rate_limit_profiles_summary",
          "GET /v1/sites/{site_ref}/rate-limit-profiles/summary"),
         ("site_log_notification_summary", "GET /v1/sites/{site_ref}/log-notification-summary"),
+        ("site_audit_notification", "GET /v1/sites/{site_ref}/audit-notification"),
         ("site_voucher_all_time_summary", "GET /v1/sites/{site_ref}/hotspot/vouchers/all-time-summary"),
         ("site_hotspot_voucher_history_statistics_summary", "GET /v1/sites/{site_ref}/hotspot/vouchers/history-statistics/summary"),
         ("site_hotspot_voucher_history_duration_distribution_coverage", "GET /v1/sites/{site_ref}/hotspot/vouchers/history-duration-distribution/coverage"),
@@ -11025,6 +11039,23 @@ class OmadaOpenApiClient:
             raise OpenApiError("openapi_response_invalid") from None
         return {**summary, "status": "ok", "resource": "site_log_notification_summary",
                 "site_ref": site_ref}
+
+    @_track_capability("site_audit_notification")
+    def read_site_audit_notification(self, site_ref: str) -> dict[str, object]:
+        """Read site audit-notification coverage without inspecting configuration values."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_AUDIT_NOTIFICATION_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int or
+                payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_site_audit_notification(payload.get("result"))
+        except SiteAuditNotificationError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_audit_notification",
+                "site_ref": site_ref, **projected}
 
     @_track_capability("site_voucher_all_time_summary")
     def read_site_voucher_all_time_summary(self, site_ref: str) -> dict[str, object]:
@@ -20421,6 +20452,7 @@ class OmadaOpenApiClient:
                                   self._controller_client_active_timeout_request_valid(path) or
                                   self._controller_client_history_retention_request_valid(path) or
                                   self._controller_audit_notification_request_valid(path) or
+                                  self._site_audit_notification_request_valid(path) or
                                   self._controller_ui_interface_request_valid(path) or
                                   self._controller_retention_request_valid(path) or
                                   self._controller_dst_request_valid(path) or
@@ -22327,6 +22359,10 @@ class OmadaOpenApiClient:
 
     def _controller_audit_notification_request_valid(self, path: str) -> bool:
         match = self._CONTROLLER_AUDIT_NOTIFICATION_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_audit_notification_request_valid(self, path: str) -> bool:
+        match = self._SITE_AUDIT_NOTIFICATION_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _ap_ssid_override_audit_request_valid(self, path: str) -> bool:

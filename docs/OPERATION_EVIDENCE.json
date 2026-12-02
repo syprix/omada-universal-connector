@@ -19837,15 +19837,23 @@
         "hardware-controller-6.3.0",
         "omada-cbc-standard-6.3.0"
       ],
-      "connector_evidence": "not_mapped",
-      "operation_ids": [],
-      "public_templates": [],
+      "connector_evidence": "fixed_get_registry_route",
+      "operation_ids": [
+        "site_audit_notification"
+      ],
+      "public_templates": [
+        "/v1/sites/{site_ref}/audit-notification"
+      ],
       "source_map_label": null,
-      "static_test_references": [],
-      "test_execution": "not_assessed_by_this_report",
-      "schema_review": "not_assessed_by_reduced_catalog",
-      "function_verified": false,
-      "live_status": "not_assessed_by_this_report"
+      "static_test_references": [
+        "test_site_audit_notification.py",
+        "test_site_audit_notification_integration.py",
+        "test_openapi_http.py"
+      ],
+      "test_execution": "offline_fixture_tests_passed",
+      "schema_review": "Hardware/CBC/ER Controller 6.3 response shape reviewed; optional webhookConfig object and auditLogNotifications array are not traversed",
+      "function_verified": true,
+      "live_status": "not_tested"
     },
     {
       "method": "GET",
