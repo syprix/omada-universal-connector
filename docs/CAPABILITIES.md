@@ -2410,6 +2410,13 @@ omits names, IDs and VLAN values, and does not claim real network separation.
 All three exports document the endpoint; the ER7212PC operation ID is
 `getAllInterfacesForBatchIsolate` without the `_1` suffix.
 
+`site_ospf_gateway_device_membership` refreshes the site and device inventory,
+requires one uniquely bound gateway, and makes one query-free OSPF device-list
+read. It reports membership only for a valid, fully inspectable list; ambiguous
+bindings or malformed data remain unknown. No device identifiers, names or
+addresses are returned, and list membership does not imply active OSPF or general
+model support.
+
 `site_ospf_interface_summary` reads at most 1,000 OSPF interface rows per site.
 It counts documented interface and network types, valid configured link costs,
 and optional-field coverage. It omits device/interface identities, names,

@@ -1724,6 +1724,7 @@ class OmadaOpenApiClient:
     _SITE_LAN_INTERFACE_ISOLATION_PATH = (
         "/openapi/v2/{controller_id}/sites/{site_id}/lan-networks/isolate/interfaces")
     _SITE_OSPF_INTERFACE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ospf/interface"
+    _SITE_OSPF_DEVICE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ospf/device"
     _SITE_SWITCH_QOS_RULES_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/switch-qos/qos-rule")
     _SITE_SWITCH_DDM_PATH = (
@@ -2420,6 +2421,9 @@ class OmadaOpenApiClient:
     _SITE_OSPF_INTERFACE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})"
         r"/ospf/interface\?page=([1-9][0-9]*)&pageSize=100"
+    )
+    _SITE_OSPF_DEVICE_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})/ospf/device"
     )
     _SITE_SWITCH_QOS_RULES_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})"
@@ -3470,6 +3474,7 @@ class OmadaOpenApiClient:
         ("site_url_filter_category_coverage", "GET /v1/sites/{site_ref}/url-filter-categories/coverage"),
         ("site_lan_interface_isolation_summary", "GET /v1/sites/{site_ref}/lan/interfaces/isolation-summary"),
         ("site_ospf_interface_summary", "GET /v1/sites/{site_ref}/ospf/interfaces/summary"),
+        ("site_ospf_gateway_device_membership", "GET /v1/sites/{site_ref}/ospf/gateway-device-membership"),
         ("site_switch_qos_summary", "GET /v1/sites/{site_ref}/switches/qos-rules/summary"),
         ("site_switch_ddm_summary", "GET /v1/sites/{site_ref}/switches/{device_ref}/ddm-summary"),
         ("site_gateway_qos_class_summary", "GET /v1/sites/{site_ref}/gateway-qos/classes/summary"),
@@ -9842,6 +9847,98 @@ class OmadaOpenApiClient:
         except ValueError:
             raise OpenApiError("openapi_response_invalid") from None
         return {"site_ref": site_ref, **projected}
+
+    @_track_capability("site_ospf_gateway_device_membership")
+    def read_site_ospf_gateway_device_membership(self, site_ref: str) -> dict[str, object]:
+        """Check whether the uniquely inventoried site gateway occurs in OSPF devices.
+
+        This reports list membership only. It does not imply active OSPF behavior or
+        general model support. Addresses and device metadata are never returned.
+        """
+        try:
+            from .site_ospf_gateway_membership import project_ospf_gateway_membership
+        except ImportError:  # direct execution in the image
+            from site_ospf_gateway_membership import project_ospf_gateway_membership
+
+        def unknown(binding_state: str) -> dict[str, object]:
+            return {"status": "partial", "resource": "site_ospf_gateway_device_membership",
+                    "site_binding_state": binding_state,
+                    "gateway_binding_state": "unknown", "membership_state": "unknown",
+                    "list_state": "not_requested", "target_row_count": None,
+                    "partial": True, "ospf_activity_inferred": False,
+                    "general_device_support_inferred": False}
+
+        if not isinstance(site_ref, str) or not re.fullmatch(r"[0-9a-f]{24}", site_ref):
+            return unknown("invalid")
+        # Refresh both bindings through the existing connector inventory path before
+        # constructing the one fixed OSPF request.
+        try:
+            sites = self.list_sites()
+            site_items = sites.get("items")
+            if not isinstance(site_items, list):
+                return unknown("incomplete")
+            matching_sites = [item for item in site_items
+                              if isinstance(item, Mapping) and item.get("site_ref") == site_ref]
+            if len(matching_sites) != 1:
+                return unknown("missing" if not matching_sites else "ambiguous")
+            inventory = self.list_devices(site_ref)
+        except OpenApiError:
+            return unknown("unavailable")
+        device_items = inventory.get("items") if isinstance(inventory, Mapping) else None
+        reported_count = inventory.get("count") if isinstance(inventory, Mapping) else None
+        if (not isinstance(device_items, list) or type(reported_count) is not int or
+                reported_count != len(device_items)):
+            return {**unknown("unique"), "gateway_binding_state": "incomplete"}
+
+        allowed_types = {"ap", "access point", "accesspoint", "gateway", "router", "gw",
+                         "switch", "sw", "olt"}
+        refs: set[str] = set()
+        gateway_refs: list[str] = []
+        for item in device_items:
+            if not isinstance(item, Mapping):
+                return {**unknown("unique"), "gateway_binding_state": "incomplete"}
+            device_ref = item.get("device_ref")
+            device_type = item.get("device_type")
+            if (not isinstance(device_ref, str) or
+                    not re.fullmatch(r"[0-9a-f]{24}", device_ref) or
+                    device_ref in refs or not isinstance(device_type, str) or
+                    device_type.strip().casefold() not in allowed_types):
+                return {**unknown("unique"), "gateway_binding_state": "incomplete"}
+            refs.add(device_ref)
+            if device_type.strip().casefold() in {"gateway", "router", "gw"}:
+                gateway_refs.append(device_ref)
+        if len(gateway_refs) != 1:
+            return {**unknown("unique"),
+                    "gateway_binding_state": "missing" if not gateway_refs else "ambiguous"}
+        gateway_mac = self._gateway_macs_by_site_ref.get(site_ref, {}).get(gateway_refs[0])
+        if not isinstance(gateway_mac, str) or self._MAC.fullmatch(gateway_mac) is None:
+            return {**unknown("unique"), "gateway_binding_state": "incomplete"}
+        normalized_gateway_mac = re.sub(r"[:-]", "", gateway_mac).casefold()
+        inventory_macs = self._inventory_macs_by_site_ref.get(site_ref, {})
+        matching_refs = [
+            ref for ref, mac in inventory_macs.items()
+            if re.sub(r"[:-]", "", mac).casefold() == normalized_gateway_mac
+        ]
+        if matching_refs != gateway_refs:
+            return {**unknown("unique"), "gateway_binding_state": "ambiguous"}
+
+        site_id = self._site_ids_by_ref[site_ref]
+        path = self._SITE_OSPF_DEVICE_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
+            return {"status": "partial", "resource": "site_ospf_gateway_device_membership",
+                    "site_binding_state": "unique", "gateway_binding_state": "unique",
+                    "membership_state": "unknown", "list_state": "api_error",
+                    "target_row_count": None, "partial": True,
+                    "ospf_activity_inferred": False,
+                    "general_device_support_inferred": False}
+        projected = project_ospf_gateway_membership(payload.get("result"), gateway_mac)
+        return {"status": "ok" if not projected["partial"] else "partial",
+                "resource": "site_ospf_gateway_device_membership",
+                "site_binding_state": "unique", "gateway_binding_state": "unique",
+                **projected, "ospf_activity_inferred": False,
+                "general_device_support_inferred": False}
 
     @_track_capability("site_switch_qos_summary")
     def read_site_switch_qos_summary(self, site_ref: str) -> dict[str, object]:
@@ -19780,6 +19877,7 @@ class OmadaOpenApiClient:
                                   self._site_url_filter_category_request_valid(path) or
                                   self._site_lan_interface_isolation_request_valid(path) or
                                   self._site_ospf_interface_request_valid(path) or
+                                  self._site_ospf_device_request_valid(path) or
                                   self._site_switch_qos_rules_request_valid(path) or
                                   self._site_switch_ddm_request_valid(path) or
                                   self._site_gateway_qos_class_request_valid(path) or
@@ -21632,6 +21730,11 @@ class OmadaOpenApiClient:
         match = self._SITE_OSPF_INTERFACE_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id and
                     int(match.group(3)) <= min(self.config.max_pages, 10))
+
+    def _site_ospf_device_request_valid(self, path: str) -> bool:
+        match = self._SITE_OSPF_DEVICE_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id and
+                    match.group(2) in self._site_ids_by_ref.values())
 
     def _site_switch_qos_rules_request_valid(self, path: str) -> bool:
         match = self._SITE_SWITCH_QOS_RULES_REQUEST.fullmatch(path)
