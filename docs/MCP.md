@@ -1372,5 +1372,6 @@ plus malformed/unknown counts and `partial`. Names, IDs, default keys, numeric
 values, card contents and nested card-group contents are omitted. Missing
 optional fields alone do not mark partial. It is distinct from the dashboard-tab
 summary readers and does not imply module/device support or server completeness.
-The documented permission is Site Network Report Manager View Only; live
-support is unknown.
+The documented permission is Site Network Report Manager View Only. A
+successful envelope with an object result is reported as an unmapped partial
+shape without inspecting its keys or contents. Live support is unknown.

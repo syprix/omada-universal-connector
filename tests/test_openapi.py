@@ -1619,6 +1619,9 @@ class OpenApiClientTests(unittest.TestCase):
             ({"errorCode": 0, "result": []}, "list", 0, False),
             ({"errorCode": 0, "result": [{"type": None, "name": "private-name"}]},
              "list", 1, True),
+            ({"errorCode": 0, "result": {"private-object-key": "private-object-value"}},
+             "unmapped_result_object", None, True),
+            ({"errorCode": 0, "result": {}}, "unmapped_result_object", None, True),
         )
         for payload, state, count, partial in payloads:
             with self.subTest(state=state, count=count):
@@ -1633,7 +1636,7 @@ class OpenApiClientTests(unittest.TestCase):
                     "GET", "/openapi/v1/controller_1/sites/site-report/report/allTabs"))
                 self.assertNotIn("private-name", json.dumps(result))
         for payload in ({"errorCode": True, "result": []},
-                        {"errorCode": 0, "result": {"private": "value"}},
+                        {"errorCode": 0, "result": "private-string"},
                         {"errorCode": 0, "result": [{}] * 101}):
             with self.subTest(payload_shape=type(payload.get("result"))):
                 with patch.object(self.client, "_access_token", return_value="token"), \

@@ -2526,4 +2526,6 @@ rows and unknown fields do. This report-tab endpoint is distinct from the
 existing dashboard-tab readers and does not imply module or device support or
 server-side completeness. All three source exports require Site Network Report
 Manager View Only; Hardware/CBC use `*/*` while ER7212PC uses
-`application/json`. Live support is unknown.
+`application/json`. An observed successful envelope with an object in `result`
+is reported as `unmapped_result_object`, partial, with no inferred row count or
+field coverage. Live support is unknown.
