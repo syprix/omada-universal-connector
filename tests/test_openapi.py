@@ -1588,6 +1588,61 @@ class OpenApiClientTests(unittest.TestCase):
         token.assert_not_called()
         request.assert_not_called()
 
+    def test_site_one_to_one_nat_inventory_is_fixed_first_page_and_redacted(self) -> None:
+        site_ref = "f" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        row = {"id": "marker-id", "name": "marker-name", "status": True,
+               "interfaceIds": ["marker-interface"], "internalIp": "marker-internal-ip",
+               "externalIp": "marker-external-ip", "dmz": False,
+               "description": "marker-description"}
+        path = ("/openapi/v1/controller_1/sites/site-1/nat/one-to-one-nat"
+                "?page=1&pageSize=100")
+        for result, expected_partial in (({"data": []}, False),
+                ({"totalRows": 1, "currentPage": 1, "currentSize": 1,
+                  "supportGeneralDialingTypeWan": True, "data": [row]}, False),
+                ({"data": [{"name": "marker-name", "status": None,
+                            "interfaceIds": "marker-invalid-interfaces"}]}, True)):
+            connection = self.respond({"errorCode": 0, "result": result})
+            with patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_connection", return_value=connection):
+                output = self.client.read_site_one_to_one_nat_inventory_coverage(site_ref)
+            self.assertEqual(connection.calls[0][:2], ("GET", path))
+            self.assertEqual(output["resource"], "site_one_to_one_nat_inventory_coverage")
+            self.assertNotIn("site_ref", output)
+            self.assertEqual(output["partial"], expected_partial)
+            self.assertFalse(output["row_values_returned"])
+            encoded = json.dumps(output, sort_keys=True)
+            for marker in ("marker-id", "marker-name", "marker-interface", "marker-internal-ip",
+                           "marker-external-ip", "marker-description", "marker-invalid-interfaces"):
+                self.assertNotIn(marker, encoded)
+
+        invalid_envelopes = (
+            ({"errorCode": 0, "result": {"data": "marker"}}, "openapi_response_invalid"),
+            ({"errorCode": True, "result": {"data": []}}, "openapi_rejected"),
+            ({"errorCode": -1, "result": {"data": []}}, "openapi_rejected"),
+        )
+        for payload, expected_error in invalid_envelopes:
+            connection = self.respond(payload)
+            with patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_connection", return_value=connection):
+                with self.assertRaisesRegex(OpenApiError, expected_error):
+                    self.client.read_site_one_to_one_nat_inventory_coverage(site_ref)
+
+    def test_site_one_to_one_nat_inventory_rejects_nonfixed_paths(self) -> None:
+        base = "/openapi/v1/controller_1/sites/site-1/nat/one-to-one-nat"
+        fixed = base + "?page=1&pageSize=100"
+        invalid = (base, base + "?page=2&pageSize=100", base + "?page=1&pageSize=101",
+                   base + "?pageSize=100&page=1", fixed + "&filter=x",
+                   fixed.replace("controller_1", "controller_2"), fixed + "/extra")
+        with patch.object(self.client, "_connection") as connect:
+            for path in invalid:
+                with self.subTest(path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json("GET", path, token="token")
+            with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                self.client._request_json("POST", fixed, token="token")
+        connect.assert_not_called()
+
     def test_site_past_connection_inventory_uses_one_fixed_first_page_and_redacts_values(self) -> None:
         site_ref = "f" * 24
         self.client._site_ids_by_ref[site_ref] = "site-1"

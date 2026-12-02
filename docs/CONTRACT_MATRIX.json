@@ -3988,6 +3988,23 @@
             "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares */* response content. No policy meaning or values are emitted.",
             "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
           }
+        },
+        "site_one_to_one_nat_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridOtoNats",
+            "tag": "NAT",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseOtoNatOpenApiGridVO with result OtoNatOpenApiGridVO: totalRows int64, currentPage/currentSize int32, data array, supportGeneralDialingTypeWan boolean; no grid required-field list is specified. Each OtoNatInfoOpenApiVO row requires dmz boolean, externalIp string, interfaceIds array, internalIp string, name string and status boolean; optional id and description strings. This source declares */* response content. No values or array contents are projected.",
+            "connector_projection": "One fixed site-bound first-page GET. Returns delivered row count, bounded grid/row presence/type counters, malformed/unknown counts and partial. Missing optional fields alone do not mark partial; missing required row fields, null/invalid typed fields, malformed rows, unknown fields or unavailable data shape do. Does not inspect interfaceIds contents or emit IDs, names, IPs, Boolean values, descriptions, interface IDs, configuration values or raw rows. This configured one-to-one NAT list is distinct from port-forwarding and ALG; it makes no claim about effectiveness, model support or complete server-side list coverage."
+          }
         }
       }
     },
@@ -7920,6 +7937,23 @@
             "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares */* response content. No policy meaning or values are emitted.",
             "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
           }
+        },
+        "site_one_to_one_nat_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridOtoNats",
+            "tag": "NAT",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseOtoNatOpenApiGridVO with result OtoNatOpenApiGridVO: totalRows int64, currentPage/currentSize int32, data array, supportGeneralDialingTypeWan boolean; no grid required-field list is specified. Each OtoNatInfoOpenApiVO row requires dmz boolean, externalIp string, interfaceIds array, internalIp string, name string and status boolean; optional id and description strings. This source declares */* response content. No values or array contents are projected.",
+            "connector_projection": "One fixed site-bound first-page GET. Returns delivered row count, bounded grid/row presence/type counters, malformed/unknown counts and partial. Missing optional fields alone do not mark partial; missing required row fields, null/invalid typed fields, malformed rows, unknown fields or unavailable data shape do. Does not inspect interfaceIds contents or emit IDs, names, IPs, Boolean values, descriptions, interface IDs, configuration values or raw rows. This configured one-to-one NAT list is distinct from port-forwarding and ALG; it makes no claim about effectiveness, model support or complete server-side list coverage."
+          }
         }
       }
     },
@@ -11758,6 +11792,23 @@
             "request_body": false,
             "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares application/json response content. No policy meaning or values are emitted.",
             "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
+          }
+        },
+        "site_one_to_one_nat_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridOtoNats",
+            "tag": "NAT",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseOtoNatOpenApiGridVO with result OtoNatOpenApiGridVO: totalRows int64, currentPage/currentSize int32, data array, supportGeneralDialingTypeWan boolean; no grid required-field list is specified. Each OtoNatInfoOpenApiVO row requires dmz boolean, externalIp string, interfaceIds array, internalIp string, name string and status boolean; optional id and description strings. This source declares application/json response content. No values or array contents are projected.",
+            "connector_projection": "One fixed site-bound first-page GET. Returns delivered row count, bounded grid/row presence/type counters, malformed/unknown counts and partial. Missing optional fields alone do not mark partial; missing required row fields, null/invalid typed fields, malformed rows, unknown fields or unavailable data shape do. Does not inspect interfaceIds contents or emit IDs, names, IPs, Boolean values, descriptions, interface IDs, configuration values or raw rows. This configured one-to-one NAT list is distinct from port-forwarding and ALG; it makes no claim about effectiveness, model support or complete server-side list coverage."
           }
         }
       }

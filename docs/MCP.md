@@ -1159,6 +1159,12 @@ code 1 as limited-address source. Rule names, addresses, ports and WAN reference
 are omitted. The summary makes no traffic, reachability or runtime-statistics
 claim.
 
+`omada_site_one_to_one_nat_inventory_coverage` reads the first page of the
+site's one-to-one NAT rule list with a fixed page size of 100. It returns the
+number of delivered rows and presence and type counts. Rule and interface IDs,
+addresses, names and configuration values are omitted. The result describes
+the delivered page and leaves device support and rule effectiveness unverified.
+
 `omada_site_switch_oui_vlan_summary` takes a `site_ref` and returns bounded
 counts of documented rule enable flags and port-scope modes. It omits rule and
 device identities, ports, OUI values and VLAN values, and does not infer VLAN
