@@ -2432,8 +2432,15 @@ class FakeOpenApiClient:
 
     def read_site_ibeacon_device_inventory_coverage(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_ibeacon_device_inventory_coverage", site_ref))
+        from app.site_ibeacon_device_inventory import project_site_ibeacon_device_inventory
+        projected = project_site_ibeacon_device_inventory({
+            "totalRows": 1, "currentPage": 1, "currentSize": 100,
+            "data": [{"mac": "private-ibeacon-mac", "name": "private-ibeacon-name",
+                      "showModel": "private-ibeacon-model", "firmwareVersion": "private-fw",
+                      "deviceType": "private-device-type", "type": 2, "statusCategory": 1}],
+        })
         return {"status": "ok", "resource": "site_ibeacon_device_inventory_coverage",
-                "site_ref": site_ref, "data": {"observed_row_count": 2}, "partial": False}
+                "site_ref": site_ref, **projected}
 
     def read_site_remember_setting_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_remember_setting_summary", site_ref))
@@ -9537,7 +9544,10 @@ class OpenApiHttpTests(unittest.TestCase):
         status, response = self.request(
             f"/v1/sites/{site_ref}/ibeacon-device-inventory-coverage", self.token)
         self.assertEqual(status, 200)
-        self.assertEqual(response["data"]["observed_row_count"], 2)
+        self.assertEqual(response["data"]["observed_row_count"], 1)
+        for sentinel in ("private-ibeacon-mac", "private-ibeacon-name",
+                         "private-ibeacon-model", "private-fw", "private-device-type"):
+            self.assertNotIn(sentinel, repr(response))
         rpc_request = {"jsonrpc": "2.0", "id": 138, "method": "tools/call",
                        "params": {"name": "omada_site_ibeacon_device_inventory_coverage",
                                   "arguments": {"site_ref": site_ref}}}
@@ -9545,6 +9555,9 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(rpc["result"]["structuredContent"]["resource"],
                          "site_ibeacon_device_inventory_coverage")
+        for sentinel in ("private-ibeacon-mac", "private-ibeacon-name",
+                         "private-ibeacon-model", "private-fw", "private-device-type"):
+            self.assertNotIn(sentinel, repr(rpc))
         self.assertEqual(self.fake.calls,
                          [("site_ibeacon_device_inventory_coverage", site_ref)] * 2)
 

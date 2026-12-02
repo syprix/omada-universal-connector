@@ -4,6 +4,7 @@ from unittest.mock import patch
 from app.openapi import OmadaOpenApiClient, OpenApiConfig, OpenApiError
 from app.site_ibeacon_device_inventory import (
     SiteIbeaconDeviceInventoryError, project_site_ibeacon_device_inventory,
+    unwrap_site_ibeacon_device_inventory,
 )
 
 
@@ -44,7 +45,39 @@ class SiteIbeaconDeviceInventoryTests(unittest.TestCase):
         self.assertFalse(client._site_ibeacon_device_inventory_request_valid(valid.replace("pageSize=100", "pageSize=101")))
         self.assertFalse(client._site_ibeacon_device_inventory_request_valid(valid + "&page=2"))
 
-    def test_real_request_json_path_returns_only_projected_direct_grid(self):
+    def test_only_exact_observed_success_envelope_is_unwrapped(self):
+        grid = {"totalRows": 0, "currentPage": 1, "currentSize": 100, "data": []}
+        self.assertEqual(unwrap_site_ibeacon_device_inventory(grid), grid)
+        self.assertEqual(unwrap_site_ibeacon_device_inventory(
+            {"errorCode": 0, "result": grid}), grid)
+        self.assertEqual(unwrap_site_ibeacon_device_inventory(
+            {"errorCode": 0, "msg": "Success", "result": grid}), grid)
+        rejected = [
+            {"errorCode": False, "result": grid},
+            {"errorCode": 0.0, "result": grid},
+            {"errorCode": -1, "result": grid},
+            {"errorCode": 0, "result": []},
+            {"errorCode": 0, "result": {"data": []}},
+            {"errorCode": 0, "result": {**grid, "extra": "secret"}},
+            {"errorCode": 0, "result": grid, "extra": "secret"},
+            {"errorCode": 0, "result": grid, "msg": {"text": "secret"}},
+            {"result": grid},
+        ]
+        for payload in rejected:
+            with self.subTest(payload_shape=type(payload.get("result")).__name__):
+                with self.assertRaises(SiteIbeaconDeviceInventoryError):
+                    unwrap_site_ibeacon_device_inventory(payload)
+        for bad_grid in (
+            {**grid, "currentPage": True},
+            {**grid, "currentSize": None},
+            {**grid, "data": [{}] * 101},
+            {**grid, "data": [{"type": None}]},
+        ):
+            with self.subTest(grid_shape=repr(bad_grid.keys())):
+                with self.assertRaises(SiteIbeaconDeviceInventoryError):
+                    unwrap_site_ibeacon_device_inventory({"errorCode": 0, "result": bad_grid})
+
+    def test_real_request_json_path_returns_only_projected_direct_and_wrapped_grids(self):
         site_ref = "a" * 24
         client = OmadaOpenApiClient(OpenApiConfig(
             "https://controller.example", "ctrl", "client-id", "client-secret", cert_sha256="a" * 64))
@@ -96,12 +129,28 @@ class SiteIbeaconDeviceInventoryTests(unittest.TestCase):
         self.assertTrue(partial["partial"])
         self.assertEqual(partial["data"]["observed_row_count"], 1)
         self.assertNotIn("private-partial-name", repr(partial))
-        empty_conn = Connection(b'{"totalRows":0,"currentPage":1,"currentSize":100,"data":[]}')
+        empty_conn = Connection(
+            b'{"errorCode":0,"msg":"private-envelope-message","result":{"totalRows":0,"currentPage":1,'
+            b'"currentSize":100,"data":[]}}')
         with patch.object(client, "_access_token", return_value="synthetic-token"), \
                 patch.object(client, "_connection", return_value=empty_conn):
             empty = client.read_site_ibeacon_device_inventory_coverage(site_ref)
         self.assertEqual(empty["data"]["observed_row_count"], 0)
         self.assertFalse(empty["partial"])
+        self.assertNotIn("private-envelope-message", repr(empty))
+        wrapped = Connection(
+            b'{"errorCode":0,"result":{"totalRows":1,"currentPage":1,'
+            b'"currentSize":100,"data":[{"mac":"wrapped-private-mac",'
+            b'"name":"wrapped-private-name","type":null}]}}')
+        with patch.object(client, "_access_token", return_value="synthetic-token"), \
+                patch.object(client, "_connection", return_value=wrapped):
+            wrapped_result = client.read_site_ibeacon_device_inventory_coverage(site_ref)
+        self.assertEqual(wrapped.requests, [(
+            "GET", "/openapi/v1/ctrl/sites/site-internal/setting/iot/devices?page=1&pageSize=100")])
+        self.assertEqual(wrapped_result["data"]["observed_row_count"], 1)
+        self.assertTrue(wrapped_result["partial"])
+        self.assertNotIn("wrapped-private-mac", repr(wrapped_result))
+        self.assertNotIn("wrapped-private-name", repr(wrapped_result))
         bad = Connection(b"{}")
         with patch.object(client, "_connection", return_value=bad):
             with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
