@@ -1606,6 +1606,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_ip_mac_binding_inventory_coverage",
             "site_past_connection_inventory_coverage",
             "site_eligible_client_recovery_inventory_coverage",
+            "site_eligible_device_recovery_inventory_coverage",
             "site_disaster_mode_status",
             "site_specification_summary",
             "site_portal_logout_domain",
@@ -2098,6 +2099,30 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
             "site_eligible_client_recovery_inventory_coverage"],
             f"GET /v1/sites/{{site_ref}}/eligible-client-recovery-inventory-coverage")
+
+    def test_site_eligible_device_recovery_inventory_is_a_fixed_site_read(self):
+        from app.openapi import OmadaOpenApiClient
+
+        site_ref = "0123456789abcdef01234567"
+        operation = REGISTRY.get("site_eligible_device_recovery_inventory_coverage")
+        tool = _tool(operation)
+        self.assertEqual(tool["inputSchema"]["required"], ["site_ref"])
+        self.assertFalse(tool["inputSchema"]["additionalProperties"])
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        self.assertEqual(operation.max_items, 100)
+        route, bindings = REGISTRY.match(
+            "GET", f"/v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage")
+        self.assertEqual(route.operation_id, "site_eligible_device_recovery_inventory_coverage")
+        self.assertEqual(route.upstream_method, "GET")
+        self.assertEqual(route.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/monitor-device/eligible-device-grids")
+        self.assertEqual(dict(bindings), {"site_ref": site_ref})
+        with self.assertRaises(RegistryError):
+            REGISTRY.match(
+                "GET", f"/v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage?page=2")
+        self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
+            "site_eligible_device_recovery_inventory_coverage"],
+            f"GET /v1/sites/{{site_ref}}/eligible-device-recovery-inventory-coverage")
 
     def test_site_disaster_mode_route_uses_opaque_site_reference(self):
         site_ref = "0123456789abcdef01234567"

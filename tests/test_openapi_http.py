@@ -2674,6 +2674,19 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_eligible_client_recovery_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    def read_site_eligible_device_recovery_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_eligible_device_recovery_inventory_coverage", site_ref))
+        from app.site_eligible_device_recovery_inventory_coverage import (
+            project_site_eligible_device_recovery_inventory_coverage)
+        projected = project_site_eligible_device_recovery_inventory_coverage({"data": [{
+            "mac": "marker-mac", "name": "marker-name", "ip": "marker-ip",
+            "eligibleFlag": True, "notEligibleReason": "marker-reason",
+            "uplinkDevice": {"mac": "marker-uplink-mac", "name": "marker-uplink-name"},
+        }]})
+        return {"status": "ok", "resource": "site_eligible_device_recovery_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     def read_site_disaster_mode_status(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_disaster_mode_status", site_ref))
         return {"status": "ok", "resource": "site_disaster_mode_status",
@@ -10280,6 +10293,29 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertFalse(result["row_values_returned"])
         self.assertEqual(self.fake.calls,
                          [("site_eligible_client_recovery_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_eligible_device_recovery_inventory(self) -> None:
+        site_ref = "b" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_eligible_device_recovery_inventory_coverage")
+        self.assertEqual(response["row_count"], 1)
+        self.assertEqual(response["eligible_true_count"], 1)
+        self.assertFalse(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 295, "method": "tools/call",
+                   "params": {"name": "omada_site_eligible_device_recovery_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("marker-mac", "marker-name", "marker-ip", "marker-reason", "marker-uplink"):
+            self.assertNotIn(marker, encoded)
+        self.assertFalse(result["row_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_eligible_device_recovery_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_disaster_mode_status(self) -> None:
         site_ref = "c" * 24

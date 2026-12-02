@@ -2478,3 +2478,21 @@ that the first page is the complete server list and does not enable monitoring
 or recovery. The contract lists AP, switch and gateway as possible client
 types; actual eligibility and hardware support remain unverified. The source
 requires Device Recovery View Only.
+
+## Site eligible device recovery inventory coverage
+
+`GET /v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage` reads
+only the first `getEligibleDeviceList` page with fixed `page=1&pageSize=100`;
+the manufacturer documents page sizes from 1 to 1000. The reader returns the
+delivered-row count, documented grid/row presence and type counts, malformed
+and unknown-field counts, and aggregate true/false counts for `eligibleFlag`.
+It omits identifiers, addresses, names, model/client/reason text, field values,
+rows, raw responses and all nested `uplinkDevice` contents. Missing optional
+fields alone do not mark the projection partial; missing required `mac`, null
+or invalid documented types, malformed rows and unknown fields do. The first
+page is not asserted to be the complete server list. Hardware and CBC document
+a typed grid result; ER7212PC declares a generic result object while providing
+the grid/row schemas and a grid example. The contract lists AP, switch and
+gateway as possible device types; actual eligibility and hardware support
+remain unverified. This read does not activate monitoring or recovery. The
+source requires Device Recovery View Only.
