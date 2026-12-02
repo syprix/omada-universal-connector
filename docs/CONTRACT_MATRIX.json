@@ -2471,6 +2471,23 @@
             "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts, plus aggregate eligibleFlag true/false counts. Missing optional fields alone do not mark partial; missing required mac, explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits client/device identifiers, addresses, names, model/reason text, field values, nested contents, rows and raw responses. Does not claim server-side completeness or actual hardware support."
           }
         },
+        "site_eligible_device_recovery_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getEligibleDeviceList",
+            "tag": "Intelli Recover Device",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page int32 (starts at 1) and pageSize int32 (documented range 1–1000); reader fixes page=1 and pageSize=100 with no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorDevice -> GridVOMonitorDevice: totalRows int64, currentPage/currentSize int32, data array of MonitorDevice rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 device/status/recovery fields, clientFlag/eligibleFlag booleans, and uplinkDevice UplinkDevice object. eligibleFlag describes whether the device can be monitored; uplinkDevice contents are opaque.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts, plus aggregate eligibleFlag true/false counts. Missing optional fields alone do not mark partial; missing required mac, explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. uplinkDevice is opaque. Omits device/client identifiers, addresses, names, model/client/reason text, field values, nested uplink contents, rows and raw responses. Does not claim server-side completeness or actual hardware support."
+          }
+        },
         "site_vlan_affected_ports_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -6313,6 +6330,23 @@
             "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts, plus aggregate eligibleFlag true/false counts. Missing optional fields alone do not mark partial; missing required mac, explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits client/device identifiers, addresses, names, model/reason text, field values, nested contents, rows and raw responses. Does not claim server-side completeness or actual hardware support."
           }
         },
+        "site_eligible_device_recovery_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getEligibleDeviceList",
+            "tag": "Intelli Recover Device",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page int32 (starts at 1) and pageSize int32 (documented range 1–1000); reader fixes page=1 and pageSize=100 with no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorDevice -> GridVOMonitorDevice: totalRows int64, currentPage/currentSize int32, data array of MonitorDevice rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 device/status/recovery fields, clientFlag/eligibleFlag booleans, and uplinkDevice UplinkDevice object. eligibleFlag describes whether the device can be monitored; uplinkDevice contents are opaque.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts, plus aggregate eligibleFlag true/false counts. Missing optional fields alone do not mark partial; missing required mac, explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. uplinkDevice is opaque. Omits device/client identifiers, addresses, names, model/client/reason text, field values, nested uplink contents, rows and raw responses. Does not claim server-side completeness or actual hardware support."
+          }
+        },
         "site_vlan_affected_ports_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -10104,6 +10138,23 @@
             "request_body": false,
             "response": "OperationResponseGridVOMonitorClient -> GridVOMonitorClient: totalRows int64, currentPage/currentSize int32, data array of MonitorClient. mac string is required; documented fields include string identifiers/labels/reason, int32 device/status/recovery fields, clientFlag and eligibleFlag booleans, and ClientUplinkDevice object. eligibleFlag describes whether a client can be monitored; ClientUplinkDevice contents are opaque.",
             "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts, plus aggregate eligibleFlag true/false counts. Missing optional fields alone do not mark partial; missing required mac, explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits client/device identifiers, addresses, names, model/reason text, field values, nested contents, rows and raw responses. Does not claim server-side completeness or actual hardware support."
+          }
+        },
+        "site_eligible_device_recovery_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getEligibleDeviceList",
+            "tag": "Intelli Recover Device",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page int32 (starts at 1) and pageSize int32 (documented range 1–1000); reader fixes page=1 and pageSize=100 with no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorDevice has generic result object in this export; separate GridVOMonitorDevice and MonitorDevice schemas and the response example show totalRows int64, currentPage/currentSize int32, data array, and MonitorDevice rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 device/status/recovery fields, clientFlag/eligibleFlag booleans, and uplinkDevice object. eligibleFlag describes whether the device can be monitored; uplinkDevice contents are opaque.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts, plus aggregate eligibleFlag true/false counts. Missing optional fields alone do not mark partial; missing required mac, explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. uplinkDevice is opaque. Omits device/client identifiers, addresses, names, model/client/reason text, field values, nested uplink contents, rows and raw responses. Does not claim server-side completeness or actual hardware support."
           }
         },
         "site_vlan_affected_ports_summary": {

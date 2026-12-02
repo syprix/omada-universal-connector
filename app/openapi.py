@@ -1589,6 +1589,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/insight/past-connection")
     _SITE_ELIGIBLE_CLIENT_RECOVERY_INVENTORY_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/monitor-client/eligible-client-grids")
+    _SITE_ELIGIBLE_DEVICE_RECOVERY_INVENTORY_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/monitor-device/eligible-device-grids")
     _SITE_DISASTER_MODE_STATUS_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/setting/disaster")
     _SITE_SPECIFICATION_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/specification"
@@ -2069,6 +2071,10 @@ class OmadaOpenApiClient:
     _SITE_ELIGIBLE_CLIENT_RECOVERY_INVENTORY_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/monitor-client/eligible-client-grids\?page=1&pageSize=100"
+    )
+    _SITE_ELIGIBLE_DEVICE_RECOVERY_INVENTORY_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/monitor-device/eligible-device-grids\?page=1&pageSize=100"
     )
     _SITE_DISASTER_MODE_STATUS_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/setting/disaster"
@@ -3731,6 +3737,7 @@ class OmadaOpenApiClient:
         ("site_ip_mac_binding_inventory_coverage", "GET /v1/sites/{site_ref}/ip-mac-binding-inventory-coverage"),
         ("site_past_connection_inventory_coverage", "GET /v1/sites/{site_ref}/past-connection-inventory-coverage"),
         ("site_eligible_client_recovery_inventory_coverage", "GET /v1/sites/{site_ref}/eligible-client-recovery-inventory-coverage"),
+        ("site_eligible_device_recovery_inventory_coverage", "GET /v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage"),
         ("site_disaster_mode_status", "GET /v1/sites/{site_ref}/disaster-mode-status"),
         ("site_specification_summary", "GET /v1/sites/{site_ref}/specification-summary"),
         ("site_portal_logout_domain", "GET /v1/sites/{site_ref}/portal-logout-domain"),
@@ -15571,6 +15578,41 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_eligible_client_recovery_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_eligible_device_recovery_inventory_coverage")
+    def read_site_eligible_device_recovery_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        """Read one fixed eligible-device page and expose redacted coverage counts only."""
+        try:
+            from .site_eligible_device_recovery_inventory_coverage import (
+                MAX_SITE_ELIGIBLE_DEVICE_RECOVERY_PAGE_SIZE,
+                MISSING_SITE_ELIGIBLE_DEVICE_RECOVERY_RESULT,
+                SiteEligibleDeviceRecoveryInventoryError,
+                project_site_eligible_device_recovery_inventory_coverage,
+            )
+        except ImportError:  # direct execution in the image
+            from site_eligible_device_recovery_inventory_coverage import (
+                MAX_SITE_ELIGIBLE_DEVICE_RECOVERY_PAGE_SIZE,
+                MISSING_SITE_ELIGIBLE_DEVICE_RECOVERY_RESULT,
+                SiteEligibleDeviceRecoveryInventoryError,
+                project_site_eligible_device_recovery_inventory_coverage,
+            )
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_ELIGIBLE_DEVICE_RECOVERY_INVENTORY_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        path += f"?page=1&pageSize={MAX_SITE_ELIGIBLE_DEVICE_RECOVERY_PAGE_SIZE}"
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                or payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_site_eligible_device_recovery_inventory_coverage(
+                payload.get("result", MISSING_SITE_ELIGIBLE_DEVICE_RECOVERY_RESULT),
+                page_size=MAX_SITE_ELIGIBLE_DEVICE_RECOVERY_PAGE_SIZE)
+        except SiteEligibleDeviceRecoveryInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_eligible_device_recovery_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     @_track_capability("site_disaster_mode_status")
     def read_site_disaster_mode_status(self, site_ref: str) -> dict[str, object]:
         """Read the documented int32 code without assigning undocumented meaning."""
@@ -19404,6 +19446,7 @@ class OmadaOpenApiClient:
                                   self._site_ip_mac_binding_inventory_request_valid(path) or
                                   self._site_past_connection_inventory_request_valid(path) or
                                   self._site_eligible_client_recovery_inventory_request_valid(path) or
+                                  self._site_eligible_device_recovery_inventory_request_valid(path) or
                                   self._site_disaster_mode_status_request_valid(path) or
                                   self._site_specification_request_valid(path) or
                                   self._site_portal_logout_request_valid(path) or
@@ -20791,6 +20834,10 @@ class OmadaOpenApiClient:
 
     def _site_eligible_client_recovery_inventory_request_valid(self, path: str) -> bool:
         match = self._SITE_ELIGIBLE_CLIENT_RECOVERY_INVENTORY_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_eligible_device_recovery_inventory_request_valid(self, path: str) -> bool:
+        match = self._SITE_ELIGIBLE_DEVICE_RECOVERY_INVENTORY_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_disaster_mode_status_request_valid(self, path: str) -> bool:

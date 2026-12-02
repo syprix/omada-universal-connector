@@ -2220,6 +2220,33 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertEqual(route["connector_source_status"], "implemented_read")
         self.assertEqual(route["live_status"], "unknown_not_checked_by_this_offline_tool")
 
+    def test_site_eligible_device_recovery_inventory_matches_three_sources_and_fixed_route(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        for source in matrix["sources"]:
+            row = source["operations"]["site_eligible_device_recovery_inventory_coverage"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["live_support"], "unknown")
+            review = row["contract_review"]
+            self.assertEqual(review["operation_id"], "getEligibleDeviceList")
+            self.assertIn("Device Recovery View Only", review["permission"])
+            self.assertIn("page=1 and pageSize=100", review["query"])
+            self.assertIn("eligibleFlag", review["response"])
+            self.assertIn("uplinkDevice is opaque", review["connector_projection"])
+        er = next(source for source in matrix["sources"] if source["label"] == "ER7212PC 6.2.14")
+        self.assertIn("generic result object", er["operations"][
+            "site_eligible_device_recovery_inventory_coverage"]["contract_review"]["response"])
+        spec = document()
+        spec["paths"] = {
+            "/openapi/v1/{omadacId}/sites/{siteId}/monitor-device/eligible-device-grids": {
+                "get": {"operationId": "getEligibleDeviceList", "responses": {"200": {}}},
+            },
+        }
+        path = self.write_zip("eligible-device-recovery-inventory.zip", spec)
+        route = build_matrix([("hardware", path)])["operations"][0]
+        self.assertEqual(route["connector_source_status"], "implemented_read")
+        self.assertEqual(route["live_status"], "unknown_not_checked_by_this_offline_tool")
+
     def test_ap_retry_drop_is_reviewed_against_all_source_exports(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
