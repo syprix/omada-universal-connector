@@ -2448,3 +2448,17 @@ on the schema and permissions: Site Settings Manager View Only, Device Config
 Page View Only, or Site Device Manager View Only. This route is independent
 from the separate IP/MAC general-settings reader. Support by the currently
 deployed gateway and live response shape remain unconfirmed.
+
+## Site past-connection inventory coverage
+
+`GET /v1/sites/{site_ref}/past-connection-inventory-coverage` reads only the
+first `getGridPastConnections` page (`page=1&pageSize=100`). The value 100 is
+the reader's local row bound; the source does not document a maximum page size.
+It returns delivered-row and documented field presence/type counts, plus
+malformed-row and unknown-field occurrence counts. Client identifiers,
+addresses, names, timestamps, traffic and duration values, nested `authInfo`,
+rows and raw responses are omitted. Optional missing fields alone do not mark
+the projection partial; explicit nulls, invalid types, malformed rows and
+unknown fields do. It does not claim that the first page is the complete server
+list. The three exports document Site Insight Manager View Only or Site Clients
+Manager View Only; live hardware support remains unknown.

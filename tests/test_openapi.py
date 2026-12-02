@@ -1516,6 +1516,73 @@ class OpenApiClientTests(unittest.TestCase):
                     with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
                         self.client.read_site_ip_mac_binding_inventory_coverage(site_ref)
 
+    def test_site_past_connection_inventory_uses_one_fixed_first_page_and_redacts_values(self) -> None:
+        site_ref = "f" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        row = {
+            "id": "marker-id", "mac": "marker-mac", "download": 5,
+            "upload": 6, "duration": 7, "firstSeen": 8, "lastSeen": 9,
+            "name": "marker-name", "ssid": "marker-ssid", "port": 1,
+            "guest": True, "deviceName": "marker-device", "associationTime": 2,
+            "ip": "marker-ip", "ipv6List": ["marker-ipv6"],
+            "authInfo": [{"info": "marker-auth"}],
+        }
+        connection = self.respond({"errorCode": 0, "result": {
+            "totalRows": 999, "currentPage": 1, "currentSize": 1, "data": [row]}})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection) as connect:
+            result = self.client.read_site_past_connection_inventory_coverage(site_ref)
+        connect.assert_called_once_with()
+        self.assertEqual(connection.calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-1/insight/past-connection?page=1&pageSize=100"))
+        self.assertEqual(result["row_count"], 1)
+        self.assertFalse(result["partial"])
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("marker-id", "marker-mac", "marker-name", "marker-ssid",
+                       "marker-device", "marker-ip", "marker-ipv6", "marker-auth", '"download": 5'):
+            self.assertNotIn(marker, encoded)
+
+    def test_site_past_connection_inventory_rejects_nonfixed_paths_and_preserves_partial_shapes(self) -> None:
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value={
+                    "errorCode": 0, "result": {"data": [{"guest": None}]}}) as request:
+            site_ref = "a" * 24
+            self.client._site_ids_by_ref[site_ref] = "site-1"
+            projected = self.client.read_site_past_connection_inventory_coverage(site_ref)
+        self.assertTrue(projected["partial"])
+        self.assertEqual(projected["row_field_coverage"]["guest"]["null"], 1)
+        self.assertIn("page=1&pageSize=100", request.call_args.args[1])
+        base = "/openapi/v1/controller_1/sites/site-1/insight/past-connection"
+        rejected = (
+            ("GET", base),
+            ("GET", base + "?page=2&pageSize=100"),
+            ("GET", base + "?page=1&pageSize=100&searchKey=x"),
+            ("GET", base + "?pageSize=100&page=1"),
+            ("GET", base.replace("controller_1", "controller_2") + "?page=1&pageSize=100"),
+            ("POST", base + "?page=1&pageSize=100"),
+            ("GET", base + "/extra?page=1&pageSize=100"),
+        )
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
+    def test_site_past_connection_inventory_requires_strict_success_code_and_valid_grid(self) -> None:
+        site_ref = "b" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        for payload in (
+                {"errorCode": True, "result": {"data": []}},
+                {"errorCode": "0", "result": {"data": []}},
+                {"errorCode": 0, "result": {"data": [{}] * 101}},
+                {"errorCode": 0, "result": {"data": {"hidden": "value"}}}):
+            with self.subTest(payload_shape=type(payload.get("errorCode"))):
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_request_json", return_value=payload):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                        self.client.read_site_past_connection_inventory_coverage(site_ref)
+
     def test_upgrade_schedule_allowlist_rejects_nonexact_requests_before_connecting(self) -> None:
         base = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
         rejected = (
