@@ -491,6 +491,25 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertTrue(row["documented"])
             self.assertEqual(row["live_support"], "unknown")
 
+    def test_eap_dot1x_settings_contract_documents_family_difference(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        for source in matrix["sources"]:
+            row = source["operations"]["site_eap_dot1x_settings_summary"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["live_support"], "unknown")
+            review = row["contract_review"]
+            self.assertEqual(review["operation_id"], "getEapDot1xSetting")
+            self.assertEqual(review["permission"], "Site Settings Manager View Only")
+            self.assertEqual(review["query"], "none")
+            self.assertIn("required enable boolean", review["response"])
+            if source["label"].startswith("ER7212PC"):
+                self.assertIn("not documented", review["response"])
+            else:
+                self.assertIn("guestVlanSetting object", review["response"])
+            self.assertIn("not active authentication", review["connector_projection"])
+
     def test_switch_dot1x_candidates_contract_is_common_and_live_unknown(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

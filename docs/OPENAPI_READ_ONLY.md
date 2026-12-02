@@ -1450,6 +1450,7 @@ This reads current status and does not trigger a scan. No live request was made.
 | `GET /v1/sites/{site_ref}/clients/filter-options/summary` | `GET /openapi/v1/{omadacId}/sites/{siteId}/clients/search-fields-options` | Counts client filter options and stacked-device presence while discarding labels, MAC addresses and names; Site Clients Manager View Only or Site Device Manager View Only |
 
 | `GET /v1/sites/{site_ref}/dot1x/eap-candidates/summary` | `GET /openapi/v1/{omadacId}/sites/{siteId}/dot1x/eap/candidates` | Counts documented device status categories and port 802.1X/MAB capability flags; names, MAC addresses, models, firmware versions and port numbers are omitted; no permission is specified in the exports |
+| `GET /v1/sites/{site_ref}/dot1x/eap-settings-summary` | `GET /openapi/v1/{omadacId}/sites/{siteId}/dot1x/eap` | Returns the documented EAP `enable` flag and presence/type states for optional fields; profile IDs, MAC-format values and guest VLAN contents are omitted; no authentication activity or AP support is inferred |
 
 | `GET /v1/sites/{site_ref}/dot1x/switch-candidates/summary` | `GET /openapi/v1/{omadacId}/sites/{siteId}/dot1x/candidates` | Counts switch status, VRF/MAB support, port authentication types and Boolean flags; names, MAC addresses, VRF IDs, port numbers and operation labels are omitted; no permission is specified in the exports |
 

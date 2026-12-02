@@ -4035,6 +4035,22 @@
             "connector_projection": "The three manufacturer exports document a top-level GridVOApBtDetailOpenApiVO. A separate OC200 live read returned a successful envelope with strict integer errorCode 0 and result as an object containing exactly the four documented grid fields; the reader accepts only that route-specific observed envelope in addition to the documented grid. Both forms use the same bounded row/field-presence/type projection. No values, identifiers or raw rows are returned, and the result does not establish device support or complete server-side inventory coverage.",
             "live_support": "unknown"
           }
+        },
+        "site_eap_dot1x_settings_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getEapDot1xSetting",
+            "permission": "Site Settings Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none",
+            "request_body": false,
+            "response": "OperationResponseDot1xBasicInfoEapOpenApiVO with result Dot1xBasicInfoEapOpenApiVO: required enable boolean; optional radiusProfileId string and macFormat int32; guestVlanSetting object is additionally documented in Hardware/CBC.",
+            "connector_projection": "One fixed query-free site GET. Returns the documented enable Boolean only when strictly typed, plus presence/type states for optional documented fields. The radius profile ID, MAC-format value and guest-VLAN object contents are never returned; guestVlanSetting is only documented for Hardware/CBC. Missing, null or invalid enable is unknown and partial. This describes saved configuration only, not active authentication or AP support."
+          }
         }
       }
     },
@@ -8014,6 +8030,22 @@
             "connector_projection": "The three manufacturer exports document a top-level GridVOApBtDetailOpenApiVO. A separate OC200 live read returned a successful envelope with strict integer errorCode 0 and result as an object containing exactly the four documented grid fields; the reader accepts only that route-specific observed envelope in addition to the documented grid. Both forms use the same bounded row/field-presence/type projection. No values, identifiers or raw rows are returned, and the result does not establish device support or complete server-side inventory coverage.",
             "live_support": "unknown"
           }
+        },
+        "site_eap_dot1x_settings_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getEapDot1xSetting",
+            "permission": "Site Settings Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none",
+            "request_body": false,
+            "response": "OperationResponseDot1xBasicInfoEapOpenApiVO with result Dot1xBasicInfoEapOpenApiVO: required enable boolean; optional radiusProfileId string and macFormat int32; guestVlanSetting object is additionally documented in Hardware/CBC.",
+            "connector_projection": "One fixed query-free site GET. Returns the documented enable Boolean only when strictly typed, plus presence/type states for optional documented fields. The radius profile ID, MAC-format value and guest-VLAN object contents are never returned; guestVlanSetting is only documented for Hardware/CBC. Missing, null or invalid enable is unknown and partial. This describes saved configuration only, not active authentication or AP support."
+          }
         }
       }
     },
@@ -11899,6 +11931,22 @@
             "response": "Top-level GridVOApBtDetailOpenApiVO with totalRows, currentPage, currentSize and data; rows are ApBtDetailOpenApiVO with mac, name, showModel, firmwareVersion and deviceType strings and type/statusCategory int32.",
             "connector_projection": "The three manufacturer exports document a top-level GridVOApBtDetailOpenApiVO. A separate OC200 live read returned a successful envelope with strict integer errorCode 0 and result as an object containing exactly the four documented grid fields; the reader accepts only that route-specific observed envelope in addition to the documented grid. Both forms use the same bounded row/field-presence/type projection. No values, identifiers or raw rows are returned, and the result does not establish device support or complete server-side inventory coverage.",
             "live_support": "unknown"
+          }
+        },
+        "site_eap_dot1x_settings_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getEapDot1xSetting",
+            "permission": "Site Settings Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none",
+            "request_body": false,
+            "response": "OperationResponseDot1xBasicInfoEapOpenApiVO with result Dot1xBasicInfoEapOpenApiVO: required enable boolean; optional radiusProfileId string and macFormat int32; guestVlanSetting is not documented in this source.",
+            "connector_projection": "One fixed query-free site GET. Returns the documented enable Boolean only when strictly typed, plus presence/type states for optional documented fields. The radius profile ID, MAC-format value and guest-VLAN object contents are never returned; guestVlanSetting is only documented for Hardware/CBC. Missing, null or invalid enable is unknown and partial. This describes saved configuration only, not active authentication or AP support."
           }
         }
       }

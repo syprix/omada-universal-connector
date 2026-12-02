@@ -1,5 +1,7 @@
 # Capability evidence
 
+`GET /v1/sites/{site_ref}/dot1x/eap-settings-summary` and MCP tool `omada_site_eap_dot1x_settings_summary` read the site EAP 802.1X settings object. The documented enable Boolean is returned only when valid; optional radius-profile, MAC-format and guest-VLAN fields expose presence/type state only. Profile IDs, format values and nested VLAN contents are omitted. This describes saved configuration only, not active authentication or AP support. The three exports document `Site Settings Manager View Only`.
+
 `GET /v1/sites/{site_ref}/ibeacon-device-inventory-coverage` and MCP tool `omada_site_ibeacon_device_inventory_coverage` read one fixed first page from the separately documented top-level site iBeacon-capable-device grid. The three manufacturer exports document that direct grid; a separate OC200 live read returned a successful `errorCode=0` envelope whose `result` contained exactly the documented grid fields, accepted only as a route-specific observed form. Output contains delivered-row and documented-field presence/type counts only; identifiers, names, model/firmware text and source values are omitted. It does not claim that listed devices support iBeacon or that the full site inventory was returned. Live support is unknown.
 
 `GET /v1/sites/{site_ref}/topology/snapshot-summary` and MCP tool
