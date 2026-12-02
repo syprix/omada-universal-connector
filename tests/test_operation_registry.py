@@ -1646,6 +1646,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_past_connection_inventory_coverage",
             "site_network_report_tab_inventory_coverage",
             "site_network_wizard_default_network_coverage",
+            "site_jumbo_frame_setting_summary",
             "site_eligible_client_recovery_inventory_coverage",
             "site_eligible_device_recovery_inventory_coverage",
             "site_monitor_device_inventory_coverage",
