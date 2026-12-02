@@ -1583,6 +1583,73 @@ class OpenApiClientTests(unittest.TestCase):
                     with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
                         self.client.read_site_past_connection_inventory_coverage(site_ref)
 
+    def test_site_eligible_client_recovery_inventory_uses_fixed_page_and_redacts_values(self) -> None:
+        site_ref = "e" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-eligible"
+        row = {
+            "id": "marker-id", "customId": "marker-custom-id", "name": "marker-name",
+            "mac": "marker-mac", "ip": "marker-ip", "deviceType": 1,
+            "type": "marker-type", "showModel": "marker-show-model",
+            "specialModel": "marker-special-model", "model": "marker-model",
+            "modelVersion": "marker-model-version", "modelModelVersion": "marker-model-model-version",
+            "clientFlag": True, "statusCategory": 2, "monitoringStatus": 3,
+            "recoveryCycles": 4, "ClientUplinkDevice": {"mac": "marker-uplink-mac"},
+            "eligibleFlag": True, "notEligibleReason": "marker-reason",
+        }
+        connection = self.respond({"errorCode": 0, "result": {
+            "totalRows": 800, "currentPage": 1, "currentSize": 1, "data": [row]}})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection) as connect:
+            result = self.client.read_site_eligible_client_recovery_inventory_coverage(site_ref)
+        connect.assert_called_once_with()
+        self.assertEqual(connection.calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-eligible/monitor-client/eligible-client-grids?page=1&pageSize=100"))
+        self.assertEqual(result["eligible_true_count"], 1)
+        self.assertFalse(result["partial"])
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("marker-id", "marker-custom-id", "marker-name", "marker-mac",
+                       "marker-ip", "marker-type", "marker-model", "marker-reason",
+                       "marker-uplink"):
+            self.assertNotIn(marker, encoded)
+
+    def test_site_eligible_client_recovery_rejects_nonfixed_paths_and_counts_shape_deviations(self) -> None:
+        base = "/openapi/v1/controller_1/sites/site-eligible/monitor-client/eligible-client-grids"
+        rejected = (
+            ("GET", base),
+            ("GET", base + "?page=2&pageSize=100"),
+            ("GET", base + "?page=1&pageSize=100&searchKey=x"),
+            ("GET", base + "?pageSize=100&page=1"),
+            ("GET", base.replace("controller_1", "controller_2") + "?page=1&pageSize=100"),
+            ("POST", base + "?page=1&pageSize=100"),
+            ("GET", base + "/extra?page=1&pageSize=100"),
+        )
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
+        site_ref = "f" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-eligible"
+        for payload in (
+                {"errorCode": True, "result": {"data": []}},
+                {"errorCode": "0", "result": {"data": []}},
+                {"errorCode": 0, "result": {"data": [{}] * 101}},
+                {"errorCode": 0, "result": {"data": {"private": "value"}}},
+        ):
+            with self.subTest(error_code_type=type(payload.get("errorCode"))):
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_request_json", return_value=payload):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                        self.client.read_site_eligible_client_recovery_inventory_coverage(site_ref)
+        for result in ({"data": [None]}, {"data": [{"mac": None}]}):
+            with patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_request_json", return_value={"errorCode": 0,
+                                                                                "result": result}):
+                projected = self.client.read_site_eligible_client_recovery_inventory_coverage(site_ref)
+            self.assertTrue(projected["partial"])
+
     def test_upgrade_schedule_allowlist_rejects_nonexact_requests_before_connecting(self) -> None:
         base = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
         rejected = (
