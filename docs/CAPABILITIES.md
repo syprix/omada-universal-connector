@@ -2433,3 +2433,18 @@ LAN/WAN identifiers, interval and other setting values are omitted. Missing or
 invalid fields mark the projection partial. The source requires Site Settings
 Manager View Only, Device Config Page View Only, or Site Device Manager View
 Only. Live support is unknown.
+
+## Site IP/MAC-binding inventory coverage
+
+`GET /v1/sites/{site_ref}/ip-mac-binding-inventory-coverage` requests exactly
+the first `getGridIpMacBinding` page (`page=1&pageSize=100`). The manufacturer
+documents a `pageSize` range of 1–1000; 100 is this reader's fixed local bound.
+The reader returns delivered-row and documented field presence/type counts
+only. It omits IPs, MACs, interface IDs, descriptions, row objects and raw
+responses, and it never requests a later page. `partial` reports response
+shape only; it does not assert that this first page is the complete server list.
+The three source exports agree
+on the schema and permissions: Site Settings Manager View Only, Device Config
+Page View Only, or Site Device Manager View Only. This route is independent
+from the separate IP/MAC general-settings reader. Support by the currently
+deployed gateway and live response shape remain unconfirmed.

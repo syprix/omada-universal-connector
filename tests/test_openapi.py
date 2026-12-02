@@ -1446,6 +1446,76 @@ class OpenApiClientTests(unittest.TestCase):
                         self.client._request_json(method, path, token="token")
         connect.assert_not_called()
 
+    def test_site_ip_mac_binding_inventory_uses_fixed_first_page_and_redacts_rows(self) -> None:
+        site_ref = "c" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        connection = self.respond({"errorCode": 0, "result": {
+            "totalRows": 9999, "currentPage": 1, "currentSize": 1,
+            "data": [{
+                "description": "private-description", "mac": "private-mac",
+                "ip": "private-ip", "status": True, "interfaceType": 1,
+                "interfaceId": "private-interface", "exportToDhcpReservation": False,
+                "supportExport": True, "enableExportToDhcpReservation": False,
+            }],
+        }})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection) as connect:
+            result = self.client.read_site_ip_mac_binding_inventory_coverage(site_ref)
+        connect.assert_called_once_with()
+        self.assertEqual(connection.calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-1/ip-mac-binds?page=1&pageSize=100"))
+        self.assertEqual(result["row_count"], 1)
+        self.assertFalse(result["partial"])
+        self.assertFalse(result["row_values_returned"])
+        encoded = json.dumps(result, sort_keys=True)
+        for value in ("private-description", "private-mac", "private-ip", "private-interface", "9999"):
+            self.assertNotIn(value, encoded)
+
+    def test_site_ip_mac_binding_inventory_requires_fresh_site_and_exact_paging_path(self) -> None:
+        with patch.object(self.client, "_access_token") as token, \
+                patch.object(self.client, "_request_json") as request:
+            with self.assertRaisesRegex(OpenApiError, "site_ref_unknown"):
+                self.client.read_site_ip_mac_binding_inventory_coverage("d" * 24)
+        token.assert_not_called()
+        request.assert_not_called()
+        base = "/openapi/v1/controller_1/sites/site-1/ip-mac-binds"
+        rejected = (
+            ("GET", base),
+            ("GET", base + "?page=2&pageSize=100"),
+            ("GET", base + "?page=1&pageSize=1000"),
+            ("GET", base + "?pageSize=100&page=1"),
+            ("GET", base + "?page=1&pageSize=100&filter=x"),
+            ("GET", base.replace("controller_1", "controller_2") + "?page=1&pageSize=100"),
+            ("POST", base + "?page=1&pageSize=100"),
+            ("GET", base + "s?page=1&pageSize=100"),
+            ("GET", base + "/extra?page=1&pageSize=100"),
+        )
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
+    def test_site_ip_mac_binding_inventory_distinguishes_missing_result_and_bad_code(self) -> None:
+        site_ref = "e" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_request_json", return_value={"errorCode": 0}):
+            missing = self.client.read_site_ip_mac_binding_inventory_coverage(site_ref)
+        self.assertEqual(missing["source_state"], "result_missing")
+        self.assertIsNone(missing["row_count"])
+        self.assertTrue(missing["partial"])
+        for payload in (
+                {"errorCode": True, "result": {"data": []}},
+                {"errorCode": "0", "result": {"data": []}},
+                {"result": {"data": []}}):
+            with self.subTest(error_code_type=type(payload.get("errorCode"))):
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_request_json", return_value=payload):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                        self.client.read_site_ip_mac_binding_inventory_coverage(site_ref)
+
     def test_upgrade_schedule_allowlist_rejects_nonexact_requests_before_connecting(self) -> None:
         base = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
         rejected = (
