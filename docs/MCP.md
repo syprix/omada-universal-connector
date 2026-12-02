@@ -580,6 +580,13 @@ extra fields as partial.
 enablement and aggregate category counts. It omits webhook IDs, category keys
 and display labels and accepts no caller arguments.
 
+`omada_site_audit_notification` reads one selected site's audit-notification
+settings. It reports only whether the optional webhook configuration is an
+object and whether the optional notification list is an array, plus a bounded
+array count. Nested webhook settings and notification rows are not inspected or
+returned. The tool is separate from controller and MSP audit settings and from
+site audit-log windows.
+
 `omada_controller_retention` reads bounded controller-wide retention flags,
 values and available-day lists. It is a fixed GET and does not change data
 retention; fixture coverage exists, with live support still unknown.
