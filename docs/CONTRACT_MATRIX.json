@@ -4020,6 +4020,21 @@
             "response": "OperationResponseOtoNatOpenApiGridVO with result OtoNatOpenApiGridVO: totalRows int64, currentPage/currentSize int32, data array, supportGeneralDialingTypeWan boolean; no grid required-field list is specified. Each OtoNatInfoOpenApiVO row requires dmz boolean, externalIp string, interfaceIds array, internalIp string, name string and status boolean; optional id and description strings. This source declares */* response content. No values or array contents are projected.",
             "connector_projection": "One fixed site-bound first-page GET. Returns delivered row count, bounded grid/row presence/type counters, malformed/unknown counts and partial. Missing optional fields alone do not mark partial; missing required row fields, null/invalid typed fields, malformed rows, unknown fields or unavailable data shape do. Does not inspect interfaceIds contents or emit IDs, names, IPs, Boolean values, descriptions, interface IDs, configuration values or raw rows. This configured one-to-one NAT list is distinct from port-forwarding and ALG; it makes no claim about effectiveness, model support or complete server-side list coverage."
           }
+        },
+        "site_ibeacon_device_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridBtIbeaconDevices",
+            "permission": "Site Settings Manager View Only; Device Config Page View Only",
+            "query": {
+              "page": 1,
+              "pageSize": 100
+            },
+            "response": "Top-level GridVOApBtDetailOpenApiVO with totalRows, currentPage, currentSize and data; rows are ApBtDetailOpenApiVO with mac, name, showModel, firmwareVersion and deviceType strings and type/statusCategory int32.",
+            "connector_projection": "Fixed first-page site GET. Returns delivered row count and bounded grid/row field presence/type counts only; no source values, identifiers or raw rows. The list is distinct from the iBeacon configuration reader and does not establish installed-device support or full inventory completeness.",
+            "live_support": "unknown"
+          }
         }
       }
     },
@@ -7984,6 +7999,21 @@
             "response": "OperationResponseOtoNatOpenApiGridVO with result OtoNatOpenApiGridVO: totalRows int64, currentPage/currentSize int32, data array, supportGeneralDialingTypeWan boolean; no grid required-field list is specified. Each OtoNatInfoOpenApiVO row requires dmz boolean, externalIp string, interfaceIds array, internalIp string, name string and status boolean; optional id and description strings. This source declares */* response content. No values or array contents are projected.",
             "connector_projection": "One fixed site-bound first-page GET. Returns delivered row count, bounded grid/row presence/type counters, malformed/unknown counts and partial. Missing optional fields alone do not mark partial; missing required row fields, null/invalid typed fields, malformed rows, unknown fields or unavailable data shape do. Does not inspect interfaceIds contents or emit IDs, names, IPs, Boolean values, descriptions, interface IDs, configuration values or raw rows. This configured one-to-one NAT list is distinct from port-forwarding and ALG; it makes no claim about effectiveness, model support or complete server-side list coverage."
           }
+        },
+        "site_ibeacon_device_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridBtIbeaconDevices",
+            "permission": "Site Settings Manager View Only; Device Config Page View Only",
+            "query": {
+              "page": 1,
+              "pageSize": 100
+            },
+            "response": "Top-level GridVOApBtDetailOpenApiVO with totalRows, currentPage, currentSize and data; rows are ApBtDetailOpenApiVO with mac, name, showModel, firmwareVersion and deviceType strings and type/statusCategory int32.",
+            "connector_projection": "Fixed first-page site GET. Returns delivered row count and bounded grid/row field presence/type counts only; no source values, identifiers or raw rows. The list is distinct from the iBeacon configuration reader and does not establish installed-device support or full inventory completeness.",
+            "live_support": "unknown"
+          }
         }
       }
     },
@@ -11854,6 +11884,21 @@
             "request_body": false,
             "response": "OperationResponseOtoNatOpenApiGridVO with result OtoNatOpenApiGridVO: totalRows int64, currentPage/currentSize int32, data array, supportGeneralDialingTypeWan boolean; no grid required-field list is specified. Each OtoNatInfoOpenApiVO row requires dmz boolean, externalIp string, interfaceIds array, internalIp string, name string and status boolean; optional id and description strings. This source declares application/json response content. No values or array contents are projected.",
             "connector_projection": "One fixed site-bound first-page GET. Returns delivered row count, bounded grid/row presence/type counters, malformed/unknown counts and partial. Missing optional fields alone do not mark partial; missing required row fields, null/invalid typed fields, malformed rows, unknown fields or unavailable data shape do. Does not inspect interfaceIds contents or emit IDs, names, IPs, Boolean values, descriptions, interface IDs, configuration values or raw rows. This configured one-to-one NAT list is distinct from port-forwarding and ALG; it makes no claim about effectiveness, model support or complete server-side list coverage."
+          }
+        },
+        "site_ibeacon_device_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridBtIbeaconDevices",
+            "permission": "Site Settings Manager View Only; Device Config Page View Only",
+            "query": {
+              "page": 1,
+              "pageSize": 100
+            },
+            "response": "Top-level GridVOApBtDetailOpenApiVO with totalRows, currentPage, currentSize and data; rows are ApBtDetailOpenApiVO with mac, name, showModel, firmwareVersion and deviceType strings and type/statusCategory int32.",
+            "connector_projection": "Fixed first-page site GET. Returns delivered row count and bounded grid/row field presence/type counts only; no source values, identifiers or raw rows. The list is distinct from the iBeacon configuration reader and does not establish installed-device support or full inventory completeness.",
+            "live_support": "unknown"
           }
         }
       }

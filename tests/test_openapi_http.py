@@ -2430,6 +2430,11 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_bluetooth_advertising_v2_summary",
                 "site_ref": site_ref, "data": {"observed_row_count": 1}, "partial": False}
 
+    def read_site_ibeacon_device_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_ibeacon_device_inventory_coverage", site_ref))
+        return {"status": "ok", "resource": "site_ibeacon_device_inventory_coverage",
+                "site_ref": site_ref, "data": {"observed_row_count": 2}, "partial": False}
+
     def read_site_remember_setting_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_remember_setting_summary", site_ref))
         return {"status": "ok", "resource": "site_remember_setting_summary",
@@ -9526,6 +9531,22 @@ class OpenApiHttpTests(unittest.TestCase):
                          "site_bluetooth_advertising_v2_summary")
         self.assertEqual(self.fake.calls,
                          [("site_bluetooth_advertising_v2_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_ibeacon_device_inventory_coverage(self) -> None:
+        site_ref = "a" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/ibeacon-device-inventory-coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["data"]["observed_row_count"], 2)
+        rpc_request = {"jsonrpc": "2.0", "id": 138, "method": "tools/call",
+                       "params": {"name": "omada_site_ibeacon_device_inventory_coverage",
+                                  "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", rpc_request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(rpc["result"]["structuredContent"]["resource"],
+                         "site_ibeacon_device_inventory_coverage")
+        self.assertEqual(self.fake.calls,
+                         [("site_ibeacon_device_inventory_coverage", site_ref)] * 2)
 
     def test_site_bluetooth_advertising_v2_errors_stay_public_and_redacted(self) -> None:
         site_ref = "a" * 24

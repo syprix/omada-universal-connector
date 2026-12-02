@@ -33,6 +33,19 @@ class FullApiMatrixTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
+    def test_ibeacon_device_inventory_contract_and_source_mapping(self):
+        path = ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/devices")
+        self.assertEqual(IMPLEMENTED[path], "implemented_read")
+        matrix = json.loads((Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json").read_text())
+        for source in matrix["sources"]:
+            operation = source["operations"]["site_ibeacon_device_inventory_coverage"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            review = operation["contract_review"]
+            self.assertEqual(review["operation_id"], "getGridBtIbeaconDevices")
+            self.assertEqual(review["query"], {"page": 1, "pageSize": 100})
+            self.assertIn("top-level grid", review["response"].lower())
+
     def test_topology_clients_by_device_is_documented_in_hardware_and_cbc(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))
