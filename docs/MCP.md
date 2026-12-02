@@ -469,6 +469,12 @@ site's inventory. It omits range addresses. The route is a fixed GET; HTTP/MCP
 dispatch and reference binding are fixture-tested, while live support remains
 unknown.
 
+`omada_site_mac_filter_allow_inventory_coverage` and
+`omada_site_mac_filter_deny_inventory_coverage` read separate fixed first pages
+of site allow/deny MAC-filter rules. They return only bounded row and field
+shape counts. Names, IDs, mode/type values, MAC addresses, group IDs and array
+contents are omitted; no enforcement or device-support claim is made.
+
 `omada_site_dhcp_pool_utilization` bundles the documented DHCP server-info
 read for up to 64 inventory networks with the complete, fixed-page site DHCP
 user list. It reports validated IPv4 pool capacity and available-address

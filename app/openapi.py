@@ -2072,6 +2072,14 @@ class OmadaOpenApiClient:
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/ip-mac-binds\?page=1&pageSize=100"
     )
+    _SITE_MAC_FILTER_ALLOW_INVENTORY_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/mac-filters/allow\?page=1&pageSize=100"
+    )
+    _SITE_MAC_FILTER_DENY_INVENTORY_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/mac-filters/deny\?page=1&pageSize=100"
+    )
     _SITE_PAST_CONNECTION_INVENTORY_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/insight/past-connection\?page=1&pageSize=100"
@@ -3758,6 +3766,8 @@ class OmadaOpenApiClient:
         ("site_arp_detect_status_summary", "GET /v1/sites/{site_ref}/arp-detect-status-summary"),
         ("site_ip_mac_binding_general_summary", "GET /v1/sites/{site_ref}/ip-mac-binding-general-summary"),
         ("site_ip_mac_binding_inventory_coverage", "GET /v1/sites/{site_ref}/ip-mac-binding-inventory-coverage"),
+        ("site_mac_filter_allow_inventory_coverage", "GET /v1/sites/{site_ref}/mac-filtering/allow-inventory-coverage"),
+        ("site_mac_filter_deny_inventory_coverage", "GET /v1/sites/{site_ref}/mac-filtering/deny-inventory-coverage"),
         ("site_past_connection_inventory_coverage", "GET /v1/sites/{site_ref}/past-connection-inventory-coverage"),
         ("site_network_report_tab_inventory_coverage", "GET /v1/sites/{site_ref}/report-tab-inventory-coverage"),
         ("site_network_wizard_default_network_coverage", "GET /v1/sites/{site_ref}/network-wizard/default-network-coverage"),
@@ -6928,6 +6938,57 @@ class OmadaOpenApiClient:
             raise OpenApiError("openapi_response_invalid") from None
         return {"status": "ok", "resource": "site_mac_filtering_general_state",
                 "site_ref": site_ref, **projected}
+
+    def _read_site_mac_filter_rule_inventory(
+            self, site_ref: str, list_kind: str) -> dict[str, object]:
+        if list_kind == "allow":
+            path_template = "/openapi/v1/{controller_id}/sites/{site_id}/mac-filters/allow"
+            resource = "site_mac_filter_allow_inventory_coverage"
+        elif list_kind == "deny":
+            path_template = "/openapi/v1/{controller_id}/sites/{site_id}/mac-filters/deny"
+            resource = "site_mac_filter_deny_inventory_coverage"
+        else:
+            raise OpenApiError("openapi_path_rejected")
+        try:
+            from .site_mac_filter_rule_inventory_coverage import (
+                MAX_SITE_MAC_FILTER_RULE_PAGE_SIZE,
+                MISSING_SITE_MAC_FILTER_RULE_RESULT,
+                SiteMacFilterRuleInventoryError,
+                project_site_mac_filter_rule_inventory_coverage,
+            )
+        except ImportError:  # direct execution in the image
+            from site_mac_filter_rule_inventory_coverage import (
+                MAX_SITE_MAC_FILTER_RULE_PAGE_SIZE,
+                MISSING_SITE_MAC_FILTER_RULE_RESULT,
+                SiteMacFilterRuleInventoryError,
+                project_site_mac_filter_rule_inventory_coverage,
+            )
+        site_id = self._resolve_site_ref(site_ref)
+        path = path_template.format(controller_id=self.config.controller_id, site_id=site_id)
+        path += f"?page=1&pageSize={MAX_SITE_MAC_FILTER_RULE_PAGE_SIZE}"
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                or payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_site_mac_filter_rule_inventory_coverage(
+                payload.get("result", MISSING_SITE_MAC_FILTER_RULE_RESULT),
+                page_size=MAX_SITE_MAC_FILTER_RULE_PAGE_SIZE)
+        except SiteMacFilterRuleInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": resource, **projected}
+
+    @_track_capability("site_mac_filter_allow_inventory_coverage")
+    def read_site_mac_filter_allow_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        """Read one fixed first page of allow-filter rules without source values."""
+        return self._read_site_mac_filter_rule_inventory(site_ref, "allow")
+
+    @_track_capability("site_mac_filter_deny_inventory_coverage")
+    def read_site_mac_filter_deny_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        """Read one fixed first page of deny-filter rules without source values."""
+        return self._read_site_mac_filter_rule_inventory(site_ref, "deny")
 
     @_track_capability("site_device_model_whitelist_coverage")
     def read_site_device_model_whitelist_coverage(self, site_ref: str) -> dict[str, object]:
@@ -19606,6 +19667,8 @@ class OmadaOpenApiClient:
                                   self._site_arp_detect_status_request_valid(path) or
                                   self._site_ip_mac_binding_general_request_valid(path) or
                                   self._site_ip_mac_binding_inventory_request_valid(path) or
+                                  self._site_mac_filter_allow_inventory_request_valid(path) or
+                                  self._site_mac_filter_deny_inventory_request_valid(path) or
                                   self._site_past_connection_inventory_request_valid(path) or
                                   self._site_eligible_client_recovery_inventory_request_valid(path) or
                                   self._site_eligible_device_recovery_inventory_request_valid(path) or
@@ -20992,6 +21055,14 @@ class OmadaOpenApiClient:
 
     def _site_ip_mac_binding_inventory_request_valid(self, path: str) -> bool:
         match = self._SITE_IP_MAC_BINDING_INVENTORY_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_mac_filter_allow_inventory_request_valid(self, path: str) -> bool:
+        match = self._SITE_MAC_FILTER_ALLOW_INVENTORY_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_mac_filter_deny_inventory_request_valid(self, path: str) -> bool:
+        match = self._SITE_MAC_FILTER_DENY_INVENTORY_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_past_connection_inventory_request_valid(self, path: str) -> bool:
