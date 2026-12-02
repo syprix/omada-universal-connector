@@ -2087,6 +2087,94 @@ class OpenApiClientTests(unittest.TestCase):
                 self.client._request_json(
                     "GET", path.replace("controller_1", "other-controller"), token="token")
 
+    def test_ospf_gateway_membership_uses_fresh_site_device_and_fixed_target_get(self) -> None:
+        site_ref = self.client._opaque_ref("site", "private-site-id")
+        gateway_mac = "02:00:00:00:00:01"
+        self.queue_responses([
+            self.grid([{"siteId": "private-site-id"}], 1, 1),
+            self.grid([{"deviceId": "private-device-id", "deviceType": "gateway",
+                        "mac": gateway_mac, "deviceName": "private-device"}], 1, 1),
+            {"errorCode": 0, "result": [
+                {"mac": gateway_mac, "deviceName": "private-device",
+                 "routerId": "private-router-id"}]},
+        ])
+        with patch.object(self.client, "_access_token", return_value="token"):
+            result = self.client.read_site_ospf_gateway_device_membership(site_ref)
+        self.assertEqual(result["membership_state"], "member")
+        self.assertEqual(result["gateway_binding_state"], "unique")
+        self.assertEqual(result["target_row_count"], 1)
+        self.assertEqual([c.calls[0][:2] for c in self.connections], [
+            ("GET", "/openapi/v1/controller_1/sites?page=1&pageSize=2"),
+            ("GET", "/openapi/v1/controller_1/sites/private-site-id/devices?page=1&pageSize=2"),
+            ("GET", "/openapi/v1/controller_1/sites/private-site-id/ospf/device"),
+        ])
+        encoded = json.dumps(result)
+        for secret in (gateway_mac, "private-device", "private-router-id", "private-device-id"):
+            self.assertNotIn(secret, encoded)
+
+    def test_ospf_gateway_membership_refuses_ambiguous_gateway_before_target_get(self) -> None:
+        site_ref = self.client._opaque_ref("site", "private-site-id")
+        self.queue_responses([
+            self.grid([{"siteId": "private-site-id"}], 1, 1),
+            self.grid([
+                {"deviceId": "gateway-1", "deviceType": "gateway",
+                 "mac": "02:00:00:00:00:01"},
+                {"deviceId": "gateway-2", "deviceType": "router",
+                 "mac": "02:00:00:00:00:02"}], 1, 2),
+        ])
+        with patch.object(self.client, "_access_token", return_value="token"):
+            result = self.client.read_site_ospf_gateway_device_membership(site_ref)
+        self.assertEqual(result["membership_state"], "unknown")
+        self.assertEqual(result["gateway_binding_state"], "ambiguous")
+        self.assertEqual(len(self.connections), 2)
+        self.assertTrue(all("/ospf/device" not in c.calls[0][1] for c in self.connections))
+
+    def test_ospf_gateway_membership_refuses_stale_site_binding_before_target_get(self) -> None:
+        requested_ref = self.client._opaque_ref("site", "requested-site")
+        self.queue_responses([self.grid([{"siteId": "different-site"}], 1, 1)])
+        with patch.object(self.client, "_access_token", return_value="token"):
+            result = self.client.read_site_ospf_gateway_device_membership(requested_ref)
+        self.assertEqual(result["membership_state"], "unknown")
+        self.assertEqual(result["site_binding_state"], "missing")
+        self.assertEqual(len(self.connections), 1)
+        self.assertNotIn("/ospf/device", self.connections[0].calls[0][1])
+
+    def test_ospf_gateway_membership_refuses_gateway_mac_shared_with_ap(self) -> None:
+        site_ref = self.client._opaque_ref("site", "private-site-id")
+        self.queue_responses([
+            self.grid([{"siteId": "private-site-id"}], 1, 1),
+            self.grid([
+                {"deviceId": "gateway-1", "deviceType": "gateway",
+                 "mac": "02:00:00:00:00:ab"},
+                {"deviceId": "ap-1", "deviceType": "ap",
+                 "mac": "02-00-00-00-00-AB"}], 1, 2),
+        ])
+        with patch.object(self.client, "_access_token", return_value="token"):
+            result = self.client.read_site_ospf_gateway_device_membership(site_ref)
+        self.assertEqual(result["gateway_binding_state"], "ambiguous")
+        self.assertEqual(result["membership_state"], "unknown")
+        self.assertEqual(len(self.connections), 2)
+        self.assertTrue(all("/ospf/device" not in c.calls[0][1] for c in self.connections))
+
+    def test_ospf_device_allowlist_is_exact_site_bound_and_query_free(self) -> None:
+        self.client._site_ids_by_ref["a" * 24] = "site-1"
+        allowed = "/openapi/v1/controller_1/sites/site-1/ospf/device"
+        rejected = [
+            allowed + "?page=1",
+            allowed + "/extra",
+            allowed.replace("controller_1", "other-controller"),
+            allowed.replace("site-1", "other-site"),
+            allowed.replace("ospf/device", "ospf/process"),
+        ]
+        with patch.object(self.client, "_connection",
+                          side_effect=OpenApiError("connection_reached")):
+            with self.assertRaisesRegex(OpenApiError, "connection_reached"):
+                self.client._request_json("GET", allowed, token="token")
+            for path in rejected:
+                with self.subTest(path=path), self.assertRaisesRegex(
+                        OpenApiError, "openapi_path_rejected"):
+                    self.client._request_json("GET", path, token="token")
+
     def _secret(self, name: str, value: str) -> str:
         path = os.path.join(self.tempdir.name, name)
         with open(path, "w", encoding="utf-8") as handle:

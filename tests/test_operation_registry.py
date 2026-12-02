@@ -885,6 +885,14 @@ class OperationRegistryTests(unittest.TestCase):
             self.assertEqual(route.operation_id, operation_id)
             self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
 
+    def test_ospf_gateway_membership_is_site_bound(self):
+        operation = REGISTRY.get("site_ospf_gateway_device_membership")
+        self.assertEqual(_tool(operation)["inputSchema"]["required"], ["site_ref"])
+        route, bindings = REGISTRY.match(
+            "GET", "/v1/sites/" + "a" * 24 + "/ospf/gateway-device-membership")
+        self.assertEqual(route.operation_id, "site_ospf_gateway_device_membership")
+        self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
+
     def test_switch_qos_and_ddm_summaries_bind_expected_site_and_switch(self):
         site_ref, device_ref = "a" * 24, "b" * 24
         qos, _ = REGISTRY.match(
@@ -1647,6 +1655,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_url_filter_category_coverage",
             "site_lan_interface_isolation_summary",
             "site_ospf_interface_summary",
+            "site_ospf_gateway_device_membership",
             "site_switch_qos_summary",
             "site_switch_ddm_summary",
             "site_gateway_qos_class_summary",

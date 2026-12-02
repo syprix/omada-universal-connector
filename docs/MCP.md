@@ -1302,6 +1302,13 @@ optional field coverage. Names, IDs, addresses, VLAN values and authentication
 keys are omitted. Missing source fields are shown as unreported; neighbor
 state is not inferred.
 
+`omada_site_ospf_gateway_device_membership` accepts a `site_ref`, refreshes the
+site and device inventories, and proceeds only when exactly one gateway is bound.
+It compares that gateway internally with the fixed OSPF device list and returns
+only `member`, `not_member` or `unknown` plus bounded list status. A match
+establishes list membership only; it does not establish active OSPF or general
+device support. Device addresses and names are omitted.
+
 `omada_site_switch_qos_summary` accepts a `site_ref` and reports bounded counts
 for documented QoS rule state, type and queue. It omits names, IDs, addresses
 and ports and does not describe traffic behavior. The ER7212PC export provides

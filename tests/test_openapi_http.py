@@ -1003,6 +1003,15 @@ class FakeOpenApiClient:
                 "by_documented_network_type": {"broadcast": 1},
                 "ospf_neighbor_state_inferred": False}
 
+    def read_site_ospf_gateway_device_membership(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_ospf_gateway_device_membership", site_ref))
+        return {"status": "ok", "resource": "site_ospf_gateway_device_membership",
+                "site_binding_state": "unique", "gateway_binding_state": "unique",
+                "membership_state": "member", "list_state": "valid",
+                "target_row_count": 1, "partial": False,
+                "ospf_activity_inferred": False,
+                "general_device_support_inferred": False}
+
     def read_site_switch_qos_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_switch_qos_summary", site_ref))
         return {"status": "ok", "resource": "site_switch_qos_summary",
@@ -6171,6 +6180,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(response["result"]["structuredContent"], direct)
         self.assertEqual(self.fake.calls,
                          [("site_ospf_interface_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_ospf_gateway_device_membership(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/ospf/gateway-device-membership"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200, repr(direct))
+        self.assertEqual(direct["resource"], "site_ospf_gateway_device_membership")
+        request = {"jsonrpc": "2.0", "id": 441, "method": "tools/call",
+                   "params": {"name": "omada_site_ospf_gateway_device_membership",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(self.fake.calls,
+                         [("site_ospf_gateway_device_membership", site_ref)] * 2)
 
     def test_http_and_mcp_expose_switch_qos_summary(self) -> None:
         site_ref = "a" * 24
