@@ -1014,7 +1014,7 @@ def _track_capability(operation: str):
             if site_ref is not None and not re.fullmatch(r"[0-9a-f]{24}", site_ref if isinstance(site_ref, str) else ""):
                 site_ref = None
             target_ref = site_ref
-            if (operation.startswith("ap_") and operation != "ap_retry_drop") or operation in {"gateway_wan_status", "gateway_wan_health", "gateway_health", "gateway_health_timeline", "gateway_ipv6_ip_passthrough", "client_detail", "client_connection_history", "client_timeline", "client_health", "client_health_timeline", "client_history", "device_firmware", "olt_system_info", "olt_management_interfaces"}:
+            if (operation.startswith("ap_") and operation != "ap_retry_drop") or operation in {"gateway_wan_status", "gateway_wan_health", "gateway_health", "gateway_health_timeline", "gateway_ipv6_ip_passthrough", "client_detail", "client_connection_history", "client_timeline", "client_health", "client_health_timeline", "client_history", "device_firmware", "olt_system_info", "olt_management_interfaces", "site_device_incident_grid_inventory_coverage"}:
                 if operation in {"client_detail", "client_connection_history", "client_timeline", "client_health", "client_health_timeline", "client_history"}:
                     device_arg = args[1] if len(args) > 1 else kwargs.get("client_ref")
                 else:
@@ -1218,6 +1218,7 @@ class OmadaOpenApiClient:
     _DEVICE_RADSEC_SUPPORT_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/un-support-radsec"
     _DEVICE_UPGRADE_RESULT_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/online-upgrade-result"
     _DEVICE_TIMELINE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/{device_mac}/timeline"
+    _DEVICE_INCIDENT_GRID_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/incident/{mac}"
     _DEVICE_ALL_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/devices/all"
     _OLT_DETAIL_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/olts/{device_mac}"
     _MSP_OLT_DETAIL_PATH = (
@@ -2432,6 +2433,11 @@ class OmadaOpenApiClient:
     _SITE_OSPF_DEVICE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})/ospf/device"
     )
+    _DEVICE_INCIDENT_GRID_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})/incident/"
+        r"((?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2})"
+        r"\?page=1&pageSize=100"
+    )
     _SITE_SWITCH_QOS_RULES_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/([A-Za-z0-9_-]{1,128})"
         r"/switch-qos/qos-rule\?page=([1-9][0-9]*)&pageSize=100"
@@ -3482,6 +3488,7 @@ class OmadaOpenApiClient:
         ("site_lan_interface_isolation_summary", "GET /v1/sites/{site_ref}/lan/interfaces/isolation-summary"),
         ("site_ospf_interface_summary", "GET /v1/sites/{site_ref}/ospf/interfaces/summary"),
         ("site_ospf_gateway_device_membership", "GET /v1/sites/{site_ref}/ospf/gateway-device-membership"),
+        ("site_device_incident_grid_inventory_coverage", "GET /v1/sites/{site_ref}/devices/{device_ref}/device-incident-grid-inventory-coverage"),
         ("site_switch_qos_summary", "GET /v1/sites/{site_ref}/switches/qos-rules/summary"),
         ("site_switch_ddm_summary", "GET /v1/sites/{site_ref}/switches/{device_ref}/ddm-summary"),
         ("site_gateway_qos_class_summary", "GET /v1/sites/{site_ref}/gateway-qos/classes/summary"),
@@ -9994,6 +10001,115 @@ class OmadaOpenApiClient:
                 "site_binding_state": "unique", "gateway_binding_state": "unique",
                 **projected, "ospf_activity_inferred": False,
                 "general_device_support_inferred": False}
+
+    @_track_capability("site_device_incident_grid_inventory_coverage")
+    def read_site_device_incident_grid_inventory_coverage(
+            self, site_ref: str, device_ref: str) -> dict[str, object]:
+        """Read one incident grid for one freshly bound site AP or gateway.
+
+        The explicit opaque device reference is refreshed against the site's current
+        inventory. Its MAC is used only to construct the fixed request and is never
+        returned.
+        """
+        resource = "site_device_incident_grid_inventory_coverage"
+
+        def partial(site_state: str, device_state: str,
+                    target_state: str = "not_requested") -> dict[str, object]:
+            return {"status": "partial", "resource": resource,
+                    "site_binding_state": site_state,
+                    "device_binding_state": device_state,
+                    "target_state": target_state,
+                    "row_count": None, "grid_field_states": {},
+                    "row_field_coverage": {}, "malformed_row_count": 0,
+                    "unknown_grid_field_count": 0,
+                    "unknown_row_field_count": 0,
+                    "omitted_from_projection_count": 0, "partial": True}
+
+        if not isinstance(site_ref, str) or re.fullmatch(r"[0-9a-f]{24}", site_ref) is None:
+            raise OpenApiError("site_ref_invalid")
+        if not isinstance(device_ref, str) or re.fullmatch(r"[0-9a-f]{24}", device_ref) is None:
+            raise OpenApiError("device_ref_invalid")
+        try:
+            sites = self.list_sites()
+            site_items = sites.get("items") if isinstance(sites, Mapping) else None
+            if not isinstance(site_items, list):
+                return partial("incomplete", "unknown")
+            matching_sites = [item for item in site_items
+                              if isinstance(item, Mapping)
+                              and item.get("site_ref") == site_ref]
+            if len(matching_sites) != 1:
+                return partial("missing" if not matching_sites else "ambiguous", "unknown")
+            inventory = self.list_devices(site_ref)
+        except OpenApiError:
+            return partial("unavailable", "unknown")
+
+        items = inventory.get("items") if isinstance(inventory, Mapping) else None
+        reported_count = inventory.get("count") if isinstance(inventory, Mapping) else None
+        if (not isinstance(items, list) or type(reported_count) is not int or
+                reported_count != len(items)):
+            return partial("unique", "incomplete")
+
+        matching_devices = [item for item in items
+                            if isinstance(item, Mapping) and
+                            item.get("device_ref") == device_ref]
+        if not matching_devices:
+            return partial("unique", "missing")
+        if len(matching_devices) != 1:
+            return partial("unique", "ambiguous")
+        selected = matching_devices[0]
+        device_type = selected.get("device_type")
+        if not isinstance(device_type, str):
+            return partial("unique", "incomplete")
+        normalized_type = device_type.strip().casefold()
+        if normalized_type in {"ap", "access point", "accesspoint"}:
+            device_map = self._device_macs_by_site_ref.get(site_ref, {})
+        elif normalized_type in {"gateway", "router", "gw"}:
+            device_map = self._gateway_macs_by_site_ref.get(site_ref, {})
+        else:
+            return partial("unique", "unsupported")
+        selected_mac = device_map.get(device_ref)
+        inventory_mac = self._inventory_macs_by_site_ref.get(site_ref, {}).get(device_ref)
+        if (not isinstance(selected_mac, str) or self._MAC.fullmatch(selected_mac) is None or
+                not isinstance(inventory_mac, str) or self._MAC.fullmatch(inventory_mac) is None or
+                re.sub(r"[:-]", "", inventory_mac).casefold() !=
+                re.sub(r"[:-]", "", selected_mac).casefold()):
+            return partial("unique", "incomplete")
+        normalized_mac = re.sub(r"[:-]", "", selected_mac).casefold()
+        matching_refs = [ref for ref, observed_mac in
+                         self._inventory_macs_by_site_ref.get(site_ref, {}).items()
+                         if isinstance(observed_mac, str) and
+                         self._MAC.fullmatch(observed_mac) is not None and
+                         re.sub(r"[:-]", "", observed_mac).casefold() == normalized_mac]
+        if matching_refs != [device_ref]:
+            return partial("unique", "ambiguous")
+        site_id = self._site_ids_by_ref.get(site_ref)
+        if not isinstance(site_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", site_id):
+            return partial("unique", "incomplete")
+        target_path = self._DEVICE_INCIDENT_GRID_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id, mac=selected_mac)
+        try:
+            token = self._access_token()
+            payload = self._request_json("GET", target_path + "?page=1&pageSize=100", token=token)
+        except OpenApiError as exc:
+            return partial("unique", "unique",
+                           "controller_error" if exc.upstream_error_code is not None
+                           else "invalid_envelope" if exc.code in {
+                               "openapi_response_invalid", "openapi_rejected"}
+                           else "unavailable")
+        if not isinstance(payload, Mapping) or type(payload.get("errorCode")) is not int:
+            return partial("unique", "unique", "invalid_envelope")
+        if payload["errorCode"] != 0:
+            return partial("unique", "unique", "controller_error")
+
+        try:
+            from .site_device_incident_grid_inventory import project_device_incident_grid
+        except ImportError:  # direct execution in the image
+            from site_device_incident_grid_inventory import project_device_incident_grid
+        projection = project_device_incident_grid(payload.get("result"))
+        is_partial = projection["partial"] is True
+        return {"status": "partial" if is_partial else "ok", "resource": resource,
+                "site_binding_state": "unique", "device_binding_state": "unique",
+                "target_state": projection["source_state"], **projection}
 
     @_track_capability("site_switch_qos_summary")
     def read_site_switch_qos_summary(self, site_ref: str) -> dict[str, object]:
@@ -19959,6 +20075,7 @@ class OmadaOpenApiClient:
                                   self._site_lan_interface_isolation_request_valid(path) or
                                   self._site_ospf_interface_request_valid(path) or
                                   self._site_ospf_device_request_valid(path) or
+                                  self._device_incident_grid_request_valid(path) or
                                   self._site_switch_qos_rules_request_valid(path) or
                                   self._site_switch_ddm_request_valid(path) or
                                   self._site_gateway_qos_class_request_valid(path) or
@@ -21822,6 +21939,12 @@ class OmadaOpenApiClient:
         match = self._SITE_OSPF_DEVICE_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id and
                     match.group(2) in self._site_ids_by_ref.values())
+
+    def _device_incident_grid_request_valid(self, path: str) -> bool:
+        match = self._DEVICE_INCIDENT_GRID_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id and
+                    match.group(2) in self._site_ids_by_ref.values() and
+                    match.group(3) and self._MAC.fullmatch(match.group(3)))
 
     def _site_switch_qos_rules_request_valid(self, path: str) -> bool:
         match = self._SITE_SWITCH_QOS_RULES_REQUEST.fullmatch(path)

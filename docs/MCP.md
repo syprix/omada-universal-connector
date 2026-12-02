@@ -1311,6 +1311,13 @@ only `member`, `not_member` or `unknown` plus bounded list status. A match
 establishes list membership only; it does not establish active OSPF or general
 device support. Device addresses and names are omitted.
 
+`omada_site_device_incident_grid_inventory_coverage` accepts `site_ref` and an
+opaque `device_ref`, refreshes the site's device inventory, and reads one first
+page only when that exact AP or gateway reference is uniquely bound. It returns
+bounded field-presence/type counts and form
+status only, without incident values, identities, addresses or nested content.
+It does not represent later pages or the complete incident history.
+
 `omada_site_switch_qos_summary` accepts a `site_ref` and reports bounded counts
 for documented QoS rule state, type and queue. It omits names, IDs, addresses
 and ports and does not describe traffic behavior. The ER7212PC export provides

@@ -1105,6 +1105,23 @@ Offline fixtures verify reference binding and response redaction; live support
 is not confirmed.
 
 
+## Site device incident grid
+
+`GET /v1/sites/{site_ref}/devices/{device_ref}/device-incident-grid-inventory-coverage`
+requires an opaque reference to the requested same-site AP or gateway. It
+refreshes the site and device inventory, rejects missing, foreign, ambiguous
+or unsupported device bindings, then makes one fixed first-page GET to
+`/openapi/v1/{omadacId}/sites/{siteId}/incident/{mac}` for a uniquely bound AP
+or gateway. It sends only `page=1&pageSize=100`, with no filters or follow-up.
+The redacted result contains bounded documented grid/row presence and type
+counts, malformed/unknown counts, and partial status. It omits identifiers,
+incident values, timestamps, addresses, statistics and nested data; it covers
+only the returned page. The source permission is `Incidents Page View Only`.
+Hardware Controller 6.3.0 and Omada CBC Standard 6.3.0 document the route;
+ER7212PC 6.2.14 does not. This reader is distinct from the per-device
+time-bounded health incident count and the general site incident list.
+
+
 ## Controller-wide known and unknown device summaries
 
 `GET /v1/controller/devices/known-summary` and

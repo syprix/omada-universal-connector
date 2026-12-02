@@ -893,6 +893,19 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(route.operation_id, "site_ospf_gateway_device_membership")
         self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
 
+    def test_device_incident_grid_inventory_is_site_bound(self):
+        operation = REGISTRY.get("site_device_incident_grid_inventory_coverage")
+        self.assertEqual(_tool(operation)["inputSchema"]["required"], ["site_ref", "device_ref"])
+        route, bindings = REGISTRY.match(
+            "GET", "/v1/sites/" + "a" * 24 + "/devices/" + "b" * 24 +
+            "/device-incident-grid-inventory-coverage")
+        self.assertEqual(route.operation_id, "site_device_incident_grid_inventory_coverage")
+        self.assertEqual(dict(bindings), {"site_ref": "a" * 24, "device_ref": "b" * 24})
+        with self.assertRaisesRegex(RegistryError, "route not allowed"):
+            REGISTRY.match(
+                "GET", "/v1/sites/" + "a" * 24 +
+                "/device-incident-grid-inventory-coverage")
+
     def test_switch_qos_and_ddm_summaries_bind_expected_site_and_switch(self):
         site_ref, device_ref = "a" * 24, "b" * 24
         qos, _ = REGISTRY.match(
@@ -1671,6 +1684,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_lan_interface_isolation_summary",
             "site_ospf_interface_summary",
             "site_ospf_gateway_device_membership",
+            "site_device_incident_grid_inventory_coverage",
             "site_switch_qos_summary",
             "site_switch_ddm_summary",
             "site_gateway_qos_class_summary",

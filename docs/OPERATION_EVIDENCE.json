@@ -3,8 +3,8 @@
   "catalog_sha256": "b5ea3aeeac5c1c990fed6a4418f68e46530faa240308c7751206e15323eaeb9d",
   "operation_count": 2445,
   "connector_evidence_counts": {
-    "not_mapped": 1876,
-    "fixed_get_registry_route": 544,
+    "not_mapped": 1875,
+    "fixed_get_registry_route": 545,
     "manual_source_map_only": 25
   },
   "function_verification_performed": false,
@@ -7016,6 +7016,7 @@
         "test_site_dashboard_tabs_summary_integration.py",
         "test_site_ddns_summary.py",
         "test_site_device_counts_summary_integration.py",
+        "test_site_device_incident_grid_inventory.py",
         "test_site_device_memory_summary_integration.py",
         "test_site_device_traffic_summary_integration.py",
         "test_site_dhcp_server_candidates.py",
@@ -9766,6 +9767,7 @@
         "test_site_category_application_summary_integration.py",
         "test_site_client_bubble_summary_integration.py",
         "test_site_client_filter_options_summary.py",
+        "test_site_device_incident_grid_inventory.py",
         "test_site_health_incidents.py",
         "test_site_identity_log_window.py",
         "test_site_incident_influences.py",
@@ -11415,6 +11417,7 @@
         "test_site_active_device_summary.py",
         "test_site_bluetooth_advertising_v2_integration.py",
         "test_site_client_filter_options_summary.py",
+        "test_site_device_incident_grid_inventory.py",
         "test_site_dhcp_server_candidates.py",
         "test_site_general_config_summaries.py",
         "test_site_ibeacon_device_inventory_integration.py",
@@ -13658,11 +13661,19 @@
         "hardware-controller-6.3.0",
         "omada-cbc-standard-6.3.0"
       ],
-      "connector_evidence": "not_mapped",
-      "operation_ids": [],
-      "public_templates": [],
-      "source_map_label": null,
-      "static_test_references": [],
+      "connector_evidence": "fixed_get_registry_route",
+      "operation_ids": [
+        "site_device_incident_grid_inventory_coverage"
+      ],
+      "public_templates": [
+        "/v1/sites/{site_ref}/devices/{device_ref}/device-incident-grid-inventory-coverage"
+      ],
+      "source_map_label": "implemented_read",
+      "static_test_references": [
+        "test_openapi_http.py",
+        "test_operation_registry.py",
+        "test_site_device_incident_grid_inventory.py"
+      ],
       "test_execution": "not_assessed_by_this_report",
       "schema_review": "not_assessed_by_reduced_catalog",
       "function_verified": false,
