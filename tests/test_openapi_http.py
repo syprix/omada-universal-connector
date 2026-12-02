@@ -52,6 +52,7 @@ class FakeOpenApiClient:
         self.documented_url_presence_result: dict[str, object] | None = None
         self.site_tag_reference_result: dict[str, object] | None = None
         self.site_network_report_tab_result: object | None = None
+        self.site_network_wizard_default_network_result: object | None = None
 
     def list_sites(self) -> dict[str, object]:
         self.calls.append(("sites", None))
@@ -2678,6 +2679,21 @@ class FakeOpenApiClient:
             }]
         projected = project_site_network_report_tab_inventory_coverage(source)
         return {"status": "ok", "resource": "site_network_report_tab_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
+    def read_site_network_wizard_default_network_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_network_wizard_default_network_coverage", site_ref))
+        from app.site_network_wizard_default_network_coverage import (
+            project_site_network_wizard_default_network_coverage)
+        source = self.site_network_wizard_default_network_result
+        if source is None:
+            source = {"name": "private-network-name", "purpose": 3,
+                      "igmpSnoopEnable": False,
+                      "gatewaySubnet": "private-subnet",
+                      "dhcpSettingsVO": {"priDns": "private-dns"}}
+        projected = project_site_network_wizard_default_network_coverage(source)
+        return {"status": "ok", "resource": "site_network_wizard_default_network_coverage",
                 "site_ref": site_ref, **projected}
 
     def read_site_eligible_client_recovery_inventory_coverage(
@@ -10370,6 +10386,50 @@ class OpenApiHttpTests(unittest.TestCase):
             self.assertNotIn(marker, encoded)
         self.assertEqual(self.fake.calls,
                          [("site_network_report_tab_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_network_wizard_default_network(self) -> None:
+        site_ref = "b" * 24
+        path = f"/v1/sites/{site_ref}/network-wizard/default-network-coverage"
+        status, response = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_network_wizard_default_network_coverage")
+        self.assertEqual(response["source_state"], "object")
+        self.assertFalse(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 318, "method": "tools/call",
+                   "params": {"name": "omada_site_network_wizard_default_network_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("private-network-name", '"purpose": 3',
+                       '"igmpSnoopEnable": false', "private-subnet", "private-dns",
+                       "gatewaySubnet", "dhcpSettingsVO"):
+            self.assertNotIn(marker, encoded)
+        self.assertFalse(result["field_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_network_wizard_default_network_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_partial_network_wizard_default_network(self) -> None:
+        site_ref = "c" * 24
+        self.fake.site_network_wizard_default_network_result = {"name": "private-name"}
+        path = f"/v1/sites/{site_ref}/network-wizard/default-network-coverage"
+        status, response = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertTrue(response["partial"])
+        self.assertEqual(response["field_coverage"]["name"]["type_valid"], 1)
+        self.assertEqual(response["field_coverage"]["purpose"]["missing"], 1)
+        request = {"jsonrpc": "2.0", "id": 319, "method": "tools/call",
+                   "params": {"name": "omada_site_network_wizard_default_network_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        self.assertNotIn("private-name", json.dumps(result))
+        self.assertEqual(self.fake.calls,
+                         [("site_network_wizard_default_network_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_redacted_eligible_client_recovery_inventory(self) -> None:
         site_ref = "a" * 24

@@ -1644,6 +1644,71 @@ class OpenApiClientTests(unittest.TestCase):
                     with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
                         self.client.read_site_network_report_tab_inventory_coverage(site_ref)
 
+    def test_site_network_wizard_default_network_uses_fixed_get_and_redacts_values(self) -> None:
+        site_ref = "1" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-wizard-default"
+        connection = self.respond({"errorCode": 0, "result": {
+            "name": "private-network-name", "purpose": 1,
+            "igmpSnoopEnable": True, "gatewaySubnet": "private-subnet",
+            "dhcpSettingsVO": {"priDns": "private-dns"}}})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection) as connect:
+            result = self.client.read_site_network_wizard_default_network_coverage(site_ref)
+        connect.assert_called_once_with()
+        self.assertEqual(connection.calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-wizard-default/"
+            "quick-action/network-wizard/default-network"))
+        self.assertEqual(result["source_state"], "object")
+        self.assertFalse(result["partial"])
+        self.assertEqual(result["field_coverage"]["igmpSnoopEnable"]["type_valid"], 1)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("private-network-name", '"purpose": 1',
+                       '"igmpSnoopEnable": true', "private-subnet", "private-dns",
+                       "gatewaySubnet", "dhcpSettingsVO"):
+            self.assertNotIn(marker, encoded)
+
+    def test_site_network_wizard_default_network_partial_and_invalid_shapes(self) -> None:
+        site_ref = "2" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-wizard-default"
+        payloads = (
+            ({"errorCode": 0}, "result_missing", True),
+            ({"errorCode": 0, "result": None}, "result_null", True),
+            ({"errorCode": 0, "result": {"name": "private"}}, "object", True),
+            ({"errorCode": 0, "result": {"name": None, "purpose": True,
+                                          "igmpSnoopEnable": 1}}, "object", True),
+        )
+        for payload, state, partial in payloads:
+            with self.subTest(state=state):
+                connection = self.respond(payload)
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_connection", return_value=connection):
+                    result = self.client.read_site_network_wizard_default_network_coverage(site_ref)
+                self.assertEqual(result["source_state"], state)
+                self.assertTrue(result["partial"] is partial)
+                self.assertNotIn("private", json.dumps(result))
+        for payload in ({"errorCode": True, "result": {}},
+                        {"errorCode": 0, "result": []},
+                        {"errorCode": 0, "result": "private"},
+                        {"errorCode": -1, "result": {}}):
+            with self.subTest(payload_shape=type(payload.get("result"))):
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_request_json", return_value=payload):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                        self.client.read_site_network_wizard_default_network_coverage(site_ref)
+
+    def test_site_network_wizard_default_network_allowlist_is_exact(self) -> None:
+        base = ("/openapi/v1/controller_1/sites/site-wizard-default/"
+                "quick-action/network-wizard/default-network")
+        rejected = (("GET", base + "?page=1"),
+                    ("GET", base.replace("controller_1", "controller_2")),
+                    ("POST", base), ("GET", base + "/extra"))
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
     def test_site_network_report_tab_allowlist_rejects_nonexact_requests(self) -> None:
         base = "/openapi/v1/controller_1/sites/site-report/report/allTabs"
         rejected = (("GET", base + "?page=1"),

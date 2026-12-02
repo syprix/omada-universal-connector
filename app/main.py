@@ -3684,6 +3684,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_network_report_tab_inventory_coverage":
                     result = client.read_site_network_report_tab_inventory_coverage(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_network_wizard_default_network_coverage":
+                    result = client.read_site_network_wizard_default_network_coverage(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_eligible_client_recovery_inventory_coverage":
                     result = client.read_site_eligible_client_recovery_inventory_coverage(
                         registry_bindings["site_ref"])

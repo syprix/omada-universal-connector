@@ -3937,6 +3937,23 @@
             "response": "OperationResponseListReportTab with result array of ReportTab. Top-level fields: tabId/name/defaultKey/defaultTab strings; cards/cardGroupList/cancelCards arrays; type/status/rank int32. No ReportTab fields are required. Hardware and CBC use */* content type; ER7212PC uses application/json. cardGroupList contents are not projected.",
             "connector_projection": "One fixed site-bound parameterless GET, bounded to 100 delivered tabs; returns row count and presence/type counters for documented top-level fields, malformed-row and unknown-field occurrence counts, and partial. Missing optional fields alone do not mark partial; null/invalid types, malformed rows and unknown fields do. Omits tab names, identifiers, default keys, numeric values, card content, nested group content, rows and raw responses. This report-tab list is distinct from the existing /dashboard/tabs and /dashboard/without-overall-tabs readers. It does not imply module or device support and does not claim complete server-side availability."
           }
+        },
+        "site_network_wizard_default_network_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getNetworkWizardDefaultNetwork",
+            "tag": "Quick Action",
+            "permission": "Site Home View Only or Site Dashboard Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none; fixed parameterless site GET",
+            "request_body": false,
+            "response": "OperationResponseLanNetworkOpenApiVO with result LanNetworkOpenApiVO. Required top-level fields: name string, purpose int32, igmpSnoopEnable boolean. This source declares */* response content. Other network/configuration fields, identifiers, address values and nested settings are outside the projection.",
+            "connector_projection": "One fixed site-bound parameterless GET. Returns only presence/type states for the three required fields and partial when any is missing, null or invalid; never emits field values or nested configuration. This wizard-default read is distinct from configured LAN inventory and does not establish an active network or device association."
+          }
         }
       }
     },
@@ -7818,6 +7835,23 @@
             "response": "OperationResponseListReportTab with result array of ReportTab. Top-level fields: tabId/name/defaultKey/defaultTab strings; cards/cardGroupList/cancelCards arrays; type/status/rank int32. No ReportTab fields are required. Hardware and CBC use */* content type; ER7212PC uses application/json. cardGroupList contents are not projected.",
             "connector_projection": "One fixed site-bound parameterless GET, bounded to 100 delivered tabs; returns row count and presence/type counters for documented top-level fields, malformed-row and unknown-field occurrence counts, and partial. Missing optional fields alone do not mark partial; null/invalid types, malformed rows and unknown fields do. Omits tab names, identifiers, default keys, numeric values, card content, nested group content, rows and raw responses. This report-tab list is distinct from the existing /dashboard/tabs and /dashboard/without-overall-tabs readers. It does not imply module or device support and does not claim complete server-side availability."
           }
+        },
+        "site_network_wizard_default_network_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getNetworkWizardDefaultNetwork",
+            "tag": "Quick Action",
+            "permission": "Site Home View Only or Site Dashboard Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none; fixed parameterless site GET",
+            "request_body": false,
+            "response": "OperationResponseLanNetworkOpenApiVO with result LanNetworkOpenApiVO. Required top-level fields: name string, purpose int32, igmpSnoopEnable boolean. This source declares */* response content. Other network/configuration fields, identifiers, address values and nested settings are outside the projection.",
+            "connector_projection": "One fixed site-bound parameterless GET. Returns only presence/type states for the three required fields and partial when any is missing, null or invalid; never emits field values or nested configuration. This wizard-default read is distinct from configured LAN inventory and does not establish an active network or device association."
+          }
         }
       }
     },
@@ -11605,6 +11639,23 @@
             "request_body": false,
             "response": "OperationResponseListReportTab with result array of ReportTab. Top-level fields: tabId/name/defaultKey/defaultTab strings; cards/cardGroupList/cancelCards arrays; type/status/rank int32. No ReportTab fields are required. Hardware and CBC use */* content type; ER7212PC uses application/json. cardGroupList contents are not projected.",
             "connector_projection": "One fixed site-bound parameterless GET, bounded to 100 delivered tabs; returns row count and presence/type counters for documented top-level fields, malformed-row and unknown-field occurrence counts, and partial. Missing optional fields alone do not mark partial; null/invalid types, malformed rows and unknown fields do. Omits tab names, identifiers, default keys, numeric values, card content, nested group content, rows and raw responses. This report-tab list is distinct from the existing /dashboard/tabs and /dashboard/without-overall-tabs readers. It does not imply module or device support and does not claim complete server-side availability."
+          }
+        },
+        "site_network_wizard_default_network_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getNetworkWizardDefaultNetwork",
+            "tag": "Quick Action",
+            "permission": "Site Home View Only or Site Dashboard Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none; fixed parameterless site GET",
+            "request_body": false,
+            "response": "OperationResponseLanNetworkOpenApiVO with result LanNetworkOpenApiVO. Required top-level fields: name string, purpose int32, igmpSnoopEnable boolean. This source declares application/json response content. Other network/configuration fields, identifiers, address values and nested settings are outside the projection.",
+            "connector_projection": "One fixed site-bound parameterless GET. Returns only presence/type states for the three required fields and partial when any is missing, null or invalid; never emits field values or nested configuration. This wizard-default read is distinct from configured LAN inventory and does not establish an active network or device association."
           }
         }
       }

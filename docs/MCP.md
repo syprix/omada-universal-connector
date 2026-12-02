@@ -1375,3 +1375,9 @@ summary readers and does not imply module/device support or server completeness.
 The documented permission is Site Network Report Manager View Only. A
 successful envelope with an object result is reported as an unmapped partial
 shape without inspecting its keys or contents. Live support is unknown.
+
+`omada_site_network_wizard_default_network_coverage` reads the fixed site
+network-wizard default response and returns presence/type states for three
+required fields only. Values and nested LAN configuration are omitted; the
+result does not establish an active LAN or device association. Live support is
+unknown.
