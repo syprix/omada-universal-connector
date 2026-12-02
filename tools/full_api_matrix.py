@@ -232,6 +232,7 @@ IMPLEMENTED: dict[tuple[str, str], str] = {
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/clients/search-fields-options"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dot1x/eap/candidates"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dot1x/eap"): "implemented_read",
+    ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/mac-auth"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dot1x/candidates"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/ap-groups"): "implemented_read",
     ("PATCH", "/openapi/v1/{controller_id}/global/controller/setting/network/radius-proxy"): "implemented_controlled_write_unverified_live",

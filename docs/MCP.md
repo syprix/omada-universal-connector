@@ -1402,3 +1402,5 @@ network-wizard default response and returns presence/type states for three
 required fields only. Values and nested LAN configuration are omitted; the
 result does not establish an active LAN or device association. Live support is
 unknown.
+
+`omada_site_mac_auth_settings_summary` reads the fixed site MAC-auth settings endpoint. It returns a valid optional `enable` Boolean and field presence/type states only; it omits SSID elements, profile/NAS identifiers, MAC-format values, and MAB/password flag values. Missing optional fields alone are neutral. It does not report active authentication or AP support.
