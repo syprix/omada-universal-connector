@@ -3954,6 +3954,40 @@
             "response": "OperationResponseLanNetworkOpenApiVO with result LanNetworkOpenApiVO. Required top-level fields: name string, purpose int32, igmpSnoopEnable boolean. This source declares */* response content. Other network/configuration fields, identifiers, address values and nested settings are outside the projection.",
             "connector_projection": "One fixed site-bound parameterless GET. Returns only presence/type states for the three required fields and partial when any is missing, null or invalid; never emits field values or nested configuration. This wizard-default read is distinct from configured LAN inventory and does not establish an active network or device association."
           }
+        },
+        "site_mac_filter_allow_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridAllowMacFiltering",
+            "tag": "MAC Filtering",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares */* response content. No policy meaning or values are emitted.",
+            "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
+          }
+        },
+        "site_mac_filter_deny_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridDenyMacFiltering",
+            "tag": "MAC Filtering",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares */* response content. No policy meaning or values are emitted.",
+            "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
+          }
         }
       }
     },
@@ -7852,6 +7886,40 @@
             "response": "OperationResponseLanNetworkOpenApiVO with result LanNetworkOpenApiVO. Required top-level fields: name string, purpose int32, igmpSnoopEnable boolean. This source declares */* response content. Other network/configuration fields, identifiers, address values and nested settings are outside the projection.",
             "connector_projection": "One fixed site-bound parameterless GET. Returns only presence/type states for the three required fields and partial when any is missing, null or invalid; never emits field values or nested configuration. This wizard-default read is distinct from configured LAN inventory and does not establish an active network or device association."
           }
+        },
+        "site_mac_filter_allow_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridAllowMacFiltering",
+            "tag": "MAC Filtering",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares */* response content. No policy meaning or values are emitted.",
+            "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
+          }
+        },
+        "site_mac_filter_deny_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridDenyMacFiltering",
+            "tag": "MAC Filtering",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares */* response content. No policy meaning or values are emitted.",
+            "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
+          }
         }
       }
     },
@@ -11656,6 +11724,40 @@
             "request_body": false,
             "response": "OperationResponseLanNetworkOpenApiVO with result LanNetworkOpenApiVO. Required top-level fields: name string, purpose int32, igmpSnoopEnable boolean. This source declares application/json response content. Other network/configuration fields, identifiers, address values and nested settings are outside the projection.",
             "connector_projection": "One fixed site-bound parameterless GET. Returns only presence/type states for the three required fields and partial when any is missing, null or invalid; never emits field values or nested configuration. This wizard-default read is distinct from configured LAN inventory and does not establish an active network or device association."
+          }
+        },
+        "site_mac_filter_allow_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridAllowMacFiltering",
+            "tag": "MAC Filtering",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares application/json response content. No policy meaning or values are emitted.",
+            "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
+          }
+        },
+        "site_mac_filter_deny_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridDenyMacFiltering",
+            "tag": "MAC Filtering",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "page required int32 starting at 1; pageSize required int32 in the documented range 1–1000; implementation fixes page=1&pageSize=100",
+            "request_body": false,
+            "response": "OperationResponseGridVOMacFiltering with result GridVOMacFiltering: totalRows int64, currentPage/currentSize int32, data array of MacFiltering; grid required-field list is unspecified. MacFiltering requires name string, filterMode int32 and type int32; optional id string, macAddresses array and macGroupIds string array. Nested MAC address objects require macAddress string and may include name string. This source declares application/json response content. No policy meaning or values are emitted.",
+            "connector_projection": "Separate fixed site-bound first-page GET for this list only. Returns bounded delivered row count, grid/row presence/type counters, malformed/unknown occurrence counts and partial. Does not inspect array elements or return IDs, names, filter/type values, MAC addresses, group IDs or raw rows. The route is a passive view of configured list data; it does not establish effective filtering, actual device support or complete server-side list coverage."
           }
         }
       }

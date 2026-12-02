@@ -311,6 +311,17 @@ absent without inferring a target type. All three supplied API exports document
 the GET with `Site Settings Manager View Only`, `Device Config Page View Only`,
 or `Site Device Manager View Only` permission; live support remains unknown.
 
+`GET /v1/sites/{site_ref}/mac-filtering/allow-inventory-coverage` and
+`GET /v1/sites/{site_ref}/mac-filtering/deny-inventory-coverage` read separate
+first pages of the documented allow and deny MAC-filter rule lists
+(`page=1&pageSize=100`). They return bounded row and grid/row field
+presence/type counts, malformed and unknown-field counts, and `partial` only.
+Names, IDs, filter/type values, MAC addresses, group IDs and all array contents
+are omitted. The existing general-state read remains separate; these list
+readers do not establish active filtering, device support, or complete list
+coverage. All three source exports document the same site view permissions;
+the routes specify no device-model prerequisite. Live support is unknown.
+
 `GET /v1/sites/{site_ref}/access-control/policy-coverage` and MCP tool
 `omada_site_access_control_policy_coverage` read the separate fixed site
 `getAccessControl` route. The projection returns its two documented enable

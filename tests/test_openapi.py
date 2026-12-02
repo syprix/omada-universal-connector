@@ -1516,6 +1516,78 @@ class OpenApiClientTests(unittest.TestCase):
                     with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
                         self.client.read_site_ip_mac_binding_inventory_coverage(site_ref)
 
+    def test_site_mac_filter_allow_and_deny_use_distinct_fixed_first_pages_and_redact(self) -> None:
+        site_ref = "a" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-1"
+        for kind, method in (
+                ("allow", self.client.read_site_mac_filter_allow_inventory_coverage),
+                ("deny", self.client.read_site_mac_filter_deny_inventory_coverage)):
+            path = (f"/openapi/v1/controller_1/sites/site-1/mac-filters/{kind}"
+                    "?page=1&pageSize=100")
+            for shape, payload, expected_partial in (
+                    ("empty", {"data": []}, False),
+                    ("filled", {"totalRows": 1, "currentPage": 1, "currentSize": 1,
+                     "data": [{"id": "marker-id", "name": "marker-name",
+                               "filterMode": 0, "type": 0,
+                               "macAddresses": [{"macAddress": "marker-mac",
+                                                 "name": "marker-address-name"}],
+                               "macGroupIds": ["marker-group-id"]}]}, False),
+                    ("partial", {"data": [{"name": "marker-name", "filterMode": None,
+                                             "macAddresses": "marker-invalid-container"}]}, True),
+                    ("malformed_row", {"data": [None]}, True)):
+                with self.subTest(kind=kind, shape=shape):
+                    connection = self.respond({"errorCode": 0, "result": payload})
+                    with patch.object(self.client, "_access_token", return_value="token"), \
+                            patch.object(self.client, "_connection", return_value=connection):
+                        result = method(site_ref)
+                    self.assertEqual(connection.calls[0][:2], ("GET", path))
+                    self.assertEqual(result["resource"],
+                                     f"site_mac_filter_{kind}_inventory_coverage")
+                    self.assertNotIn("site_ref", result)
+                    self.assertEqual(result["row_count"], len(payload.get("data", [])))
+                    self.assertEqual(result["partial"], expected_partial)
+                    self.assertFalse(result["row_values_returned"])
+                    encoded = json.dumps(result, sort_keys=True)
+                    for private in ("marker-id", "marker-name", "marker-mac",
+                                    "marker-address-name", "marker-group-id",
+                                    "marker-invalid-container"):
+                        self.assertNotIn(private, encoded)
+
+            bad = self.respond({"errorCode": 0, "result": {"data": "marker"}})
+            with patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_connection", return_value=bad):
+                with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                    method(site_ref)
+
+    def test_site_mac_filter_allow_and_deny_reject_nonfixed_paths(self) -> None:
+        base = "/openapi/v1/controller_1/sites/site-1/mac-filters/{}"
+        with patch.object(self.client, "_connection") as connect:
+            for kind in ("allow", "deny"):
+                fixed = base.format(kind) + "?page=1&pageSize=100"
+                invalid = (
+                    base.format(kind),
+                    base.format(kind) + "?page=2&pageSize=100",
+                    base.format(kind) + "?page=1&pageSize=101",
+                    base.format(kind) + "?pageSize=100&page=1",
+                    fixed + "&filter=private",
+                    fixed.replace("controller_1", "controller_2"),
+                    fixed + "/extra",
+                )
+                for path in invalid:
+                    with self.subTest(kind=kind, path=path):
+                        with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                            self.client._request_json("GET", path, token="token")
+                with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                    self.client._request_json("POST", fixed, token="token")
+        connect.assert_not_called()
+
+        with patch.object(self.client, "_access_token") as token, \
+                patch.object(self.client, "_request_json") as request:
+            with self.assertRaisesRegex(OpenApiError, "site_ref_unknown"):
+                self.client.read_site_mac_filter_allow_inventory_coverage("b" * 24)
+        token.assert_not_called()
+        request.assert_not_called()
+
     def test_site_past_connection_inventory_uses_one_fixed_first_page_and_redacts_values(self) -> None:
         site_ref = "f" * 24
         self.client._site_ids_by_ref[site_ref] = "site-1"

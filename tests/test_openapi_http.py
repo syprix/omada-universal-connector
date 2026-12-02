@@ -2651,6 +2651,26 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_ip_mac_binding_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    def _read_site_mac_filter_inventory(self, site_ref: str, kind: str) -> dict[str, object]:
+        operation = f"site_mac_filter_{kind}_inventory_coverage"
+        self.calls.append((operation, site_ref))
+        from app.site_mac_filter_rule_inventory_coverage import (
+            project_site_mac_filter_rule_inventory_coverage)
+        projected = project_site_mac_filter_rule_inventory_coverage({"data": [{
+            "id": "marker-policy-id", "name": "marker-policy-name",
+            "filterMode": 0, "type": 1,
+            "macAddresses": [{"macAddress": "marker-mac",
+                              "name": "marker-address-name"}],
+            "macGroupIds": ["marker-group-id"],
+        }]})
+        return {"status": "ok", "resource": operation, **projected}
+
+    def read_site_mac_filter_allow_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        return self._read_site_mac_filter_inventory(site_ref, "allow")
+
+    def read_site_mac_filter_deny_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        return self._read_site_mac_filter_inventory(site_ref, "deny")
+
     def read_site_past_connection_inventory_coverage(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_past_connection_inventory_coverage", site_ref))
         from app.site_past_connection_inventory_coverage import (
@@ -10311,6 +10331,34 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertFalse(result["row_values_returned"])
         self.assertEqual(self.fake.calls,
                          [("site_ip_mac_binding_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_separate_redacted_mac_filter_rule_lists(self) -> None:
+        site_ref = "b" * 24
+        markers = ("marker-policy-id", "marker-policy-name", "marker-mac",
+                   "marker-address-name", "marker-group-id")
+        for kind in ("allow", "deny"):
+            operation = f"site_mac_filter_{kind}_inventory_coverage"
+            route = f"/v1/sites/{site_ref}/mac-filtering/{kind}-inventory-coverage"
+            status, response = self.request(route, self.token)
+            self.assertEqual(status, 200)
+            self.assertEqual(response["resource"], operation)
+            self.assertNotIn("site_ref", response)
+            self.assertEqual(response["row_count"], 1)
+            self.assertFalse(response["partial"])
+            request = {"jsonrpc": "2.0", "id": 393, "method": "tools/call",
+                       "params": {"name": f"omada_{operation}",
+                                  "arguments": {"site_ref": site_ref}}}
+            status, rpc = self.request_post("/mcp", request, self.token)
+            self.assertEqual(status, 200)
+            result = rpc["result"]["structuredContent"]
+            self.assertEqual(result, response)
+            encoded = json.dumps(result, sort_keys=True)
+            for marker in markers:
+                self.assertNotIn(marker, encoded)
+            self.assertFalse(result["row_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_mac_filter_allow_inventory_coverage", site_ref)] * 2
+                         + [("site_mac_filter_deny_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_redacted_site_past_connection_inventory_coverage(self) -> None:
         site_ref = "d" * 24

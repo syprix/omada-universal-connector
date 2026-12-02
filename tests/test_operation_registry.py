@@ -1604,6 +1604,8 @@ class OperationRegistryTests(unittest.TestCase):
             "site_arp_detect_status_summary",
             "site_ip_mac_binding_general_summary",
             "site_ip_mac_binding_inventory_coverage",
+            "site_mac_filter_allow_inventory_coverage",
+            "site_mac_filter_deny_inventory_coverage",
             "site_past_connection_inventory_coverage",
             "site_network_report_tab_inventory_coverage",
             "site_network_wizard_default_network_coverage",
@@ -2055,6 +2057,31 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
             "site_ip_mac_binding_inventory_coverage"],
             f"GET /v1/sites/{{site_ref}}/ip-mac-binding-inventory-coverage")
+
+    def test_site_mac_filter_allow_and_deny_are_distinct_fixed_site_reads(self):
+        from app.openapi import OmadaOpenApiClient
+
+        site_ref = "0123456789abcdef01234567"
+        for kind in ("allow", "deny"):
+            operation_id = f"site_mac_filter_{kind}_inventory_coverage"
+            operation = REGISTRY.get(operation_id)
+            tool = _tool(operation)
+            self.assertEqual(tool["inputSchema"]["required"], ["site_ref"])
+            self.assertFalse(tool["inputSchema"]["additionalProperties"])
+            self.assertTrue(tool["annotations"]["readOnlyHint"])
+            self.assertEqual(operation.max_items, 100)
+            route, bindings = REGISTRY.match(
+                "GET", f"/v1/sites/{site_ref}/mac-filtering/{kind}-inventory-coverage")
+            self.assertEqual(route.operation_id, operation_id)
+            self.assertEqual(route.upstream_method, "GET")
+            self.assertEqual(route.upstream_template,
+                             f"/openapi/v1/{{controller_id}}/sites/{{site_id}}/mac-filters/{kind}")
+            self.assertEqual(dict(bindings), {"site_ref": site_ref})
+            with self.assertRaises(RegistryError):
+                REGISTRY.match(
+                    "GET", f"/v1/sites/{site_ref}/mac-filtering/{kind}-inventory-coverage?page=2")
+            self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[operation_id],
+                             f"GET /v1/sites/{{site_ref}}/mac-filtering/{kind}-inventory-coverage")
 
     def test_site_past_connection_inventory_is_a_fixed_site_read(self):
         from app.openapi import OmadaOpenApiClient
