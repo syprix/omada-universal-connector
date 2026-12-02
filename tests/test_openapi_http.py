@@ -51,6 +51,7 @@ class FakeOpenApiClient:
         self.voucher_unit_price_distribution_result: dict[str, object] | None = None
         self.documented_url_presence_result: dict[str, object] | None = None
         self.site_tag_reference_result: dict[str, object] | None = None
+        self.site_network_report_tab_result: object | None = None
 
     def list_sites(self) -> dict[str, object]:
         self.calls.append(("sites", None))
@@ -2666,13 +2667,16 @@ class FakeOpenApiClient:
         self.calls.append(("site_network_report_tab_inventory_coverage", site_ref))
         from app.site_network_report_tab_inventory_coverage import (
             project_site_network_report_tab_inventory_coverage)
-        projected = project_site_network_report_tab_inventory_coverage([{
-            "tabId": "private-tab-id", "name": "private-tab-name",
-            "cards": ["private-card"], "cardGroupList": [{"id": "private-group-id"}],
-            "type": 1, "status": 1, "rank": 8,
-            "defaultKey": "private-default-key", "defaultTab": "private-default-tab",
-            "cancelCards": ["private-cancel-card"],
-        }])
+        source = self.site_network_report_tab_result
+        if source is None:
+            source = [{
+                "tabId": "private-tab-id", "name": "private-tab-name",
+                "cards": ["private-card"], "cardGroupList": [{"id": "private-group-id"}],
+                "type": 1, "status": 1, "rank": 8,
+                "defaultKey": "private-default-key", "defaultTab": "private-default-tab",
+                "cancelCards": ["private-cancel-card"],
+            }]
+        projected = project_site_network_report_tab_inventory_coverage(source)
         return {"status": "ok", "resource": "site_network_report_tab_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
@@ -10335,6 +10339,35 @@ class OpenApiHttpTests(unittest.TestCase):
                        "private-cancel-card", '"status": 1', '"rank": 8'):
             self.assertNotIn(marker, encoded)
         self.assertFalse(result["tab_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_network_report_tab_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_unmapped_report_tab_result_as_partial(self) -> None:
+        site_ref = "f" * 24
+        self.fake.site_network_report_tab_result = {
+            "private-object-key": {"private-nested-key": "secret-marker"},
+            "name": "private-tab-name",
+        }
+        path = f"/v1/sites/{site_ref}/report-tab-inventory-coverage"
+        status, response = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["source_state"], "unmapped_result_object")
+        self.assertTrue(response["partial"])
+        self.assertIsNone(response["row_count"])
+        self.assertEqual(response["unknown_field_occurrence_count"], 0)
+        self.assertTrue(all(value == 0 for field in response["field_coverage"].values()
+                            for value in field.values()))
+        request = {"jsonrpc": "2.0", "id": 317, "method": "tools/call",
+                   "params": {"name": "omada_site_network_report_tab_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("private-object-key", "private-nested-key", "secret-marker",
+                       "private-tab-name"):
+            self.assertNotIn(marker, encoded)
         self.assertEqual(self.fake.calls,
                          [("site_network_report_tab_inventory_coverage", site_ref)] * 2)
 

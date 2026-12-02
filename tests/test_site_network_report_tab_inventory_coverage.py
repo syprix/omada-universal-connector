@@ -63,6 +63,25 @@ class SiteNetworkReportTabInventoryCoverageTests(unittest.TestCase):
         self.assertTrue(missing["partial"])
         self.assertTrue(null["partial"])
 
+    def test_unknown_result_objects_are_partial_without_inspecting_content(self):
+        empty = project_site_network_report_tab_inventory_coverage({})
+        populated = project_site_network_report_tab_inventory_coverage({
+            "private-key-marker": {"nested-private-marker": "secret-marker"},
+            "name": "private-tab-name",
+        })
+        self.assertEqual(empty["source_state"], "unmapped_result_object")
+        self.assertEqual(populated, empty)
+        self.assertTrue(empty["partial"])
+        self.assertIsNone(empty["row_count"])
+        self.assertEqual(empty["malformed_row_count"], 0)
+        self.assertEqual(empty["unknown_field_occurrence_count"], 0)
+        self.assertTrue(all(count == 0 for coverage in empty["field_coverage"].values()
+                            for count in coverage.values()))
+        encoded = json.dumps(populated, sort_keys=True)
+        for marker in ("private-key-marker", "nested-private-marker", "secret-marker",
+                       "private-tab-name"):
+            self.assertNotIn(marker, encoded)
+
     def test_malformed_and_unknown_rows_are_counted_without_names_or_values(self):
         result = project_site_network_report_tab_inventory_coverage(
             [tab_row() | {"future-private-key": "secret-marker"}, None])
@@ -76,8 +95,10 @@ class SiteNetworkReportTabInventoryCoverageTests(unittest.TestCase):
     def test_list_bound_and_result_shape_are_enforced(self):
         with self.assertRaisesRegex(SiteNetworkReportTabInventoryError, "result_over_limit"):
             project_site_network_report_tab_inventory_coverage([{}] * 101)
-        with self.assertRaisesRegex(SiteNetworkReportTabInventoryError, "result_invalid"):
-            project_site_network_report_tab_inventory_coverage({"private": "value"})
+        for invalid in ("private-value", 7, True):
+            with self.subTest(invalid_type=type(invalid)):
+                with self.assertRaisesRegex(SiteNetworkReportTabInventoryError, "result_invalid"):
+                    project_site_network_report_tab_inventory_coverage(invalid)
         with self.assertRaisesRegex(SiteNetworkReportTabInventoryError, "max_items_invalid"):
             project_site_network_report_tab_inventory_coverage([], max_items=101)
 

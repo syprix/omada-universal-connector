@@ -67,6 +67,13 @@ def project_site_network_report_tab_inventory_coverage(
             "malformed_row_count": 0, "unknown_field_occurrence_count": 0,
             "partial": True, "tab_values_returned": False,
         }
+    if isinstance(result, Mapping):
+        return {
+            "source_state": "unmapped_result_object", "row_count": None,
+            "field_coverage": {key: _counts() for key in _FIELD_TYPES},
+            "malformed_row_count": 0, "unknown_field_occurrence_count": 0,
+            "partial": True, "tab_values_returned": False,
+        }
     if not isinstance(result, list):
         raise SiteNetworkReportTabInventoryError("result_invalid")
     if len(result) > max_items:
