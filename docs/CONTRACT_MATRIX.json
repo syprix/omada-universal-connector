@@ -3886,6 +3886,40 @@
             "response": "result is an array of UpgradeScheduleQueryOpenApiVO rows. The schema documents id and name as strings, status as boolean, deviceMacs as a string array, type as int32, nextExecuteTime as int64, and occurrenceTime as an object. name, status, deviceMacs, and type are required in all three schemas.",
             "projection": "Fixed site-bound GET with a 64-row bound. Returns only row count and per-field presence/type counters, plus invalid-row and unknown-field counts. It omits identifiers, names, time values, device references, and nested content. Source field descriptions use “Reboot Schedule”; this reader does not infer reboot or upgrade behavior, execution, or completion."
           }
+        },
+        "site_monitor_device_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridMonitorDevice",
+            "tag": "Intelli Recover Device",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page/pageSize int32; reader fixes page=1 and pageSize=100; no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorDevice -> GridVOMonitorDevice: totalRows int64, currentPage/currentSize int32, data array of MonitorDevice rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and uplinkDevice object.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorDevice field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. uplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
+          }
+        },
+        "site_monitor_client_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridMonitorClient",
+            "tag": "Monitor Client",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page/pageSize int32; reader fixes page=1 and pageSize=100; no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorClient -> GridVOMonitorClient: totalRows int64, currentPage/currentSize int32, data array of MonitorClient rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and ClientUplinkDevice object.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorClient field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
+          }
         }
       }
     },
@@ -7716,6 +7750,40 @@
             "response": "result is an array of UpgradeScheduleQueryOpenApiVO rows. The schema documents id and name as strings, status as boolean, deviceMacs as a string array, type as int32, nextExecuteTime as int64, and occurrenceTime as an object. name, status, deviceMacs, and type are required in all three schemas.",
             "projection": "Fixed site-bound GET with a 64-row bound. Returns only row count and per-field presence/type counters, plus invalid-row and unknown-field counts. It omits identifiers, names, time values, device references, and nested content. Source field descriptions use “Reboot Schedule”; this reader does not infer reboot or upgrade behavior, execution, or completion."
           }
+        },
+        "site_monitor_device_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridMonitorDevice",
+            "tag": "Intelli Recover Device",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page/pageSize int32; reader fixes page=1 and pageSize=100; no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorDevice -> GridVOMonitorDevice: totalRows int64, currentPage/currentSize int32, data array of MonitorDevice rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and uplinkDevice object.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorDevice field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. uplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
+          }
+        },
+        "site_monitor_client_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridMonitorClient",
+            "tag": "Monitor Client",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page/pageSize int32; reader fixes page=1 and pageSize=100; no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorClient -> GridVOMonitorClient: totalRows int64, currentPage/currentSize int32, data array of MonitorClient rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and ClientUplinkDevice object.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorClient field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
+          }
         }
       }
     },
@@ -11452,6 +11520,40 @@
             "request_body": false,
             "response": "result is an array of UpgradeScheduleQueryOpenApiVO rows. The schema documents id and name as strings, status as boolean, deviceMacs as a string array, type as int32, nextExecuteTime as int64, and occurrenceTime as an object. name, status, deviceMacs, and type are required in all three schemas.",
             "projection": "Fixed site-bound GET with a 64-row bound. Returns only row count and per-field presence/type counters, plus invalid-row and unknown-field counts. It omits identifiers, names, time values, device references, and nested content. Source field descriptions use “Reboot Schedule”; this reader does not infer reboot or upgrade behavior, execution, or completion."
+          }
+        },
+        "site_monitor_device_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridMonitorDevice",
+            "tag": "Intelli Recover Device",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page/pageSize int32; reader fixes page=1 and pageSize=100; no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorDevice has a generic result object in this export; separate GridVOMonitorDevice/MonitorDevice schemas and the response example document totalRows int64, currentPage/currentSize int32, data array, and MonitorDevice rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and uplinkDevice object.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorDevice field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. uplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
+          }
+        },
+        "site_monitor_client_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridMonitorClient",
+            "tag": "Monitor Client",
+            "permission": "Device Recovery View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "required page/pageSize int32; reader fixes page=1 and pageSize=100; no optional filters or follow-up page",
+            "request_body": false,
+            "response": "OperationResponseGridVOMonitorClient has a generic result object in this export; separate GridVOMonitorClient/MonitorClient schemas and the response example document totalRows int64, currentPage/currentSize int32, data array, and MonitorClient rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and ClientUplinkDevice object.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorClient field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
           }
         }
       }

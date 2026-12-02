@@ -2687,6 +2687,34 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_eligible_device_recovery_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    def read_site_monitor_device_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_monitor_device_inventory_coverage", site_ref))
+        from app.site_monitored_recovery_inventory_coverage import (
+            project_site_monitored_device_inventory_coverage)
+        projected = project_site_monitored_device_inventory_coverage({"data": [{
+            "mac": "marker-mac", "name": "marker-name", "ip": "marker-ip",
+            "monitoringStatus": 2, "recoveryCycles": 1,
+            "notEligibleReason": "marker-reason",
+            "uplinkDevice": {"name": "marker-uplink"},
+        }]})
+        return {"status": "ok", "resource": "site_monitor_device_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
+    def read_site_monitor_client_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_monitor_client_inventory_coverage", site_ref))
+        from app.site_monitored_recovery_inventory_coverage import (
+            project_site_monitored_client_inventory_coverage)
+        projected = project_site_monitored_client_inventory_coverage({"data": [{
+            "mac": "marker-mac", "name": "marker-name", "ip": "marker-ip",
+            "monitoringStatus": 3, "recoveryCycles": 2,
+            "notEligibleReason": "marker-reason",
+            "ClientUplinkDevice": {"name": "marker-uplink"},
+        }]})
+        return {"status": "ok", "resource": "site_monitor_client_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     def read_site_disaster_mode_status(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_disaster_mode_status", site_ref))
         return {"status": "ok", "resource": "site_disaster_mode_status",
@@ -10316,6 +10344,40 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertFalse(result["row_values_returned"])
         self.assertEqual(self.fake.calls,
                          [("site_eligible_device_recovery_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_distinct_monitored_recovery_inventories(self) -> None:
+        site_ref = "c" * 24
+        cases = (
+            ("monitor-device-inventory-coverage", "site_monitor_device_inventory_coverage",
+             "omada_site_monitor_device_inventory_coverage"),
+            ("monitor-client-inventory-coverage", "site_monitor_client_inventory_coverage",
+             "omada_site_monitor_client_inventory_coverage"),
+        )
+        for route, operation, tool in cases:
+            with self.subTest(operation=operation):
+                status, response = self.request(f"/v1/sites/{site_ref}/{route}", self.token)
+                self.assertEqual(status, 200)
+                self.assertEqual(response["resource"], operation)
+                self.assertEqual(response["row_count"], 1)
+                self.assertFalse(response["partial"])
+                self.assertNotIn("eligible_true_count", response)
+                request = {"jsonrpc": "2.0", "id": 296, "method": "tools/call",
+                           "params": {"name": tool, "arguments": {"site_ref": site_ref}}}
+                status, rpc = self.request_post("/mcp", request, self.token)
+                self.assertEqual(status, 200)
+                projected = rpc["result"]["structuredContent"]
+                self.assertEqual(projected, response)
+                encoded = json.dumps(projected, sort_keys=True)
+                for marker in ("marker-mac", "marker-name", "marker-ip",
+                               "marker-reason", "marker-uplink"):
+                    self.assertNotIn(marker, encoded)
+                self.assertFalse(projected["row_values_returned"])
+        self.assertEqual(self.fake.calls, [
+            ("site_monitor_device_inventory_coverage", site_ref),
+            ("site_monitor_device_inventory_coverage", site_ref),
+            ("site_monitor_client_inventory_coverage", site_ref),
+            ("site_monitor_client_inventory_coverage", site_ref),
+        ])
 
     def test_http_and_mcp_expose_site_disaster_mode_status(self) -> None:
         site_ref = "c" * 24

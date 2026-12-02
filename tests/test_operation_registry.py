@@ -2124,6 +2124,36 @@ class OperationRegistryTests(unittest.TestCase):
             "site_eligible_device_recovery_inventory_coverage"],
             f"GET /v1/sites/{{site_ref}}/eligible-device-recovery-inventory-coverage")
 
+    def test_site_monitored_recovery_inventories_are_distinct_fixed_site_reads(self):
+        from app.openapi import OmadaOpenApiClient
+
+        site_ref = "0123456789abcdef01234567"
+        cases = (
+            ("site_monitor_device_inventory_coverage",
+             f"/v1/sites/{site_ref}/monitor-device-inventory-coverage",
+             "/openapi/v1/{controller_id}/sites/{site_id}/monitor-device/grids"),
+            ("site_monitor_client_inventory_coverage",
+             f"/v1/sites/{site_ref}/monitor-client-inventory-coverage",
+             "/openapi/v1/{controller_id}/sites/{site_id}/monitor-client/grids"),
+        )
+        for operation_id, path, upstream in cases:
+            with self.subTest(operation_id=operation_id):
+                operation = REGISTRY.get(operation_id)
+                tool = _tool(operation)
+                self.assertEqual(tool["inputSchema"]["required"], ["site_ref"])
+                self.assertFalse(tool["inputSchema"]["additionalProperties"])
+                self.assertTrue(tool["annotations"]["readOnlyHint"])
+                self.assertEqual(operation.max_items, 100)
+                route, bindings = REGISTRY.match("GET", path)
+                self.assertEqual(route.operation_id, operation_id)
+                self.assertEqual(route.upstream_method, "GET")
+                self.assertEqual(route.upstream_template, upstream)
+                self.assertEqual(dict(bindings), {"site_ref": site_ref})
+                with self.assertRaises(RegistryError):
+                    REGISTRY.match("GET", path + "?page=2")
+                self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[operation_id],
+                                 "GET " + path.replace(site_ref, "{site_ref}"))
+
     def test_site_disaster_mode_route_uses_opaque_site_reference(self):
         site_ref = "0123456789abcdef01234567"
         operation, bindings = REGISTRY.match(
