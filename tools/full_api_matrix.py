@@ -445,6 +445,7 @@ IMPLEMENTED: dict[tuple[str, str], str] = {
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/arpDetects/status"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/ip-mac-binds"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/insight/past-connection"): "implemented_read",
+    ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/report/allTabs"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/monitor-client/eligible-client-grids"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/monitor-device/eligible-device-grids"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/monitor-device/grids"): "implemented_read",

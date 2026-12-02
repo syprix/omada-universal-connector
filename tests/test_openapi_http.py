@@ -2661,6 +2661,21 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_past_connection_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    def read_site_network_report_tab_inventory_coverage(
+            self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_network_report_tab_inventory_coverage", site_ref))
+        from app.site_network_report_tab_inventory_coverage import (
+            project_site_network_report_tab_inventory_coverage)
+        projected = project_site_network_report_tab_inventory_coverage([{
+            "tabId": "private-tab-id", "name": "private-tab-name",
+            "cards": ["private-card"], "cardGroupList": [{"id": "private-group-id"}],
+            "type": 1, "status": 1, "rank": 8,
+            "defaultKey": "private-default-key", "defaultTab": "private-default-tab",
+            "cancelCards": ["private-cancel-card"],
+        }])
+        return {"status": "ok", "resource": "site_network_report_tab_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     def read_site_eligible_client_recovery_inventory_coverage(
             self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_eligible_client_recovery_inventory_coverage", site_ref))
@@ -10298,6 +10313,30 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertFalse(result["row_values_returned"])
         self.assertEqual(self.fake.calls,
                          [("site_past_connection_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_site_network_report_tab_inventory(self) -> None:
+        site_ref = "e" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/report-tab-inventory-coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_network_report_tab_inventory_coverage")
+        self.assertEqual(response["row_count"], 1)
+        self.assertFalse(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 316, "method": "tools/call",
+                   "params": {"name": "omada_site_network_report_tab_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("private-tab-id", "private-tab-name", "private-card",
+                       "private-group-id", "private-default-key", "private-default-tab",
+                       "private-cancel-card", '"status": 1', '"rank": 8'):
+            self.assertNotIn(marker, encoded)
+        self.assertFalse(result["tab_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_network_report_tab_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_redacted_eligible_client_recovery_inventory(self) -> None:
         site_ref = "a" * 24
