@@ -1083,6 +1083,13 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(op.operation_id, "site_eap_dot1x_candidates_summary")
         self.assertEqual(bindings, (("site_ref", "0123456789abcdef01234567"),))
         op, bindings = REGISTRY.match(
+            "GET", "/v1/sites/0123456789abcdef01234567/dot1x/eap-settings-summary")
+        self.assertEqual(op.operation_id, "site_eap_dot1x_settings_summary")
+        self.assertEqual(op.upstream_method, "GET")
+        self.assertEqual(op.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/dot1x/eap")
+        self.assertEqual(bindings, (("site_ref", "0123456789abcdef01234567"),))
+        op, bindings = REGISTRY.match(
             "GET", "/v1/sites/0123456789abcdef01234567/dot1x/switch-candidates/summary")
         self.assertEqual(op.operation_id, "site_switch_dot1x_candidates_summary")
         self.assertEqual(bindings, (("site_ref", "0123456789abcdef01234567"),))
@@ -1834,6 +1841,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_wifi_calling_top_ssid_summary",
             "site_client_filter_options_summary",
             "site_eap_dot1x_candidates_summary",
+            "site_eap_dot1x_settings_summary",
             "site_switch_dot1x_candidates_summary",
             "site_switch_support",
             "experience_index",
