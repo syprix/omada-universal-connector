@@ -1583,6 +1583,76 @@ class OpenApiClientTests(unittest.TestCase):
                     with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
                         self.client.read_site_past_connection_inventory_coverage(site_ref)
 
+    def test_site_network_report_tab_inventory_uses_fixed_get_and_redacts_metadata(self) -> None:
+        site_ref = "c" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-report"
+        row = {
+            "tabId": "private-tab-id", "name": "private-tab-name",
+            "cards": ["private-card"], "cardGroupList": [{"id": "private-group-id"}],
+            "type": 1, "status": 1, "rank": 8,
+            "defaultKey": "private-default-key", "defaultTab": "private-default-tab",
+            "cancelCards": ["private-cancel-card"],
+        }
+        connection = self.respond({"errorCode": 0, "result": [row]})
+        with patch.object(self.client, "_access_token", return_value="token"), \
+                patch.object(self.client, "_connection", return_value=connection) as connect:
+            result = self.client.read_site_network_report_tab_inventory_coverage(site_ref)
+        connect.assert_called_once_with()
+        self.assertEqual(connection.calls[0][:2], (
+            "GET", "/openapi/v1/controller_1/sites/site-report/report/allTabs"))
+        self.assertEqual(result["resource"], "site_network_report_tab_inventory_coverage")
+        self.assertEqual(result["row_count"], 1)
+        self.assertFalse(result["partial"])
+        self.assertEqual(result["field_coverage"]["cardGroupList"]["type_valid"], 1)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("private-tab-id", "private-tab-name", "private-card",
+                       "private-group-id", "private-default-key", "private-default-tab",
+                       "private-cancel-card", '"status": 1', '"rank": 8'):
+            self.assertNotIn(marker, encoded)
+
+    def test_site_network_report_tab_inventory_handles_empty_partial_and_bad_shapes(self) -> None:
+        site_ref = "d" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-report"
+        payloads = (
+            ({"errorCode": 0}, "result_missing", None, True),
+            ({"errorCode": 0, "result": None}, "result_null", None, True),
+            ({"errorCode": 0, "result": []}, "list", 0, False),
+            ({"errorCode": 0, "result": [{"type": None, "name": "private-name"}]},
+             "list", 1, True),
+        )
+        for payload, state, count, partial in payloads:
+            with self.subTest(state=state, count=count):
+                connection = self.respond(payload)
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_connection", return_value=connection):
+                    result = self.client.read_site_network_report_tab_inventory_coverage(site_ref)
+                self.assertEqual(result["source_state"], state)
+                self.assertEqual(result["row_count"], count)
+                self.assertEqual(result["partial"], partial)
+                self.assertEqual(connection.calls[0][:2], (
+                    "GET", "/openapi/v1/controller_1/sites/site-report/report/allTabs"))
+                self.assertNotIn("private-name", json.dumps(result))
+        for payload in ({"errorCode": True, "result": []},
+                        {"errorCode": 0, "result": {"private": "value"}},
+                        {"errorCode": 0, "result": [{}] * 101}):
+            with self.subTest(payload_shape=type(payload.get("result"))):
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_request_json", return_value=payload):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                        self.client.read_site_network_report_tab_inventory_coverage(site_ref)
+
+    def test_site_network_report_tab_allowlist_rejects_nonexact_requests(self) -> None:
+        base = "/openapi/v1/controller_1/sites/site-report/report/allTabs"
+        rejected = (("GET", base + "?page=1"),
+                    ("GET", base.replace("controller_1", "controller_2")),
+                    ("POST", base), ("GET", base + "/extra"))
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
     def test_site_eligible_client_recovery_inventory_uses_fixed_page_and_redacts_values(self) -> None:
         site_ref = "e" * 24
         self.client._site_ids_by_ref[site_ref] = "site-eligible"

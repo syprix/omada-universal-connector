@@ -2512,3 +2512,18 @@ the grid/row schemas and a grid example. The contract lists AP, switch and
 gateway as possible device types; actual eligibility and hardware support
 remain unverified. This read does not activate monitoring or recovery. The
 source requires Device Recovery View Only.
+
+## Site network report tab inventory coverage
+
+`GET /v1/sites/{site_ref}/report-tab-inventory-coverage` reads the site's
+documented `getAllTabs` report-tab list with one parameterless GET, bounded to
+100 delivered entries. It returns only the row count and presence/type counts
+for documented top-level tab fields, plus malformed-row and unknown-field
+counts and `partial`. Tab names, identifiers, default keys, numeric values,
+card contents and nested card-group contents are omitted. Missing optional
+fields alone do not mark a result partial; null or invalid types, malformed
+rows and unknown fields do. This report-tab endpoint is distinct from the
+existing dashboard-tab readers and does not imply module or device support or
+server-side completeness. All three source exports require Site Network Report
+Manager View Only; Hardware/CBC use `*/*` while ER7212PC uses
+`application/json`. Live support is unknown.

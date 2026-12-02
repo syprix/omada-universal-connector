@@ -3920,6 +3920,23 @@
             "response": "OperationResponseGridVOMonitorClient -> GridVOMonitorClient: totalRows int64, currentPage/currentSize int32, data array of MonitorClient rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and ClientUplinkDevice object.",
             "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorClient field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
           }
+        },
+        "site_network_report_tab_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getAllTabs",
+            "tag": "Report",
+            "permission": "Site Network Report Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none; fixed parameterless site GET",
+            "request_body": false,
+            "response": "OperationResponseListReportTab with result array of ReportTab. Top-level fields: tabId/name/defaultKey/defaultTab strings; cards/cardGroupList/cancelCards arrays; type/status/rank int32. No ReportTab fields are required. Hardware and CBC use */* content type; ER7212PC uses application/json. cardGroupList contents are not projected.",
+            "connector_projection": "One fixed site-bound parameterless GET, bounded to 100 delivered tabs; returns row count and presence/type counters for documented top-level fields, malformed-row and unknown-field occurrence counts, and partial. Missing optional fields alone do not mark partial; null/invalid types, malformed rows and unknown fields do. Omits tab names, identifiers, default keys, numeric values, card content, nested group content, rows and raw responses. This report-tab list is distinct from the existing /dashboard/tabs and /dashboard/without-overall-tabs readers. It does not imply module or device support and does not claim complete server-side availability."
+          }
         }
       }
     },
@@ -7784,6 +7801,23 @@
             "response": "OperationResponseGridVOMonitorClient -> GridVOMonitorClient: totalRows int64, currentPage/currentSize int32, data array of MonitorClient rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and ClientUplinkDevice object.",
             "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorClient field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
           }
+        },
+        "site_network_report_tab_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getAllTabs",
+            "tag": "Report",
+            "permission": "Site Network Report Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none; fixed parameterless site GET",
+            "request_body": false,
+            "response": "OperationResponseListReportTab with result array of ReportTab. Top-level fields: tabId/name/defaultKey/defaultTab strings; cards/cardGroupList/cancelCards arrays; type/status/rank int32. No ReportTab fields are required. Hardware and CBC use */* content type; ER7212PC uses application/json. cardGroupList contents are not projected.",
+            "connector_projection": "One fixed site-bound parameterless GET, bounded to 100 delivered tabs; returns row count and presence/type counters for documented top-level fields, malformed-row and unknown-field occurrence counts, and partial. Missing optional fields alone do not mark partial; null/invalid types, malformed rows and unknown fields do. Omits tab names, identifiers, default keys, numeric values, card content, nested group content, rows and raw responses. This report-tab list is distinct from the existing /dashboard/tabs and /dashboard/without-overall-tabs readers. It does not imply module or device support and does not claim complete server-side availability."
+          }
         }
       }
     },
@@ -11554,6 +11588,23 @@
             "request_body": false,
             "response": "OperationResponseGridVOMonitorClient has a generic result object in this export; separate GridVOMonitorClient/MonitorClient schemas and the response example document totalRows int64, currentPage/currentSize int32, data array, and MonitorClient rows. Required row field mac string; documented fields include string identifiers/labels/reason, int32 type/status/recovery fields, clientFlag/eligibleFlag booleans, and ClientUplinkDevice object.",
             "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/MonitorClient field presence/type counts plus malformed-row and unknown-field occurrence counts. Missing optional fields alone do not mark partial; missing required mac, null/invalid types, malformed rows, unknown fields, or unavailable data shape do. ClientUplinkDevice contents are opaque. Omits identifiers, addresses, names, reasons, field values, nested contents, rows and raw responses. This is the configured Intelli Recover list, distinct from eligible candidates; the contract does not define them as complements and the projection makes no claim of later-page or server completeness."
+          }
+        },
+        "site_network_report_tab_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getAllTabs",
+            "tag": "Report",
+            "permission": "Site Network Report Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none; fixed parameterless site GET",
+            "request_body": false,
+            "response": "OperationResponseListReportTab with result array of ReportTab. Top-level fields: tabId/name/defaultKey/defaultTab strings; cards/cardGroupList/cancelCards arrays; type/status/rank int32. No ReportTab fields are required. Hardware and CBC use */* content type; ER7212PC uses application/json. cardGroupList contents are not projected.",
+            "connector_projection": "One fixed site-bound parameterless GET, bounded to 100 delivered tabs; returns row count and presence/type counters for documented top-level fields, malformed-row and unknown-field occurrence counts, and partial. Missing optional fields alone do not mark partial; null/invalid types, malformed rows and unknown fields do. Omits tab names, identifiers, default keys, numeric values, card content, nested group content, rows and raw responses. This report-tab list is distinct from the existing /dashboard/tabs and /dashboard/without-overall-tabs readers. It does not imply module or device support and does not claim complete server-side availability."
           }
         }
       }
