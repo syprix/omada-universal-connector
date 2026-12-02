@@ -2442,6 +2442,18 @@
             "connector_projection": "one requested page up to 100 rows, within a caller-selected window up to 24 hours; returns reported and sampled counts only, no identities; does not infer outages or interpret lastSeen."
           }
         },
+        "site_past_connection_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridPastConnections",
+            "tag": "Client",
+            "permission": "Site Insight Manager View Only or Site Clients Manager View Only",
+            "query": "required page/pageSize int32; optional sorts.lastSeen, filters.timeStart, filters.timeEnd, filters.guest, and searchKey are strings. Reader fixes page=1 and pageSize=100 and omits all optional query parameters.",
+            "response": "OperationResponseGridVOClient History Info -> GridVOClient History Info: totalRows int64, currentPage/currentSize int32, data array of objects. Documented row fields are id/mac/name/ssid/deviceName/ip strings; download/upload/duration/firstSeen/lastSeen int64; port/associationTime int32; guest boolean; ipv6List/authInfo arrays. No row fields are required. ER7212PC leaves authInfo item shape generic.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts only. Missing optional fields alone do not mark partial; explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. authInfo is opaque. Omits client IDs, MAC/IP/name/SSID/device labels, timestamps, traffic/duration values, nested details and raw rows. Does not claim server-side completeness."
+          }
+        },
         "site_vlan_affected_ports_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -6255,6 +6267,18 @@
             "connector_projection": "one requested page up to 100 rows, within a caller-selected window up to 24 hours; returns reported and sampled counts only, no identities; does not infer outages or interpret lastSeen."
           }
         },
+        "site_past_connection_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridPastConnections",
+            "tag": "Client",
+            "permission": "Site Insight Manager View Only or Site Clients Manager View Only",
+            "query": "required page/pageSize int32; optional sorts.lastSeen, filters.timeStart, filters.timeEnd, filters.guest, and searchKey are strings. Reader fixes page=1 and pageSize=100 and omits all optional query parameters.",
+            "response": "OperationResponseGridVOClient History Info -> GridVOClient History Info: totalRows int64, currentPage/currentSize int32, data array of objects. Documented row fields are id/mac/name/ssid/deviceName/ip strings; download/upload/duration/firstSeen/lastSeen int64; port/associationTime int32; guest boolean; ipv6List/authInfo arrays. No row fields are required. ER7212PC leaves authInfo item shape generic.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts only. Missing optional fields alone do not mark partial; explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. authInfo is opaque. Omits client IDs, MAC/IP/name/SSID/device labels, timestamps, traffic/duration values, nested details and raw rows. Does not claim server-side completeness."
+          }
+        },
         "site_vlan_affected_ports_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -10017,6 +10041,18 @@
             },
             "response": "page envelope with totalRows/currentPage/currentSize/data; client rows include identity and lastSeen integer fields; the lastSeen unit is not specified.",
             "connector_projection": "one requested page up to 100 rows, within a caller-selected window up to 24 hours; returns reported and sampled counts only, no identities; does not infer outages or interpret lastSeen."
+          }
+        },
+        "site_past_connection_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridPastConnections",
+            "tag": "Client",
+            "permission": "Site Insight Manager View Only or Site Clients Manager View Only",
+            "query": "required page/pageSize int32; optional sorts.lastSeen, filters.timeStart, filters.timeEnd, filters.guest, and searchKey are strings. Reader fixes page=1 and pageSize=100 and omits all optional query parameters.",
+            "response": "OperationResponseGridVOClient History Info -> GridVOClient History Info: totalRows int64, currentPage/currentSize int32, data array of objects. Documented row fields are id/mac/name/ssid/deviceName/ip strings; download/upload/duration/firstSeen/lastSeen int64; port/associationTime int32; guest boolean; ipv6List/authInfo arrays. No row fields are required. ER7212PC leaves authInfo item shape generic.",
+            "connector_projection": "Fixed site-bound first page, bounded to 100 delivered rows; returns row count and documented grid/row presence/type counters, malformed-row and unknown-field occurrence counts only. Missing optional fields alone do not mark partial; explicit null/invalid documented types, malformed rows, unknown fields, or unavailable data shape do. authInfo is opaque. Omits client IDs, MAC/IP/name/SSID/device labels, timestamps, traffic/duration values, nested details and raw rows. Does not claim server-side completeness."
           }
         },
         "site_vlan_affected_ports_summary": {

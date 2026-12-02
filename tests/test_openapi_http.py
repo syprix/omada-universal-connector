@@ -2649,6 +2649,18 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_ip_mac_binding_inventory_coverage",
                 "site_ref": site_ref, **projected}
 
+    def read_site_past_connection_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_past_connection_inventory_coverage", site_ref))
+        from app.site_past_connection_inventory_coverage import (
+            project_site_past_connection_inventory_coverage)
+        projected = project_site_past_connection_inventory_coverage({"data": [{
+            "id": "marker-id", "mac": "marker-mac", "name": "marker-name",
+            "ip": "marker-ip", "download": 5, "guest": False,
+            "authInfo": [{"info": "marker-auth"}],
+        }]})
+        return {"status": "ok", "resource": "site_past_connection_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     def read_site_disaster_mode_status(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_disaster_mode_status", site_ref))
         return {"status": "ok", "resource": "site_disaster_mode_status",
@@ -10210,6 +10222,28 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertFalse(result["row_values_returned"])
         self.assertEqual(self.fake.calls,
                          [("site_ip_mac_binding_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_site_past_connection_inventory_coverage(self) -> None:
+        site_ref = "d" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/past-connection-inventory-coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_past_connection_inventory_coverage")
+        self.assertEqual(response["row_count"], 1)
+        self.assertFalse(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 293, "method": "tools/call",
+                   "params": {"name": "omada_site_past_connection_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("marker-id", "marker-mac", "marker-name", "marker-ip", "marker-auth", '"download": 5'):
+            self.assertNotIn(marker, encoded)
+        self.assertFalse(result["row_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_past_connection_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_disaster_mode_status(self) -> None:
         site_ref = "c" * 24
