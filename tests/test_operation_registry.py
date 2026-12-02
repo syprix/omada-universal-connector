@@ -1604,6 +1604,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_arp_detect_status_summary",
             "site_ip_mac_binding_general_summary",
             "site_ip_mac_binding_inventory_coverage",
+            "site_one_to_one_nat_inventory_coverage",
             "site_mac_filter_allow_inventory_coverage",
             "site_mac_filter_deny_inventory_coverage",
             "site_past_connection_inventory_coverage",
@@ -2082,6 +2083,30 @@ class OperationRegistryTests(unittest.TestCase):
                     "GET", f"/v1/sites/{site_ref}/mac-filtering/{kind}-inventory-coverage?page=2")
             self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[operation_id],
                              f"GET /v1/sites/{{site_ref}}/mac-filtering/{kind}-inventory-coverage")
+
+    def test_site_one_to_one_nat_inventory_is_a_fixed_site_read(self):
+        from app.openapi import OmadaOpenApiClient
+
+        operation = REGISTRY.get("site_one_to_one_nat_inventory_coverage")
+        tool = _tool(operation)
+        site_ref = "0123456789abcdef01234567"
+        self.assertEqual(tool["inputSchema"]["required"], ["site_ref"])
+        self.assertFalse(tool["inputSchema"]["additionalProperties"])
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        self.assertEqual(operation.max_items, 100)
+        route, bindings = REGISTRY.match(
+            "GET", f"/v1/sites/{site_ref}/nat/one-to-one-nat-inventory-coverage")
+        self.assertEqual(route.operation_id, "site_one_to_one_nat_inventory_coverage")
+        self.assertEqual(route.upstream_method, "GET")
+        self.assertEqual(route.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/nat/one-to-one-nat")
+        self.assertEqual(dict(bindings), {"site_ref": site_ref})
+        with self.assertRaises(RegistryError):
+            REGISTRY.match(
+                "GET", f"/v1/sites/{site_ref}/nat/one-to-one-nat-inventory-coverage?filter=x")
+        self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
+            "site_one_to_one_nat_inventory_coverage"],
+            "GET /v1/sites/{site_ref}/nat/one-to-one-nat-inventory-coverage")
 
     def test_site_past_connection_inventory_is_a_fixed_site_read(self):
         from app.openapi import OmadaOpenApiClient

@@ -2671,6 +2671,18 @@ class FakeOpenApiClient:
     def read_site_mac_filter_deny_inventory_coverage(self, site_ref: str) -> dict[str, object]:
         return self._read_site_mac_filter_inventory(site_ref, "deny")
 
+    def read_site_one_to_one_nat_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_one_to_one_nat_inventory_coverage", site_ref))
+        from app.site_one_to_one_nat_inventory_coverage import (
+            project_site_one_to_one_nat_inventory_coverage)
+        projected = project_site_one_to_one_nat_inventory_coverage({"data": [{
+            "id": "marker-id", "name": "marker-name", "status": True,
+            "interfaceIds": ["marker-interface"], "internalIp": "marker-internal-ip",
+            "externalIp": "marker-external-ip", "dmz": False,
+            "description": "marker-description"}]})
+        return {"status": "ok", "resource": "site_one_to_one_nat_inventory_coverage",
+                **projected}
+
     def read_site_past_connection_inventory_coverage(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_past_connection_inventory_coverage", site_ref))
         from app.site_past_connection_inventory_coverage import (
@@ -10359,6 +10371,29 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(self.fake.calls,
                          [("site_mac_filter_allow_inventory_coverage", site_ref)] * 2
                          + [("site_mac_filter_deny_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_site_one_to_one_nat_inventory(self) -> None:
+        site_ref = "b" * 24
+        route = f"/v1/sites/{site_ref}/nat/one-to-one-nat-inventory-coverage"
+        status, response = self.request(route, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_one_to_one_nat_inventory_coverage")
+        self.assertEqual(response["row_count"], 1)
+        self.assertFalse(response["partial"])
+        self.assertFalse(response["row_values_returned"])
+        request = {"jsonrpc": "2.0", "id": 594, "method": "tools/call",
+                   "params": {"name": "omada_site_one_to_one_nat_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for marker in ("marker-id", "marker-name", "marker-interface", "marker-internal-ip",
+                       "marker-external-ip", "marker-description"):
+            self.assertNotIn(marker, encoded)
+        self.assertEqual(self.fake.calls,
+                         [("site_one_to_one_nat_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_redacted_site_past_connection_inventory_coverage(self) -> None:
         site_ref = "d" * 24

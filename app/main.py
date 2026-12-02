@@ -3678,6 +3678,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_ip_mac_binding_inventory_coverage":
                     result = client.read_site_ip_mac_binding_inventory_coverage(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_one_to_one_nat_inventory_coverage":
+                    result = client.read_site_one_to_one_nat_inventory_coverage(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_mac_filter_allow_inventory_coverage":
                     result = client.read_site_mac_filter_allow_inventory_coverage(
                         registry_bindings["site_ref"])

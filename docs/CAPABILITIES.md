@@ -322,6 +322,17 @@ readers do not establish active filtering, device support, or complete list
 coverage. All three source exports document the same site view permissions;
 the routes specify no device-model prerequisite. Live support is unknown.
 
+`GET /v1/sites/{site_ref}/nat/one-to-one-nat-inventory-coverage` and MCP tool
+`omada_site_one_to_one_nat_inventory_coverage` read only the first 100 rows of
+the documented site one-to-one NAT list. The result contains bounded presence
+and type counters for documented grid and row fields, delivered row count,
+malformed/unknown counts, and `partial`. It never returns rule names, IDs,
+addresses, interface IDs or array contents, descriptions, Boolean values, or
+raw rows. This is separate from port-forwarding and ALG readers and does not
+claim rule effectiveness, device support, or complete server-side coverage.
+All three supplied exports document view-only permissions; live support is
+unknown.
+
 `GET /v1/sites/{site_ref}/access-control/policy-coverage` and MCP tool
 `omada_site_access_control_policy_coverage` read the separate fixed site
 `getAccessControl` route. The projection returns its two documented enable
