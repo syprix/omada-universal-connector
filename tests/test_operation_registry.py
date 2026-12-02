@@ -1607,6 +1607,8 @@ class OperationRegistryTests(unittest.TestCase):
             "site_past_connection_inventory_coverage",
             "site_eligible_client_recovery_inventory_coverage",
             "site_eligible_device_recovery_inventory_coverage",
+            "site_monitor_device_inventory_coverage",
+            "site_monitor_client_inventory_coverage",
             "site_disaster_mode_status",
             "site_specification_summary",
             "site_portal_logout_domain",
