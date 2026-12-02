@@ -1646,6 +1646,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_past_connection_inventory_coverage",
             "site_network_report_tab_inventory_coverage",
             "site_network_wizard_default_network_coverage",
+            "site_jumbo_frame_setting_summary",
             "site_eligible_client_recovery_inventory_coverage",
             "site_eligible_device_recovery_inventory_coverage",
             "site_monitor_device_inventory_coverage",
@@ -2219,6 +2220,29 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
             "site_network_wizard_default_network_coverage"],
             f"GET /v1/sites/{{site_ref}}/network-wizard/default-network-coverage")
+
+    def test_site_jumbo_frame_setting_is_a_fixed_site_read(self):
+        from app.openapi import OmadaOpenApiClient
+
+        site_ref = "0123456789abcdef01234567"
+        operation = REGISTRY.get("site_jumbo_frame_setting_summary")
+        tool = _tool(operation)
+        self.assertEqual(tool["inputSchema"]["required"], ["site_ref"])
+        self.assertFalse(tool["inputSchema"]["additionalProperties"])
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        self.assertEqual(operation.max_items, 1)
+        route, bindings = REGISTRY.match(
+            "GET", f"/v1/sites/{site_ref}/jumbo-frame-setting-summary")
+        self.assertEqual(route.operation_id, "site_jumbo_frame_setting_summary")
+        self.assertEqual(route.upstream_method, "GET")
+        self.assertEqual(route.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/jumbo")
+        self.assertEqual(dict(bindings), {"site_ref": site_ref})
+        with self.assertRaises(RegistryError):
+            REGISTRY.match("GET", f"/v1/sites/{site_ref}/jumbo-frame-setting-summary?size=9000")
+        self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
+            "site_jumbo_frame_setting_summary"],
+            f"GET /v1/sites/{{site_ref}}/jumbo-frame-setting-summary")
 
     def test_site_eligible_client_recovery_inventory_is_a_fixed_site_read(self):
         from app.openapi import OmadaOpenApiClient

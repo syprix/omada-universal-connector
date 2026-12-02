@@ -1604,6 +1604,7 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/report/allTabs")
     _SITE_NETWORK_WIZARD_DEFAULT_NETWORK_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/quick-action/network-wizard/default-network")
+    _SITE_JUMBO_FRAME_SETTING_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/jumbo"
     _SITE_DISASTER_MODE_STATUS_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/setting/disaster")
     _SITE_SPECIFICATION_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/specification"
@@ -2120,6 +2121,9 @@ class OmadaOpenApiClient:
     _SITE_NETWORK_WIZARD_DEFAULT_NETWORK_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/quick-action/network-wizard/default-network"
+    )
+    _SITE_JUMBO_FRAME_SETTING_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/jumbo"
     )
     _SITE_DISASTER_MODE_STATUS_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/setting/disaster"
@@ -3798,6 +3802,7 @@ class OmadaOpenApiClient:
         ("site_past_connection_inventory_coverage", "GET /v1/sites/{site_ref}/past-connection-inventory-coverage"),
         ("site_network_report_tab_inventory_coverage", "GET /v1/sites/{site_ref}/report-tab-inventory-coverage"),
         ("site_network_wizard_default_network_coverage", "GET /v1/sites/{site_ref}/network-wizard/default-network-coverage"),
+        ("site_jumbo_frame_setting_summary", "GET /v1/sites/{site_ref}/jumbo-frame-setting-summary"),
         ("site_eligible_client_recovery_inventory_coverage", "GET /v1/sites/{site_ref}/eligible-client-recovery-inventory-coverage"),
         ("site_eligible_device_recovery_inventory_coverage", "GET /v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage"),
         ("site_monitor_device_inventory_coverage", "GET /v1/sites/{site_ref}/monitor-device-inventory-coverage"),
@@ -16030,6 +16035,36 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_network_wizard_default_network_coverage",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_jumbo_frame_setting_summary")
+    def read_site_jumbo_frame_setting_summary(self, site_ref: str) -> dict[str, object]:
+        """Read the site's configured jumbo-frame size without inferring a default."""
+        try:
+            from .site_jumbo_frame_setting_summary import (
+                MISSING_JUMBO_RESULT, SiteJumboFrameSettingError,
+                project_site_jumbo_frame_setting,
+            )
+        except ImportError:  # direct execution in the image
+            from site_jumbo_frame_setting_summary import (
+                MISSING_JUMBO_RESULT, SiteJumboFrameSettingError,
+                project_site_jumbo_frame_setting,
+            )
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_JUMBO_FRAME_SETTING_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                or payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_site_jumbo_frame_setting(
+                payload.get("result", MISSING_JUMBO_RESULT))
+        except SiteJumboFrameSettingError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok" if not projected["partial"] else "partial",
+                "resource": "site_jumbo_frame_setting_summary",
+                "size_status": "configured" if projected["size_bytes"] is not None else "unknown",
+                **projected}
+
     @_track_capability("site_eligible_client_recovery_inventory_coverage")
     def read_site_eligible_client_recovery_inventory_coverage(
             self, site_ref: str) -> dict[str, object]:
@@ -20012,6 +20047,7 @@ class OmadaOpenApiClient:
                                   self._site_monitored_client_inventory_request_valid(path) or
                                   self._site_network_report_tab_inventory_request_valid(path) or
                                   self._site_network_wizard_default_network_request_valid(path) or
+                                  self._site_jumbo_frame_setting_request_valid(path) or
                                   self._site_disaster_mode_status_request_valid(path) or
                                   self._site_specification_request_valid(path) or
                                   self._site_portal_logout_request_valid(path) or
@@ -21439,6 +21475,10 @@ class OmadaOpenApiClient:
 
     def _site_network_wizard_default_network_request_valid(self, path: str) -> bool:
         match = self._SITE_NETWORK_WIZARD_DEFAULT_NETWORK_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_jumbo_frame_setting_request_valid(self, path: str) -> bool:
+        match = self._SITE_JUMBO_FRAME_SETTING_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_disaster_mode_status_request_valid(self, path: str) -> bool:

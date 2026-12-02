@@ -4091,6 +4091,17 @@
             "connector_projection": "Refreshes one unique site and its same-site device inventory, then deterministically chooses one uniquely bound AP or gateway internally. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list.",
             "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
           }
+        },
+        "site_jumbo_frame_setting_summary":         {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getJumboSetting",
+            "permission": "Network Config Page View Only",
+            "query": {},
+            "response": "OperationResponseSiteJumboOpenApiVO; result.size is optional int32, documented in the range 1518–9216 bytes; controller error -1300 is documented.",
+            "connector_projection": "Returns the configured size in bytes only when it is a strict int32 within 1518–9216; missing, null, wrong type, and out-of-range values are unknown, with no default. It describes the site setting only and does not establish device association, effective MTU, or model support."
+          }
         }
       }
     },
@@ -8126,6 +8137,17 @@
             "connector_projection": "Refreshes one unique site and its same-site device inventory, then deterministically chooses one uniquely bound AP or gateway internally. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list.",
             "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
           }
+        },
+        "site_jumbo_frame_setting_summary":         {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getJumboSetting",
+            "permission": "Network Config Page View Only",
+            "query": {},
+            "response": "OperationResponseSiteJumboOpenApiVO; result.size is optional int32, documented in the range 1518–9216 bytes; controller error -1300 is documented.",
+            "connector_projection": "Returns the configured size in bytes only when it is a strict int32 within 1518–9216; missing, null, wrong type, and out-of-range values are unknown, with no default. It describes the site setting only and does not establish device association, effective MTU, or model support."
+          }
         }
       }
     },
@@ -12067,6 +12089,17 @@
             "response": "No matching GET path is documented in this export.",
             "connector_projection": "Refreshes one unique site and its same-site device inventory, then deterministically chooses one uniquely bound AP or gateway internally. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list.",
             "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
+          }
+        },
+        "site_jumbo_frame_setting_summary":         {
+          "documented": false,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "not documented",
+            "permission": "not documented",
+            "query": {},
+            "response": "No matching GET path is documented in this export.",
+            "connector_projection": "The reader follows the Hardware Controller and CBC 6.3 contract; this export does not document the route. No ER7212PC support is inferred."
           }
         }
       }
