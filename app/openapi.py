@@ -1584,6 +1584,7 @@ class OmadaOpenApiClient:
     _SITE_WAN_LAN_STATUS_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/wan-lan-status"
     _SITE_ARP_DETECT_STATUS_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/arpDetects/status"
     _SITE_IP_MAC_BINDING_GENERAL_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ip-mac-bind"
+    _SITE_IP_MAC_BINDING_INVENTORY_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ip-mac-binds"
     _SITE_DISASTER_MODE_STATUS_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/setting/disaster")
     _SITE_SPECIFICATION_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/specification"
@@ -2052,6 +2053,10 @@ class OmadaOpenApiClient:
     )
     _SITE_IP_MAC_BINDING_GENERAL_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/ip-mac-bind"
+    )
+    _SITE_IP_MAC_BINDING_INVENTORY_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/ip-mac-binds\?page=1&pageSize=100"
     )
     _SITE_DISASTER_MODE_STATUS_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/setting/disaster"
@@ -3711,6 +3716,7 @@ class OmadaOpenApiClient:
         ("site_wan_lan_status_summary", "GET /v1/sites/{site_ref}/wan-lan-status-summary"),
         ("site_arp_detect_status_summary", "GET /v1/sites/{site_ref}/arp-detect-status-summary"),
         ("site_ip_mac_binding_general_summary", "GET /v1/sites/{site_ref}/ip-mac-binding-general-summary"),
+        ("site_ip_mac_binding_inventory_coverage", "GET /v1/sites/{site_ref}/ip-mac-binding-inventory-coverage"),
         ("site_disaster_mode_status", "GET /v1/sites/{site_ref}/disaster-mode-status"),
         ("site_specification_summary", "GET /v1/sites/{site_ref}/specification-summary"),
         ("site_portal_logout_domain", "GET /v1/sites/{site_ref}/portal-logout-domain"),
@@ -15449,6 +15455,39 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_ip_mac_binding_general_summary",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_ip_mac_binding_inventory_coverage")
+    def read_site_ip_mac_binding_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        """Read one fixed first page and return only row/field coverage counts."""
+        try:
+            from .site_ip_mac_binding_inventory_coverage import (
+                MAX_SITE_IP_MAC_BINDING_PAGE_SIZE,
+                MISSING_SITE_IP_MAC_BINDING_RESULT,
+                SiteIpMacBindingInventoryError,
+                project_site_ip_mac_binding_inventory_coverage,
+            )
+        except ImportError:  # direct execution in the image
+            from site_ip_mac_binding_inventory_coverage import (
+                MAX_SITE_IP_MAC_BINDING_PAGE_SIZE,
+                MISSING_SITE_IP_MAC_BINDING_RESULT,
+                SiteIpMacBindingInventoryError,
+                project_site_ip_mac_binding_inventory_coverage,
+            )
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_IP_MAC_BINDING_INVENTORY_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        path += f"?page=1&pageSize={MAX_SITE_IP_MAC_BINDING_PAGE_SIZE}"
+        payload = self._request_json("GET", path, token=self._access_token())
+        if not isinstance(payload, dict) or type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_site_ip_mac_binding_inventory_coverage(
+                payload.get("result", MISSING_SITE_IP_MAC_BINDING_RESULT),
+                page_size=MAX_SITE_IP_MAC_BINDING_PAGE_SIZE)
+        except SiteIpMacBindingInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_ip_mac_binding_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     @_track_capability("site_disaster_mode_status")
     def read_site_disaster_mode_status(self, site_ref: str) -> dict[str, object]:
         """Read the documented int32 code without assigning undocumented meaning."""
@@ -19279,6 +19318,7 @@ class OmadaOpenApiClient:
                                   self._site_wan_lan_status_request_valid(path) or
                                   self._site_arp_detect_status_request_valid(path) or
                                   self._site_ip_mac_binding_general_request_valid(path) or
+                                  self._site_ip_mac_binding_inventory_request_valid(path) or
                                   self._site_disaster_mode_status_request_valid(path) or
                                   self._site_specification_request_valid(path) or
                                   self._site_portal_logout_request_valid(path) or
@@ -20654,6 +20694,10 @@ class OmadaOpenApiClient:
 
     def _site_ip_mac_binding_general_request_valid(self, path: str) -> bool:
         match = self._SITE_IP_MAC_BINDING_GENERAL_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_ip_mac_binding_inventory_request_valid(self, path: str) -> bool:
+        match = self._SITE_IP_MAC_BINDING_INVENTORY_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_disaster_mode_status_request_valid(self, path: str) -> bool:

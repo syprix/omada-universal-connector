@@ -2636,6 +2636,19 @@ class FakeOpenApiClient:
                 "field_coverage": {"enable": {"present": 1, "type_valid": 1}},
                 "unknown_field_count": 0, "partial": False}
 
+    def read_site_ip_mac_binding_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_ip_mac_binding_inventory_coverage", site_ref))
+        from app.site_ip_mac_binding_inventory_coverage import (
+            project_site_ip_mac_binding_inventory_coverage)
+        projected = project_site_ip_mac_binding_inventory_coverage({"data": [{
+            "description": "private-description", "mac": "private-mac", "ip": "private-ip",
+            "status": True, "interfaceType": 1, "interfaceId": "private-interface",
+            "exportToDhcpReservation": False, "supportExport": True,
+            "enableExportToDhcpReservation": False,
+        }]})
+        return {"status": "ok", "resource": "site_ip_mac_binding_inventory_coverage",
+                "site_ref": site_ref, **projected}
+
     def read_site_disaster_mode_status(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_disaster_mode_status", site_ref))
         return {"status": "ok", "resource": "site_disaster_mode_status",
@@ -10175,6 +10188,28 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(result["data"], response["data"])
         self.assertEqual(self.fake.calls,
                          [("site_ip_mac_binding_general_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_site_ip_mac_binding_inventory_coverage(self) -> None:
+        site_ref = "b" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/ip-mac-binding-inventory-coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_ip_mac_binding_inventory_coverage")
+        self.assertEqual(response["row_count"], 1)
+        self.assertFalse(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 292, "method": "tools/call",
+                   "params": {"name": "omada_site_ip_mac_binding_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        result = rpc["result"]["structuredContent"]
+        self.assertEqual(result, response)
+        encoded = json.dumps(result, sort_keys=True)
+        for value in ("private-description", "private-mac", "private-ip", "private-interface"):
+            self.assertNotIn(value, encoded)
+        self.assertFalse(result["row_values_returned"])
+        self.assertEqual(self.fake.calls,
+                         [("site_ip_mac_binding_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_disaster_mode_status(self) -> None:
         site_ref = "c" * 24

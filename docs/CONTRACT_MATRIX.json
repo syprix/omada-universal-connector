@@ -910,6 +910,18 @@
             "connector_projection": "fixed site-bound GET; returns only enable and presence/type counters for documented fields. Never returns LAN/WAN IDs, interval, or other configuration values; absent or invalid fields mark partial."
           }
         },
+        "site_ip_mac_binding_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridIpMacBinding",
+            "tag": "IP-MAC Binding",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "query": "required page int32 (starts at 1) and pageSize int32 (documented range 1–1000); reader fixes page=1 and pageSize=100 with no follow-up page",
+            "response": "OperationResponseGridVOIPMacBinding wrapping GridVOIPMacBinding: totalRows int64, currentPage/currentSize int32, data is an array of IPMacBinding. Row fields match across all three exports; interfaceId/interfaceType/ip/mac/status are required. description/mac/ip/interfaceId are strings; status and three DHCP-export fields are booleans; interfaceType is int32.",
+            "connector_projection": "site-bound fixed first-page GET; returns only delivered row count plus bounded grid/row field presence and type counters. Omits IP/MAC values, interface IDs, descriptions, row objects and raw response. The partial flag describes response shape only and does not assert server completeness. Separate from general settings. Live response and deployed-gateway support remain unknown."
+          }
+        },
         "site_attack_defense_defaults_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -4711,6 +4723,18 @@
             "connector_projection": "fixed site-bound GET; returns only enable and presence/type counters for documented fields. Never returns LAN/WAN IDs, interval, or other configuration values; absent or invalid fields mark partial."
           }
         },
+        "site_ip_mac_binding_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridIpMacBinding",
+            "tag": "IP-MAC Binding",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "query": "required page int32 (starts at 1) and pageSize int32 (documented range 1–1000); reader fixes page=1 and pageSize=100 with no follow-up page",
+            "response": "OperationResponseGridVOIPMacBinding wrapping GridVOIPMacBinding: totalRows int64, currentPage/currentSize int32, data is an array of IPMacBinding. Row fields match across all three exports; interfaceId/interfaceType/ip/mac/status are required. description/mac/ip/interfaceId are strings; status and three DHCP-export fields are booleans; interfaceType is int32.",
+            "connector_projection": "site-bound fixed first-page GET; returns only delivered row count plus bounded grid/row field presence and type counters. Omits IP/MAC values, interface IDs, descriptions, row objects and raw response. The partial flag describes response shape only and does not assert server completeness. Separate from general settings. Live response and deployed-gateway support remain unknown."
+          }
+        },
         "site_attack_defense_defaults_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -8473,6 +8497,18 @@
             "query": "none",
             "response": "OperationResponse<IPMacBindingGeneralSetting>; required enable is boolean; lanIds and wanIds are arrays; imbPass and garp are booleans; interval is int32 with documented range 1–10000.",
             "connector_projection": "fixed site-bound GET; returns only enable and presence/type counters for documented fields. Never returns LAN/WAN IDs, interval, or other configuration values; absent or invalid fields mark partial."
+          }
+        },
+        "site_ip_mac_binding_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridIpMacBinding",
+            "tag": "IP-MAC Binding",
+            "permission": "Site Settings Manager View Only or Device Config Page View Only or Site Device Manager View Only",
+            "query": "required page int32 (starts at 1) and pageSize int32 (documented range 1–1000); reader fixes page=1 and pageSize=100 with no follow-up page",
+            "response": "OperationResponseGridVOIPMacBinding wrapping GridVOIPMacBinding: totalRows int64, currentPage/currentSize int32, data is an array of IPMacBinding. Row fields match across all three exports; interfaceId/interfaceType/ip/mac/status are required. description/mac/ip/interfaceId are strings; status and three DHCP-export fields are booleans; interfaceType is int32.",
+            "connector_projection": "site-bound fixed first-page GET; returns only delivered row count plus bounded grid/row field presence and type counters. Omits IP/MAC values, interface IDs, descriptions, row objects and raw response. The partial flag describes response shape only and does not assert server completeness. Separate from general settings. Live response and deployed-gateway support remain unknown."
           }
         },
         "site_attack_defense_defaults_summary": {
