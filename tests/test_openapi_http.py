@@ -1012,6 +1012,16 @@ class FakeOpenApiClient:
                 "ospf_activity_inferred": False,
                 "general_device_support_inferred": False}
 
+    def read_site_device_incident_grid_inventory_coverage(self, site_ref: str, device_ref: str) -> dict[str, object]:
+        self.calls.append(("site_device_incident_grid_inventory_coverage", site_ref, device_ref))
+        return {"status": "partial", "resource": "site_device_incident_grid_inventory_coverage",
+                "site_binding_state": "unique", "device_binding_state": "unique",
+                "target_state": "valid_grid", "row_count": 0,
+                "grid_field_states": {"data": {"present": True, "type_state": "valid"}},
+                "row_field_coverage": {}, "malformed_row_count": 0,
+                "unknown_grid_field_count": 0, "unknown_row_field_count": 0,
+                "omitted_from_projection_count": 0, "partial": True}
+
     def read_site_switch_qos_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_switch_qos_summary", site_ref))
         return {"status": "ok", "resource": "site_switch_qos_summary",
@@ -6228,6 +6238,22 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(response["result"]["structuredContent"], direct)
         self.assertEqual(self.fake.calls,
                          [("site_ospf_gateway_device_membership", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_device_incident_grid_inventory_coverage(self) -> None:
+        site_ref = "a" * 24
+        device_ref = "b" * 24
+        path = f"/v1/sites/{site_ref}/devices/{device_ref}/device-incident-grid-inventory-coverage"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200, repr(direct))
+        self.assertEqual(direct["resource"], "site_device_incident_grid_inventory_coverage")
+        request = {"jsonrpc": "2.0", "id": 442, "method": "tools/call",
+                   "params": {"name": "omada_site_device_incident_grid_inventory_coverage",
+                              "arguments": {"site_ref": site_ref, "device_ref": device_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(self.fake.calls,
+                         [("site_device_incident_grid_inventory_coverage", site_ref, device_ref)] * 2)
 
     def test_http_and_mcp_expose_switch_qos_summary(self) -> None:
         site_ref = "a" * 24

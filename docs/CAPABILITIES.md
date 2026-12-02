@@ -2423,6 +2423,17 @@ bindings or malformed data remain unknown. No device identifiers, names or
 addresses are returned, and list membership does not imply active OSPF or general
 model support.
 
+`site_device_incident_grid_inventory_coverage` takes a site and opaque device
+reference, refreshes the site's inventory, requires that exact unique AP or
+gateway binding, and reads only its first
+incident-grid page (up to 100 rows). It reports bounded presence/type coverage
+and malformed or unknown-field counts; incident codes, times, identities,
+addresses, statistics and nested values are omitted. The page is not a claim
+about the complete incident history. Hardware Controller 6.3.0 and CBC
+Standard 6.3.0 document this route with Incidents Page View Only; ER7212PC
+6.2.14 does not. This grid is distinct from the time-bounded per-device health
+incident brief count and the general site incident list.
+
 `site_ospf_interface_summary` reads at most 1,000 OSPF interface rows per site.
 It counts documented interface and network types, valid configured link costs,
 and optional-field coverage. It omits device/interface identities, names,

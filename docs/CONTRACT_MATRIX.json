@@ -4067,6 +4067,30 @@
             "response": "OperationResponseMacAuthOpenApiVO with result MacAuthOpenApiVO; all properties optional: enable boolean, ssids array, radiusProfileId string, mabEnable boolean, macFormat int32, emptyPwdEnable boolean and nasId string.",
             "connector_projection": "One fixed query-free site GET. Returns the optional enable Boolean only when strictly typed and presence/type states for all documented fields. SSID array elements, profile and NAS IDs, MAC-format values, and MAB/password Boolean values are never returned or counted. Missing optional fields alone do not mark partial; null or invalid types and unknown fields do. The result describes saved configuration only, not active authentication or AP support."
           }
+        },
+        "site_device_incident_grid_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridDeviceIncidentList",
+            "permission": "Incidents Page View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/incident/{mac}; mac is part of the URL template and is sourced only from same-site device inventory",
+            "query": {
+              "required": [
+                "page:int32 (fixed 1)",
+                "pageSize:int32 (fixed 100; documented 1–1000)"
+              ],
+              "optional": [
+                "filters.status",
+                "filters.startTime",
+                "filters.endTime (not sent)"
+              ]
+            },
+            "request_body": false,
+            "response": "OperationResponseAnomalyGridVOAnomalyAggregateVO; result is AnomalyGridVOAnomalyAggregateVO with totalRows:int64, currentPage:int32, currentSize:int32, data:array and statistic:object. AnomalyAggregateVO rows declare optional anomalyCode:string, category:int32, level:int32, titleParams:object, contentParams:object, objectType:string, object:array, count:int32, lastTime:int64, firstTime:int64, status:int32, devices:object, clients:object, influencingDevices/Clients:array and causes:array.",
+            "connector_projection": "Refreshes one unique site and its same-site device inventory, then deterministically chooses one uniquely bound AP or gateway internally. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list.",
+            "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
+          }
         }
       }
     },
@@ -8078,6 +8102,30 @@
             "response": "OperationResponseMacAuthOpenApiVO with result MacAuthOpenApiVO; all properties optional: enable boolean, ssids array, radiusProfileId string, mabEnable boolean, macFormat int32, emptyPwdEnable boolean and nasId string.",
             "connector_projection": "One fixed query-free site GET. Returns the optional enable Boolean only when strictly typed and presence/type states for all documented fields. SSID array elements, profile and NAS IDs, MAC-format values, and MAB/password Boolean values are never returned or counted. Missing optional fields alone do not mark partial; null or invalid types and unknown fields do. The result describes saved configuration only, not active authentication or AP support."
           }
+        },
+        "site_device_incident_grid_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridDeviceIncidentList",
+            "permission": "Incidents Page View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/incident/{mac}; mac is part of the URL template and is sourced only from same-site device inventory",
+            "query": {
+              "required": [
+                "page:int32 (fixed 1)",
+                "pageSize:int32 (fixed 100; documented 1–1000)"
+              ],
+              "optional": [
+                "filters.status",
+                "filters.startTime",
+                "filters.endTime (not sent)"
+              ]
+            },
+            "request_body": false,
+            "response": "OperationResponseAnomalyGridVOAnomalyAggregateVO; result is AnomalyGridVOAnomalyAggregateVO with totalRows:int64, currentPage:int32, currentSize:int32, data:array and statistic:object. AnomalyAggregateVO rows declare optional anomalyCode:string, category:int32, level:int32, titleParams:object, contentParams:object, objectType:string, object:array, count:int32, lastTime:int64, firstTime:int64, status:int32, devices:object, clients:object, influencingDevices/Clients:array and causes:array.",
+            "connector_projection": "Refreshes one unique site and its same-site device inventory, then deterministically chooses one uniquely bound AP or gateway internally. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list.",
+            "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
+          }
         }
       }
     },
@@ -11995,6 +12043,30 @@
             "request_body": false,
             "response": "OperationResponseMacAuthOpenApiVO with result MacAuthOpenApiVO; all properties optional: enable boolean, ssids array, radiusProfileId string, mabEnable boolean, macFormat int32, emptyPwdEnable boolean and nasId string.",
             "connector_projection": "One fixed query-free site GET. Returns the optional enable Boolean only when strictly typed and presence/type states for all documented fields. SSID array elements, profile and NAS IDs, MAC-format values, and MAB/password Boolean values are never returned or counted. Missing optional fields alone do not mark partial; null or invalid types and unknown fields do. The result describes saved configuration only, not active authentication or AP support."
+          }
+        },
+        "site_device_incident_grid_inventory_coverage": {
+          "documented": false,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridDeviceIncidentList",
+            "permission": "Incidents Page View Only",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/incident/{mac}; mac is part of the URL template and is sourced only from same-site device inventory",
+            "query": {
+              "required": [
+                "page:int32 (fixed 1)",
+                "pageSize:int32 (fixed 100; documented 1–1000)"
+              ],
+              "optional": [
+                "filters.status",
+                "filters.startTime",
+                "filters.endTime (not sent)"
+              ]
+            },
+            "request_body": false,
+            "response": "No matching GET path is documented in this export.",
+            "connector_projection": "Refreshes one unique site and its same-site device inventory, then deterministically chooses one uniquely bound AP or gateway internally. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list.",
+            "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
           }
         }
       }
