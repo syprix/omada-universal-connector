@@ -47,6 +47,26 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertIn("top-level grid", review["response"].lower())
             self.assertIn("route-specific observed envelope", review["connector_projection"])
 
+    def test_site_jumbo_frame_setting_is_mapped_with_three_source_scope(self):
+        route = ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/jumbo")
+        self.assertEqual(IMPLEMENTED[route], "implemented_read")
+        matrix = json.loads((Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json").read_text())
+        self.assertEqual(len(matrix["sources"]), 3)
+        for source in matrix["sources"]:
+            contract = source["operations"]["site_jumbo_frame_setting_summary"]
+            review = contract["contract_review"]
+            self.assertEqual(contract["live_support"], "unknown")
+            if source["label"].startswith("ER7212PC"):
+                self.assertFalse(contract["documented"])
+                self.assertIn("no matching get path", review["response"].lower())
+            else:
+                self.assertTrue(contract["documented"])
+                self.assertEqual(review["operation_id"], "getJumboSetting")
+                self.assertEqual(review["query"], {})
+                self.assertIn("int32", review["response"])
+                self.assertIn("1518", review["response"])
+                self.assertIn("9216", review["response"])
+
     def test_topology_clients_by_device_is_documented_in_hardware_and_cbc(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))

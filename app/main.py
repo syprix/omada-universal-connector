@@ -3698,6 +3698,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_network_wizard_default_network_coverage":
                     result = client.read_site_network_wizard_default_network_coverage(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_jumbo_frame_setting_summary":
+                    result = client.read_site_jumbo_frame_setting_summary(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_eligible_client_recovery_inventory_coverage":
                     result = client.read_site_eligible_client_recovery_inventory_coverage(
                         registry_bindings["site_ref"])

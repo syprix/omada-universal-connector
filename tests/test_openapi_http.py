@@ -53,6 +53,7 @@ class FakeOpenApiClient:
         self.site_tag_reference_result: dict[str, object] | None = None
         self.site_network_report_tab_result: object | None = None
         self.site_network_wizard_default_network_result: object | None = None
+        self.site_jumbo_frame_setting_result: object = {"size": 9216}
 
     def list_sites(self) -> dict[str, object]:
         self.calls.append(("sites", None))
@@ -2779,6 +2780,16 @@ class FakeOpenApiClient:
         projected = project_site_network_wizard_default_network_coverage(source)
         return {"status": "ok", "resource": "site_network_wizard_default_network_coverage",
                 "site_ref": site_ref, **projected}
+
+    def read_site_jumbo_frame_setting_summary(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_jumbo_frame_setting_summary", site_ref))
+        from app.site_jumbo_frame_setting_summary import project_site_jumbo_frame_setting
+        projected = project_site_jumbo_frame_setting(self.site_jumbo_frame_setting_result)
+        size_bytes = projected["size_bytes"]
+        return {"status": "ok" if not projected["partial"] else "partial",
+                "resource": "site_jumbo_frame_setting_summary",
+                "size_status": "configured" if size_bytes is not None else "unknown",
+                **projected}
 
     def read_site_eligible_client_recovery_inventory_coverage(
             self, site_ref: str) -> dict[str, object]:
@@ -10662,6 +10673,45 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertNotIn("private-name", json.dumps(result))
         self.assertEqual(self.fake.calls,
                          [("site_network_wizard_default_network_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_jumbo_frame_size(self) -> None:
+        site_ref = "d" * 24
+        self.fake.site_jumbo_frame_setting_result = {"size": 1518, "privateKey": "secret-marker"}
+        path = f"/v1/sites/{site_ref}/jumbo-frame-setting-summary"
+        status, response = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_jumbo_frame_setting_summary")
+        self.assertEqual(response["size_status"], "configured")
+        self.assertEqual(response["size_bytes"], 1518)
+        self.assertTrue(response["partial"])
+        self.assertEqual(response["unknown_field_count"], 1)
+        self.assertNotIn("secret-marker", json.dumps(response))
+        request = {"jsonrpc": "2.0", "id": 523, "method": "tools/call",
+                   "params": {"name": "omada_site_jumbo_frame_setting_summary",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(rpc["result"]["structuredContent"], response)
+        self.assertEqual(self.fake.calls,
+                         [("site_jumbo_frame_setting_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_report_unknown_jumbo_size_without_default(self) -> None:
+        site_ref = "e" * 24
+        self.fake.site_jumbo_frame_setting_result = {"size": None}
+        path = f"/v1/sites/{site_ref}/jumbo-frame-setting-summary"
+        status, response = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["size_status"], "unknown")
+        self.assertIsNone(response["size_bytes"])
+        self.assertTrue(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 524, "method": "tools/call",
+                   "params": {"name": "omada_site_jumbo_frame_setting_summary",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(rpc["result"]["structuredContent"], response)
+        self.assertEqual(self.fake.calls,
+                         [("site_jumbo_frame_setting_summary", site_ref)] * 2)
 
     def test_http_and_mcp_expose_redacted_eligible_client_recovery_inventory(self) -> None:
         site_ref = "a" * 24
