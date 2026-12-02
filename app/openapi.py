@@ -1555,6 +1555,7 @@ class OmadaOpenApiClient:
     _SITE_IBEACON_DEVICE_INVENTORY_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/devices"
     _SITE_REMEMBER_SETTING_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/remember-device"
     _SITE_EAP_DOT1X_SETTINGS_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dot1x/eap"
+    _SITE_MAC_AUTH_SETTINGS_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/mac-auth"
     _SITE_CLIENT_CONNECTION_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/client-ssid-distribution"
     _SITE_POE_USAGE_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/poe-usage"
     _SITE_POE_PORTS_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/poe-ports"
@@ -3964,6 +3965,7 @@ class OmadaOpenApiClient:
         ("site_client_filter_options_summary", "GET /v1/sites/{site_ref}/clients/filter-options/summary"),
         ("site_eap_dot1x_candidates_summary", "GET /v1/sites/{site_ref}/dot1x/eap-candidates/summary"),
         ("site_eap_dot1x_settings_summary", "GET /v1/sites/{site_ref}/dot1x/eap-settings-summary"),
+        ("site_mac_auth_settings_summary", "GET /v1/sites/{site_ref}/mac-auth/settings-summary"),
         ("site_switch_dot1x_candidates_summary", "GET /v1/sites/{site_ref}/dot1x/switch-candidates/summary"),
         ("site_switch_support", "GET /v1/sites/{site_ref}/switch-support"),
         ("experience_index", "GET /v1/sites/{site_ref}/wifi/optimization/history"),
@@ -8137,6 +8139,28 @@ class OmadaOpenApiClient:
         except EapDot1xSettingsError:
             raise OpenApiError("openapi_response_invalid") from None
         return {"status": "ok", "resource": "site_eap_dot1x_settings_summary",
+                "site_ref": site_ref, **summary}
+
+    @_track_capability("site_mac_auth_settings_summary")
+    def read_site_mac_auth_settings_summary(self, site_ref: str) -> dict[str, object]:
+        """Read site MAC-auth settings without exposing SSID or profile values."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_MAC_AUTH_SETTINGS_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        try:
+            from .site_mac_auth_settings_summary import (
+                MacAuthSettingsError, summarize_site_mac_auth_settings,
+            )
+        except ImportError:  # direct execution in the image
+            from site_mac_auth_settings_summary import (
+                MacAuthSettingsError, summarize_site_mac_auth_settings,
+            )
+        try:
+            summary = summarize_site_mac_auth_settings(payload.get("result"))
+        except MacAuthSettingsError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_mac_auth_settings_summary",
                 "site_ref": site_ref, **summary}
 
     @_track_capability("site_switch_dot1x_candidates_summary")
@@ -20044,6 +20068,7 @@ class OmadaOpenApiClient:
                                   self._site_client_filter_options_request_valid(path) or
                                   self._site_eap_dot1x_candidates_request_valid(path) or
                                   self._site_eap_dot1x_settings_request_valid(path) or
+                                  self._site_mac_auth_settings_request_valid(path) or
                                   self._site_switch_dot1x_candidates_request_valid(path) or
                                   self._site_switch_support_request_valid(path) or
                                   self._experience_index_request_valid(path) or
@@ -22973,6 +22998,11 @@ class OmadaOpenApiClient:
     def _site_eap_dot1x_settings_request_valid(self, path: str) -> bool:
         match = re.fullmatch(
             r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/dot1x/eap", path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_mac_auth_settings_request_valid(self, path: str) -> bool:
+        match = re.fullmatch(
+            r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/mac-auth", path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_switch_dot1x_candidates_request_valid(self, path: str) -> bool:

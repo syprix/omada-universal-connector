@@ -1090,6 +1090,13 @@ class OperationRegistryTests(unittest.TestCase):
                          "/openapi/v1/{controller_id}/sites/{site_id}/dot1x/eap")
         self.assertEqual(bindings, (("site_ref", "0123456789abcdef01234567"),))
         op, bindings = REGISTRY.match(
+            "GET", "/v1/sites/0123456789abcdef01234567/mac-auth/settings-summary")
+        self.assertEqual(op.operation_id, "site_mac_auth_settings_summary")
+        self.assertEqual(op.upstream_method, "GET")
+        self.assertEqual(op.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/mac-auth")
+        self.assertEqual(bindings, (("site_ref", "0123456789abcdef01234567"),))
+        op, bindings = REGISTRY.match(
             "GET", "/v1/sites/0123456789abcdef01234567/dot1x/switch-candidates/summary")
         self.assertEqual(op.operation_id, "site_switch_dot1x_candidates_summary")
         self.assertEqual(bindings, (("site_ref", "0123456789abcdef01234567"),))
@@ -1842,6 +1849,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_client_filter_options_summary",
             "site_eap_dot1x_candidates_summary",
             "site_eap_dot1x_settings_summary",
+            "site_mac_auth_settings_summary",
             "site_switch_dot1x_candidates_summary",
             "site_switch_support",
             "experience_index",

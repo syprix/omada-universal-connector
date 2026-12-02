@@ -4051,6 +4051,22 @@
             "response": "OperationResponseDot1xBasicInfoEapOpenApiVO with result Dot1xBasicInfoEapOpenApiVO: required enable boolean; optional radiusProfileId string and macFormat int32; guestVlanSetting object is additionally documented in Hardware/CBC.",
             "connector_projection": "One fixed query-free site GET. Returns the documented enable Boolean only when strictly typed, plus presence/type states for optional documented fields. The radius profile ID, MAC-format value and guest-VLAN object contents are never returned; guestVlanSetting is only documented for Hardware/CBC. Missing, null or invalid enable is unknown and partial. This describes saved configuration only, not active authentication or AP support."
           }
+        },
+        "site_mac_auth_settings_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getMacAuthSetting_1",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none",
+            "request_body": false,
+            "response": "OperationResponseMacAuthOpenApiVO with result MacAuthOpenApiVO; all properties optional: enable boolean, ssids array, radiusProfileId string, mabEnable boolean, macFormat int32, emptyPwdEnable boolean and nasId string.",
+            "connector_projection": "One fixed query-free site GET. Returns the optional enable Boolean only when strictly typed and presence/type states for all documented fields. SSID array elements, profile and NAS IDs, MAC-format values, and MAB/password Boolean values are never returned or counted. Missing optional fields alone do not mark partial; null or invalid types and unknown fields do. The result describes saved configuration only, not active authentication or AP support."
+          }
         }
       }
     },
@@ -8046,6 +8062,22 @@
             "response": "OperationResponseDot1xBasicInfoEapOpenApiVO with result Dot1xBasicInfoEapOpenApiVO: required enable boolean; optional radiusProfileId string and macFormat int32; guestVlanSetting object is additionally documented in Hardware/CBC.",
             "connector_projection": "One fixed query-free site GET. Returns the documented enable Boolean only when strictly typed, plus presence/type states for optional documented fields. The radius profile ID, MAC-format value and guest-VLAN object contents are never returned; guestVlanSetting is only documented for Hardware/CBC. Missing, null or invalid enable is unknown and partial. This describes saved configuration only, not active authentication or AP support."
           }
+        },
+        "site_mac_auth_settings_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getMacAuthSetting_1",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none",
+            "request_body": false,
+            "response": "OperationResponseMacAuthOpenApiVO with result MacAuthOpenApiVO; all properties optional: enable boolean, ssids array, radiusProfileId string, mabEnable boolean, macFormat int32, emptyPwdEnable boolean and nasId string.",
+            "connector_projection": "One fixed query-free site GET. Returns the optional enable Boolean only when strictly typed and presence/type states for all documented fields. SSID array elements, profile and NAS IDs, MAC-format values, and MAB/password Boolean values are never returned or counted. Missing optional fields alone do not mark partial; null or invalid types and unknown fields do. The result describes saved configuration only, not active authentication or AP support."
+          }
         }
       }
     },
@@ -11947,6 +11979,22 @@
             "request_body": false,
             "response": "OperationResponseDot1xBasicInfoEapOpenApiVO with result Dot1xBasicInfoEapOpenApiVO: required enable boolean; optional radiusProfileId string and macFormat int32; guestVlanSetting is not documented in this source.",
             "connector_projection": "One fixed query-free site GET. Returns the documented enable Boolean only when strictly typed, plus presence/type states for optional documented fields. The radius profile ID, MAC-format value and guest-VLAN object contents are never returned; guestVlanSetting is only documented for Hardware/CBC. Missing, null or invalid enable is unknown and partial. This describes saved configuration only, not active authentication or AP support."
+          }
+        },
+        "site_mac_auth_settings_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getMacAuthSetting",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": "none",
+            "request_body": false,
+            "response": "OperationResponseMacAuthOpenApiVO with result MacAuthOpenApiVO; all properties optional: enable boolean, ssids array, radiusProfileId string, mabEnable boolean, macFormat int32, emptyPwdEnable boolean and nasId string.",
+            "connector_projection": "One fixed query-free site GET. Returns the optional enable Boolean only when strictly typed and presence/type states for all documented fields. SSID array elements, profile and NAS IDs, MAC-format values, and MAB/password Boolean values are never returned or counted. Missing optional fields alone do not mark partial; null or invalid types and unknown fields do. The result describes saved configuration only, not active authentication or AP support."
           }
         }
       }

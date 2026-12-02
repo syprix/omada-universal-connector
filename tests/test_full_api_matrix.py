@@ -510,6 +510,28 @@ class FullApiMatrixTests(unittest.TestCase):
                 self.assertIn("guestVlanSetting object", review["response"])
             self.assertIn("not active authentication", review["connector_projection"])
 
+    def test_mac_auth_settings_contract_documents_optional_redacted_fields(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        for source in matrix["sources"]:
+            row = source["operations"]["site_mac_auth_settings_summary"]
+            self.assertTrue(row["documented"])
+            self.assertEqual(row["live_support"], "unknown")
+            review = row["contract_review"]
+            expected_id = ("getMacAuthSetting" if source["label"].startswith("ER7212PC")
+                           else "getMacAuthSetting_1")
+            self.assertEqual(review["operation_id"], expected_id)
+            self.assertEqual(review["permission"],
+                             "Site Settings Manager View Only or Network Config Page View Only")
+            self.assertEqual(review["query"], "none")
+            self.assertIn("all properties optional", review["response"])
+            for field in ("enable", "ssids", "radiusProfileId", "mabEnable",
+                          "macFormat", "emptyPwdEnable", "nasId"):
+                self.assertIn(field, review["response"])
+            self.assertIn("SSID array elements", review["connector_projection"])
+            self.assertIn("not active authentication", review["connector_projection"])
+
     def test_switch_dot1x_candidates_contract_is_common_and_live_unknown(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

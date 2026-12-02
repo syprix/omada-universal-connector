@@ -1911,6 +1911,17 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_eap_dot1x_settings_summary",
                 "site_ref": site_ref, **projected}
 
+    def read_site_mac_auth_settings_summary(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_mac_auth_settings_summary", site_ref))
+        from app.site_mac_auth_settings_summary import summarize_site_mac_auth_settings
+        projected = summarize_site_mac_auth_settings({
+            "enable": True, "ssids": ["private-ssid"],
+            "radiusProfileId": "private-profile-id", "mabEnable": True,
+            "macFormat": 14, "emptyPwdEnable": False, "nasId": "private-nas-id",
+        })
+        return {"status": "ok", "resource": "site_mac_auth_settings_summary",
+                "site_ref": site_ref, **projected}
+
     def read_site_switch_dot1x_candidates_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_switch_dot1x_candidates_summary", site_ref))
         return {"status": "ok", "resource": "site_switch_dot1x_candidates_summary",
@@ -9592,6 +9603,28 @@ class OpenApiHttpTests(unittest.TestCase):
             self.assertNotIn(marker, repr(rpc))
         self.assertEqual(self.fake.calls,
                          [("site_eap_dot1x_settings_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_redacted_site_mac_auth_settings(self) -> None:
+        site_ref = "c" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/mac-auth/settings-summary", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["resource"], "site_mac_auth_settings_summary")
+        self.assertTrue(response["data"]["enable"])
+        self.assertFalse(response["partial"])
+        request = {"jsonrpc": "2.0", "id": 253, "method": "tools/call",
+                   "params": {"name": "omada_site_mac_auth_settings_summary",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        projected = rpc["result"]["structuredContent"]
+        self.assertEqual(projected["resource"], "site_mac_auth_settings_summary")
+        self.assertTrue(projected["data"]["enable"])
+        for marker in ("private-ssid", "private-profile-id", "private-nas-id", "14"):
+            self.assertNotIn(marker, repr(response))
+            self.assertNotIn(marker, repr(rpc))
+        self.assertEqual(self.fake.calls,
+                         [("site_mac_auth_settings_summary", site_ref)] * 2)
 
     def test_site_bluetooth_advertising_v2_errors_stay_public_and_redacted(self) -> None:
         site_ref = "a" * 24
