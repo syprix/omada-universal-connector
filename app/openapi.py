@@ -14961,16 +14961,19 @@ class OmadaOpenApiClient:
         site_id = self._resolve_site_ref(site_ref)
         path = (self._SITE_IBEACON_DEVICE_INVENTORY_PATH.format(
             controller_id=self.config.controller_id, site_id=site_id) + "?page=1&pageSize=100")
-        grid = self._request_json("GET", path, token=self._access_token())
+        payload = self._request_json("GET", path, token=self._access_token())
         try:
             from .site_ibeacon_device_inventory import (
                 SiteIbeaconDeviceInventoryError, project_site_ibeacon_device_inventory,
+                unwrap_site_ibeacon_device_inventory,
             )
         except ImportError:  # direct execution in the image
             from site_ibeacon_device_inventory import (
                 SiteIbeaconDeviceInventoryError, project_site_ibeacon_device_inventory,
+                unwrap_site_ibeacon_device_inventory,
             )
         try:
+            grid = unwrap_site_ibeacon_device_inventory(payload)
             projected = project_site_ibeacon_device_inventory(grid)
         except SiteIbeaconDeviceInventoryError:
             raise OpenApiError("openapi_response_invalid") from None

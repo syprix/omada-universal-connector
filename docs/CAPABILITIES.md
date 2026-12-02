@@ -1,6 +1,6 @@
 # Capability evidence
 
-`GET /v1/sites/{site_ref}/ibeacon-device-inventory-coverage` and MCP tool `omada_site_ibeacon_device_inventory_coverage` read one fixed first page from the separately documented top-level site iBeacon-capable-device grid. Output contains delivered-row and documented-field presence/type counts only; identifiers, names, model/firmware text and source values are omitted. It does not claim that listed devices support iBeacon or that the full site inventory was returned. Live support is unknown.
+`GET /v1/sites/{site_ref}/ibeacon-device-inventory-coverage` and MCP tool `omada_site_ibeacon_device_inventory_coverage` read one fixed first page from the separately documented top-level site iBeacon-capable-device grid. The three manufacturer exports document that direct grid; a separate OC200 live read returned a successful `errorCode=0` envelope whose `result` contained exactly the documented grid fields, accepted only as a route-specific observed form. Output contains delivered-row and documented-field presence/type counts only; identifiers, names, model/firmware text and source values are omitted. It does not claim that listed devices support iBeacon or that the full site inventory was returned. Live support is unknown.
 
 `GET /v1/sites/{site_ref}/topology/snapshot-summary` and MCP tool
 `omada_site_topology_snapshot_summary` summarize the documented v2 site

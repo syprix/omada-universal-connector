@@ -45,6 +45,7 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertEqual(review["operation_id"], "getGridBtIbeaconDevices")
             self.assertEqual(review["query"], {"page": 1, "pageSize": 100})
             self.assertIn("top-level grid", review["response"].lower())
+            self.assertIn("route-specific observed envelope", review["connector_projection"])
 
     def test_topology_clients_by_device_is_documented_in_hardware_and_cbc(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"

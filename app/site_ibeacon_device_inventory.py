@@ -9,11 +9,39 @@ class SiteIbeaconDeviceInventoryError(ValueError):
 
 
 _GRID_FIELDS = {"totalRows", "currentPage", "currentSize", "data"}
+_ENVELOPE_FIELDS = {"errorCode", "result"}
+_ENVELOPE_ALLOWED_FIELDS = _ENVELOPE_FIELDS | {"msg"}
 _STRING_FIELDS = {"mac", "name", "showModel", "firmwareVersion", "deviceType"}
 _INT32_FIELDS = {"type", "statusCategory"}
 _ROW_FIELDS = _STRING_FIELDS | _INT32_FIELDS
 _INT32_MIN = -(2 ** 31)
 _INT32_MAX = 2 ** 31
+
+
+def unwrap_site_ibeacon_device_inventory(payload: Any) -> dict[str, object]:
+    """Accept the documented direct grid or the single observed success envelope."""
+    if not isinstance(payload, dict) or not (_ENVELOPE_FIELDS & payload.keys()):
+        if isinstance(payload, dict):
+            return payload
+        raise SiteIbeaconDeviceInventoryError("response_invalid")
+    if (not _ENVELOPE_FIELDS <= payload.keys() <= _ENVELOPE_ALLOWED_FIELDS
+            or type(payload["errorCode"]) is not int or payload["errorCode"] != 0
+            or ("msg" in payload and not isinstance(payload["msg"], str))):
+        raise SiteIbeaconDeviceInventoryError("response_invalid")
+    grid = payload.get("result")
+    if not isinstance(grid, dict) or set(grid) != _GRID_FIELDS:
+        raise SiteIbeaconDeviceInventoryError("response_invalid")
+    total_rows = grid["totalRows"]
+    current_page = grid["currentPage"]
+    current_size = grid["currentSize"]
+    rows = grid["data"]
+    if (type(total_rows) is not int or not 0 <= total_rows < 2 ** 63
+            or type(current_page) is not int or current_page != 1
+            or not isinstance(rows, list) or len(rows) > 100
+            or type(current_size) is not int or current_size < 0 or current_size > 100
+            or current_size not in (len(rows), 100) or total_rows < len(rows)):
+        raise SiteIbeaconDeviceInventoryError("response_invalid")
+    return grid
 
 
 def project_site_ibeacon_device_inventory(grid: Any) -> dict[str, object]:
