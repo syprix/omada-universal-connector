@@ -2247,6 +2247,53 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertEqual(route["connector_source_status"], "implemented_read")
         self.assertEqual(route["live_status"], "unknown_not_checked_by_this_offline_tool")
 
+    def test_site_monitored_recovery_inventories_match_three_sources_and_fixed_routes(self) -> None:
+        matrix = json.loads((Path(__file__).resolve().parents[1] /
+                             "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))
+        expected = {
+            "site_monitor_device_inventory_coverage": (
+                "getGridMonitorDevice", "uplinkDevice"),
+            "site_monitor_client_inventory_coverage": (
+                "getGridMonitorClient", "ClientUplinkDevice"),
+        }
+        for source in matrix["sources"]:
+            for key, (operation_id, uplink) in expected.items():
+                with self.subTest(source=source["label"], operation=key):
+                    row = source["operations"][key]
+                    self.assertTrue(row["documented"])
+                    self.assertEqual(row["live_support"], "unknown")
+                    review = row["contract_review"]
+                    self.assertEqual(review["operation_id"], operation_id)
+                    self.assertIn("Device Recovery View Only", review["permission"])
+                    self.assertIn("page=1", review["query"])
+                    self.assertIn("first page", review["connector_projection"])
+                    self.assertIn("eligible candidates", review["connector_projection"])
+                    self.assertIn("mac string", review["response"])
+                    self.assertIn(f"{uplink} object", review["response"])
+        er = next(source for source in matrix["sources"] if source["label"] == "ER7212PC 6.2.14")
+        self.assertIn("generic result object", er["operations"][
+            "site_monitor_device_inventory_coverage"]["contract_review"]["response"])
+        spec = document()
+        spec["paths"] = {
+            "/openapi/v1/{omadacId}/sites/{siteId}/monitor-device/grids": {
+                "get": {"operationId": "getGridMonitorDevice", "responses": {"200": {}}},
+            },
+            "/openapi/v1/{omadacId}/sites/{siteId}/monitor-client/grids": {
+                "get": {"operationId": "getGridMonitorClient", "responses": {"200": {}}},
+            },
+        }
+        path = self.write_zip("monitored-recovery-inventory.zip", spec)
+        generated = build_matrix([("hardware", path)])
+        self.assertEqual(
+            {(row["method"], row["path"]): row["connector_source_status"]
+             for row in generated["operations"]},
+            {("GET", "/openapi/v1/{}/sites/{}/monitor-device/grids"):
+             "implemented_read",
+             ("GET", "/openapi/v1/{}/sites/{}/monitor-client/grids"):
+             "implemented_read"})
+        self.assertTrue(all(row["live_status"] == "unknown_not_checked_by_this_offline_tool"
+                            for row in generated["operations"]))
+
     def test_ap_retry_drop_is_reviewed_against_all_source_exports(self) -> None:
         matrix = json.loads((Path(__file__).resolve().parents[1] /
                              "docs/CONTRACT_MATRIX.json").read_text(encoding="utf-8"))

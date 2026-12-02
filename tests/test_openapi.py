@@ -1718,6 +1718,83 @@ class OpenApiClientTests(unittest.TestCase):
                 projected = self.client.read_site_eligible_device_recovery_inventory_coverage(site_ref)
             self.assertTrue(projected["partial"])
 
+    def test_site_monitored_recovery_reads_use_distinct_fixed_first_pages(self) -> None:
+        site_ref = "d" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-monitored"
+        cases = (
+            ("device", "monitor-device", "read_site_monitor_device_inventory_coverage",
+             "site_monitor_device_inventory_coverage", "device", {
+                 "mac": "marker-mac", "name": "marker-device-name", "ip": "marker-ip",
+                 "monitoringStatus": 2, "recoveryCycles": 1,
+                 "eligibleFlag": True, "notEligibleReason": "marker-reason",
+                 "uplinkDevice": {"name": "marker-uplink"},
+             }),
+            ("client", "monitor-client", "read_site_monitor_client_inventory_coverage",
+             "site_monitor_client_inventory_coverage", "client", {
+                 "mac": "marker-mac", "name": "marker-client-name", "ip": "marker-ip",
+                 "monitoringStatus": 3, "recoveryCycles": 2,
+                 "eligibleFlag": False, "notEligibleReason": "marker-reason",
+                 "ClientUplinkDevice": {"name": "marker-uplink"},
+             }),
+        )
+        for _, segment, method_name, resource, path_kind, row in cases:
+            with self.subTest(path_kind=path_kind):
+                path = (f"/openapi/v1/controller_1/sites/site-monitored/{segment}/grids"
+                        "?page=1&pageSize=100")
+                connection = self.respond({"errorCode": 0, "result": {
+                    "totalRows": 90, "currentPage": 1, "currentSize": 1, "data": [row]}})
+                with patch.object(self.client, "_access_token", return_value="token"), \
+                        patch.object(self.client, "_connection", return_value=connection) as connect:
+                    result = getattr(self.client, method_name)(site_ref)
+                connect.assert_called_once_with()
+                self.assertEqual(connection.calls[0][:2], ("GET", path))
+                self.assertEqual(result["resource"], resource)
+                self.assertEqual(result["row_count"], 1)
+                self.assertFalse(result["partial"])
+                self.assertNotIn("eligible_true_count", result)
+                encoded = json.dumps(result, sort_keys=True)
+                for marker in ("marker-mac", "marker-device-name", "marker-client-name",
+                               "marker-ip", "marker-reason", "marker-uplink"):
+                    self.assertNotIn(marker, encoded)
+
+    def test_site_monitored_recovery_allowlist_rejects_route_and_query_variants(self) -> None:
+        bases = (
+            "/openapi/v1/controller_1/sites/site-1/monitor-device/grids?page=1&pageSize=100",
+            "/openapi/v1/controller_1/sites/site-1/monitor-client/grids?page=1&pageSize=100",
+        )
+        rejected = []
+        for base in bases:
+            rejected.extend((
+                ("GET", base.replace("?page=1&pageSize=100", "")),
+                ("GET", base.replace("page=1&pageSize=100", "page=2&pageSize=100")),
+                ("GET", base + "&searchKey=x"),
+                ("GET", base.replace("controller_1", "controller_2")),
+                ("POST", base),
+                ("GET", base + "/extra"),
+            ))
+        with patch.object(self.client, "_connection") as connect:
+            for method, path in rejected:
+                with self.subTest(method=method, path=path):
+                    with self.assertRaisesRegex(OpenApiError, "openapi_path_rejected"):
+                        self.client._request_json(method, path, token="token")
+        connect.assert_not_called()
+
+    def test_site_monitored_recovery_rejects_invalid_envelopes(self) -> None:
+        site_ref = "e" * 24
+        self.client._site_ids_by_ref[site_ref] = "site-monitored"
+        for method_name in ("read_site_monitor_device_inventory_coverage",
+                            "read_site_monitor_client_inventory_coverage"):
+            for payload in (
+                    {"errorCode": True, "result": {"data": []}},
+                    {"errorCode": 0, "result": {"data": {}}},
+                    {"errorCode": 0, "result": {"data": [{}] * 101}},
+            ):
+                with self.subTest(method=method_name, error_code=payload.get("errorCode")):
+                    with patch.object(self.client, "_access_token", return_value="token"), \
+                            patch.object(self.client, "_request_json", return_value=payload):
+                        with self.assertRaisesRegex(OpenApiError, "openapi_response_invalid"):
+                            getattr(self.client, method_name)(site_ref)
+
     def test_upgrade_schedule_allowlist_rejects_nonexact_requests_before_connecting(self) -> None:
         base = "/openapi/v1/controller_1/sites/site-1/upgrade-schedules"
         rejected = (

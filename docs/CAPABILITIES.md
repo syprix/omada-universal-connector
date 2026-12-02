@@ -2479,6 +2479,22 @@ or recovery. The contract lists AP, switch and gateway as possible client
 types; actual eligibility and hardware support remain unverified. The source
 requires Device Recovery View Only.
 
+## Site monitored recovery inventory coverage
+
+`GET /v1/sites/{site_ref}/monitor-device-inventory-coverage` and
+`GET /v1/sites/{site_ref}/monitor-client-inventory-coverage` read separate,
+site-bound configured Intelli Recover lists, using only the first page
+(`page=1&pageSize=100`). They are distinct from the eligible-candidate lists;
+the contract does not define those lists as complements. The readers return
+bounded row counts and documented grid/field presence and type counts, plus
+malformed/unknown counts and `partial`. They omit identifiers, addresses,
+names, reasons, field values, rows and nested uplink contents. Missing optional
+fields alone do not mark a result partial; required `mac`, null/invalid types,
+malformed rows and unknown fields do. No monitoring/recovery action is taken,
+and the first page does not claim server completeness or model support. All
+three exports document Device Recovery View Only. ER7212PC declares a generic
+`result` object while retaining the typed grid/row schemas and example.
+
 ## Site eligible device recovery inventory coverage
 
 `GET /v1/sites/{site_ref}/eligible-device-recovery-inventory-coverage` reads
