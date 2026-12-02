@@ -3681,6 +3681,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_past_connection_inventory_coverage":
                     result = client.read_site_past_connection_inventory_coverage(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_eligible_client_recovery_inventory_coverage":
+                    result = client.read_site_eligible_client_recovery_inventory_coverage(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_disaster_mode_status":
                     result = client.read_site_disaster_mode_status(
                         registry_bindings["site_ref"])

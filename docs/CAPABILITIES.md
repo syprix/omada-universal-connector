@@ -2462,3 +2462,19 @@ the projection partial; explicit nulls, invalid types, malformed rows and
 unknown fields do. It does not claim that the first page is the complete server
 list. The three exports document Site Insight Manager View Only or Site Clients
 Manager View Only; live hardware support remains unknown.
+
+## Site eligible client recovery inventory coverage
+
+`GET /v1/sites/{site_ref}/eligible-client-recovery-inventory-coverage` reads
+only the first `getEligibleClientList` page with fixed `page=1&pageSize=100`.
+The manufacturer allows page sizes from 1 to 1000; 100 is the local bound.
+The reader returns delivered-row and documented field presence/type counts,
+plus counts for the documented `eligibleFlag` Boolean. It omits all client and
+uplink identifiers, addresses, names, model/reason text, field values, nested
+`ClientUplinkDevice` contents, rows and raw responses. Missing optional fields
+alone do not mark the projection partial; missing required `mac`, explicit
+nulls, invalid types, malformed rows and unknown fields do. It does not claim
+that the first page is the complete server list and does not enable monitoring
+or recovery. The contract lists AP, switch and gateway as possible client
+types; actual eligibility and hardware support remain unverified. The source
+requires Device Recovery View Only.
