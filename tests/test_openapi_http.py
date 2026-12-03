@@ -1874,6 +1874,11 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_group_profiles_coverage",
                 "source_state": "empty", "row_count": 0, "partial": False}
 
+    def read_site_ppsk_profile_inventory(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_ppsk_profile_inventory", site_ref))
+        return {"status": "ok", "resource": "site_ppsk_profile_inventory",
+                "source_state": "empty", "row_count": 0, "partial": False}
+
     def read_site_vlan_ssid_usage_summary(self, site_ref: str, network_ref: str,
                                           vlan_id: int) -> dict[str, object]:
         self.calls.append(("site_vlan_ssid_usage_summary", site_ref, network_ref, vlan_id))
@@ -12244,6 +12249,27 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(body["resource"], "site_group_profiles_coverage")
         self.assertEqual(self.fake.calls[-1],
                          ("site_group_profiles_coverage", site_ref))
+
+    def test_site_ppsk_profile_inventory_is_available_over_http_and_mcp(self) -> None:
+        site_ref = "a" * 24
+        status, body = self.request(
+            f"/v1/sites/{site_ref}/ppsk-profiles/coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["resource"], "site_ppsk_profile_inventory")
+        self.assertEqual(self.fake.calls[-1],
+                         ("site_ppsk_profile_inventory", site_ref))
+        status, response = self.request_post("/mcp", {
+            "jsonrpc": "2.0", "id": 401, "method": "tools/call",
+            "params": {"name": "omada_site_ppsk_profile_inventory",
+                       "arguments": {"site_ref": site_ref}},
+        }, self.token)
+        self.assertEqual(status, 200)
+        self.assertNotIn("isError", response)
+        self.assertEqual(response["result"]["structuredContent"]["resource"],
+                         "site_ppsk_profile_inventory")
+        self.assertEqual(response["result"]["structuredContent"], body)
+        self.assertEqual(self.fake.calls[-1],
+                         ("site_ppsk_profile_inventory", site_ref))
         status, response = self.request_post("/mcp", {
             "jsonrpc": "2.0", "id": 400, "method": "tools/call",
             "params": {"name": "omada_site_group_profiles_coverage",

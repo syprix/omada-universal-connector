@@ -98,6 +98,23 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertIn("500 rows", review["connector_projection"])
             self.assertIn("no completeness marker", review["connector_projection"])
 
+    def test_site_ppsk_profile_inventory_is_documented_in_all_three_sources(self):
+        path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
+        matrix = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        for source in matrix["sources"]:
+            operation = source["operations"]["site_ppsk_profile_inventory"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            review = operation["contract_review"]
+            self.assertEqual(review["operation_id"], "getPPSKProfiles")
+            self.assertEqual(review["query"], {})
+            self.assertIn("profileName", review["response"])
+            self.assertIn("SSID array contents are never returned or inspected",
+                          review["connector_projection"])
+        self.assertEqual(IMPLEMENTED[("GET", "/openapi/v1/{controller_id}/sites/"
+                                      "{site_id}/ppsk-profiles")], "implemented_read")
+
     def test_site_access_control_policy_coverage_matches_three_source_contract(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))

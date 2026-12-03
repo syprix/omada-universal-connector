@@ -1432,6 +1432,16 @@ contents, and it does not establish list completeness, effective rules or
 enforcement. All three supplied exports document the route and view-only
 permissions. Live support is unknown.
 
+`omada_site_ppsk_profile_inventory` reads the separate fixed site PPSK profile
+list at `GET /v1/sites/{site_ref}/ppsk-profiles/coverage`. It inspects at most
+1,000 rows and returns aggregate row counts plus presence/type counts for the
+documented optional `id` and `ssid` fields and required `profileName` field.
+It never returns profile IDs or names and does not inspect SSID array entries.
+The fixed request has no query or filters. Hardware Controller 6.3, CBC
+Standard 6.3 and ER7212PC 6.2.14 document the route with
+`Site Settings Manager View Only` or `Network Config Page View Only`. Live
+support and hardware applicability are unknown.
+
 Per-network DHCP server capabilities are exposed at
 `GET /v1/sites/{site_ref}/networks/{network_ref}/dhcp-server/capabilities`.
 The network reference must come from that site's network inventory. The

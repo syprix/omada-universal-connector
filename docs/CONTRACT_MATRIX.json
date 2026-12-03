@@ -4115,7 +4115,7 @@
             "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
           }
         },
-        "site_jumbo_frame_setting_summary":         {
+        "site_jumbo_frame_setting_summary": {
           "documented": true,
           "live_support": "unknown",
           "contract_review": {
@@ -4141,6 +4141,18 @@
             "request_body": false,
             "response": "OperationResponseAuditLogNotificationSettingOpenApiVO; result has optional object webhookConfig and optional array auditLogNotifications.",
             "projection": "Only top-level presence and types plus a bounded auditLogNotifications array count. Does not inspect nested webhookConfig contents or notification rows; exposes no rules, URLs, IDs, tokens, configuration values or source text."
+          }
+        },
+        "site_ppsk_profile_inventory": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getPPSKProfiles",
+            "permission": "Site Settings Manager View Only; Network Config Page View Only",
+            "query": {},
+            "response": "List of PpskProfileBriefInfo rows. id is an optional string, profileName is a required string, and ssid is an optional array.",
+            "connector_projection": "Fixed site-bound GET with no query or filter; inspects at most 1,000 rows and returns only row counts plus documented field-presence/type counts. IDs, profile names, and SSID array contents are never returned or inspected. Missing required fields, malformed rows, extra fields, and omitted rows mark coverage partial; optional fields may be absent.",
+            "live_support": "unknown"
           }
         }
       }
@@ -8201,7 +8213,7 @@
             "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
           }
         },
-        "site_jumbo_frame_setting_summary":         {
+        "site_jumbo_frame_setting_summary": {
           "documented": true,
           "live_support": "unknown",
           "contract_review": {
@@ -8227,6 +8239,18 @@
             "request_body": false,
             "response": "OperationResponseAuditLogNotificationSettingOpenApiVO; result has optional object webhookConfig and optional array auditLogNotifications.",
             "projection": "Only top-level presence and types plus a bounded auditLogNotifications array count. Does not inspect nested webhookConfig contents or notification rows; exposes no rules, URLs, IDs, tokens, configuration values or source text."
+          }
+        },
+        "site_ppsk_profile_inventory": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getPPSKProfiles",
+            "permission": "Site Settings Manager View Only; Network Config Page View Only",
+            "query": {},
+            "response": "List of PpskProfileBriefInfo rows. id is an optional string, profileName is a required string, and ssid is an optional array.",
+            "connector_projection": "Fixed site-bound GET with no query or filter; inspects at most 1,000 rows and returns only row counts plus documented field-presence/type counts. IDs, profile names, and SSID array contents are never returned or inspected. Missing required fields, malformed rows, extra fields, and omitted rows mark coverage partial; optional fields may be absent.",
+            "live_support": "unknown"
           }
         }
       }
@@ -12195,7 +12219,7 @@
             "projection": "Requires an explicit opaque device_ref. Refreshes one unique site and its same-site device inventory, verifies that exact reference uniquely identifies a supported AP or gateway, and verifies its normalized MAC maps to no other inventory row. Missing, foreign, ambiguous, unsupported, or inconsistent bindings stop before the target GET; there is no replacement selection. Sends exactly one first-page GET with page=1&pageSize=100 and no filters or follow-up. Returns only bounded grid/row field presence/type counts, delivered-row count and malformed/unknown/omitted counts. Never returns source values, identifiers, times, addresses, statistics, nested contents or raw rows. Describes only the delivered page, not full incident history. Distinct from the time-bounded /health/incident/{mac} brief count and general site incident list."
           }
         },
-        "site_jumbo_frame_setting_summary":         {
+        "site_jumbo_frame_setting_summary": {
           "documented": false,
           "live_support": "unknown",
           "contract_review": {
@@ -12221,6 +12245,18 @@
             "request_body": false,
             "response": "OperationResponseAuditLogNotificationSettingOpenApiVO; result has optional object webhookConfig and optional array auditLogNotifications.",
             "projection": "Only top-level presence and types plus a bounded auditLogNotifications array count. Does not inspect nested webhookConfig contents or notification rows; exposes no rules, URLs, IDs, tokens, configuration values or source text."
+          }
+        },
+        "site_ppsk_profile_inventory": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getPPSKProfiles",
+            "permission": "Site Settings Manager View Only; Network Config Page View Only",
+            "query": {},
+            "response": "List of PpskProfileBriefInfo rows. id is an optional string, profileName is a required string, and ssid is an optional array.",
+            "connector_projection": "Fixed site-bound GET with no query or filter; inspects at most 1,000 rows and returns only row counts plus documented field-presence/type counts. IDs, profile names, and SSID array contents are never returned or inspected. Missing required fields, malformed rows, extra fields, and omitted rows mark coverage partial; optional fields may be absent.",
+            "live_support": "unknown"
           }
         }
       }
