@@ -77,12 +77,29 @@ class SiteIpsSignatureCoverageTests(unittest.TestCase):
         self.assertEqual(result["data"]["record_count"], 1000)
         self.assertTrue(result["partial"])
 
+    def test_requested_page_size_is_accepted_for_empty_or_short_pages(self):
+        for rows, total, partial in (([], 0, False), ([], 3, True),
+                                     ([dict(FIELDS)], 1, False), ([dict(FIELDS)], 3, True)):
+            payload = page(1, rows, total)
+            payload["result"]["currentSize"] = 100
+            with self.subTest(rows=len(rows), total=total), \
+                    patch.object(self.client, "_access_token", return_value="token"), \
+                    patch.object(self.client, "_request_json", return_value=payload) as request:
+                result = self.client.read_site_ips_signature_coverage(self.site_ref)
+            request.assert_called_once()
+            self.assertEqual(result["data"]["record_count"], len(rows))
+            self.assertEqual(result["data"]["reported_total_count"], total)
+            self.assertEqual(result["partial"], partial)
+
     def test_malformed_envelopes_and_pages_are_rejected(self):
         malformed = [
             {"errorCode": 0, "result": []},
             page(2, [], 0),
             page(1, [{"signature": "value"}] * 101, 101),
         ]
+        inconsistent_size = page(1, [], 0)
+        inconsistent_size["result"]["currentSize"] = 50
+        malformed.append(inconsistent_size)
         for payload in malformed:
             with self.subTest(payload_type=type(payload.get("result")).__name__), \
                     patch.object(self.client, "_access_token", return_value="token"), \
