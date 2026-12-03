@@ -3535,6 +3535,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif registry_operation == "site_ips_block_list_coverage":
                     result = client.read_site_ips_block_list_coverage(
                         registry_bindings["site_ref"])
+                elif registry_operation == "site_gateway_custom_acl_inventory_coverage":
+                    result = client.read_site_gateway_custom_acl_inventory_coverage(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_lan_network_interface_summary":
                     result = client.read_site_lan_network_interface_summary(
                         registry_bindings["site_ref"],

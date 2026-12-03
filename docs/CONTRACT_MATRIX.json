@@ -4178,6 +4178,24 @@
             "connector_projection": "Exactly one GET for page=1&pageSize=100. Returns row count, reported total, page metadata, and aggregate presence/type/missing/null/invalid counts for the five optional string fields. Never returns IDs, names, source/destination addresses, locations or other source values. Uses actual row count for omitted/partial semantics; no inference about activity or enforcement.",
             "live_support": "unknown"
           }
+        },
+        "site_gateway_custom_acl_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getOsgCustomAclList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/acls/osg-custom-acls",
+            "permission": "Site Settings Manager View Only",
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOGateway Custom ACL Info Entity with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Rows document id:string, index:int32, status:boolean, description:string, direction/policy/protocol:int32, sourceList/destinationList:string arrays, sourcePort/destinationPort:string, logStatus:boolean and hitCounts:int32. The two 6.3 exports mark the core fields required and port/hit count fields optional; ER7212PC does not provide a row required list.",
+            "platform_difference": "Same field/type schema in all three exports. Hardware/CBC mark ten row fields required; ER7212PC omits the required list. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
+            "connector_projection": "Exactly one site-bound GET for page=1&pageSize=100. Returns row count and aggregate presence/type/missing/null/invalid counts for documented top-level fields, plus bounded grid consistency and partial flags. Does not read nested array items or return any source values, rule names, IDs, addresses, ports, groups or actions. No inference about gateway support or ACL enforcement."
+          }
         }
       }
     },
@@ -8300,6 +8318,24 @@
             "connector_projection": "Exactly one GET for page=1&pageSize=100. Returns row count, reported total, page metadata, and aggregate presence/type/missing/null/invalid counts for the five optional string fields. Never returns IDs, names, source/destination addresses, locations or other source values. Uses actual row count for omitted/partial semantics; no inference about activity or enforcement.",
             "live_support": "unknown"
           }
+        },
+        "site_gateway_custom_acl_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getOsgCustomAclList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/acls/osg-custom-acls",
+            "permission": "Site Settings Manager View Only",
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOGateway Custom ACL Info Entity with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Rows document id:string, index:int32, status:boolean, description:string, direction/policy/protocol:int32, sourceList/destinationList:string arrays, sourcePort/destinationPort:string, logStatus:boolean and hitCounts:int32. The two 6.3 exports mark the core fields required and port/hit count fields optional; ER7212PC does not provide a row required list.",
+            "platform_difference": "Same field/type schema in all three exports. Hardware/CBC mark ten row fields required; ER7212PC omits the required list. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
+            "connector_projection": "Exactly one site-bound GET for page=1&pageSize=100. Returns row count and aggregate presence/type/missing/null/invalid counts for documented top-level fields, plus bounded grid consistency and partial flags. Does not read nested array items or return any source values, rule names, IDs, addresses, ports, groups or actions. No inference about gateway support or ACL enforcement."
+          }
         }
       }
     },
@@ -12329,6 +12365,24 @@
             "response": "OperationResponseGridVOIps Block List Entry contains GridVOIps Block List Entry with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Each Ips block list entry has five optional string fields: id, name, sourceIp, destination and sourceLocation.",
             "connector_projection": "Exactly one GET for page=1&pageSize=100. Returns row count, reported total, page metadata, and aggregate presence/type/missing/null/invalid counts for the five optional string fields. Never returns IDs, names, source/destination addresses, locations or other source values. Uses actual row count for omitted/partial semantics; no inference about activity or enforcement.",
             "live_support": "unknown"
+          }
+        },
+        "site_gateway_custom_acl_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getOsgCustomAclList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/acls/osg-custom-acls",
+            "permission": "Site Settings Manager View Only",
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "response_media_type": "application/json",
+            "response": "OperationResponseGridVOGateway Custom ACL Info Entity with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Rows document id:string, index:int32, status:boolean, description:string, direction/policy/protocol:int32, sourceList/destinationList:string arrays, sourcePort/destinationPort:string, logStatus:boolean and hitCounts:int32. The two 6.3 exports mark the core fields required and port/hit count fields optional; ER7212PC does not provide a row required list.",
+            "platform_difference": "Same field/type schema in all three exports. Hardware/CBC mark ten row fields required; ER7212PC omits the required list. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
+            "connector_projection": "Exactly one site-bound GET for page=1&pageSize=100. Returns row count and aggregate presence/type/missing/null/invalid counts for documented top-level fields, plus bounded grid consistency and partial flags. Does not read nested array items or return any source values, rule names, IDs, addresses, ports, groups or actions. No inference about gateway support or ACL enforcement."
           }
         }
       }

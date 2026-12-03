@@ -185,6 +185,31 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertEqual(review["query"]["pageSize"], "required int32; fixed to 100")
             self.assertIn("never returns", review["connector_projection"].lower())
 
+    def test_site_gateway_custom_acl_inventory_contract_is_documented_in_all_three_sources(self):
+        path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
+        matrix = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        expected_media = {"Hardware Controller 6.3.0": "*/*",
+                          "CBC Standard 6.3.0": "*/*",
+                          "ER7212PC 6.2.14": "application/json"}
+        for source in matrix["sources"]:
+            operation = source["operations"]["site_gateway_custom_acl_inventory_coverage"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            review = operation["contract_review"]
+            self.assertEqual(review["operation_id"], "getOsgCustomAclList")
+            self.assertEqual(review["method"], "GET")
+            self.assertIn("/acls/osg-custom-acls", review["path"])
+            self.assertEqual(review["permission"], "Site Settings Manager View Only")
+            self.assertEqual(review["query"], {
+                "page": "required int32; fixed to 1",
+                "pageSize": "required int32; fixed to 100",
+            })
+            self.assertEqual(review["response_media_type"], expected_media[source["label"]])
+            self.assertIn("top-level", review["connector_projection"])
+            self.assertIn("does not read nested array items",
+                          review["connector_projection"].lower())
+
     def test_site_session_limit_rule_coverage_matches_three_source_contract(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))
