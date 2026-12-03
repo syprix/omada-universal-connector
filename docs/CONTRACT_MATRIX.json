@@ -4196,6 +4196,24 @@
             "platform_difference": "Same field/type schema in all three exports. Hardware/CBC mark ten row fields required; ER7212PC omits the required list. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
             "connector_projection": "Exactly one site-bound GET for page=1&pageSize=100. Returns row count and aggregate presence/type/missing/null/invalid counts for documented top-level fields, plus bounded grid consistency and partial flags. Does not read nested array items or return any source values, rule names, IDs, addresses, ports, groups or actions. No inference about gateway support or ACL enforcement."
           }
+        },
+        "site_iot_server_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridIotServer",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/setting/iot/servers",
+            "permission": "Site Settings Manager View Only; Device Config Page View Only",
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "response_media_type": "*/*",
+            "response": "GridVOIotServerOpenApiVO with totalRows:int64, currentPage/currentSize:int32 and data[] IotServerOpenApiVO. The row contract has 16 documented top-level fields; nine are required. Two array fields and one object field have no usable interior-value contract for this projection.",
+            "platform_difference": "Same operation, permission, field types and required-field set in all three exports. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
+            "connector_projection": "One fixed site-bound page=1&pageSize=100 GET. Returns aggregate row counts and top-level field presence/type counts. Endpoint URL, access token and client ID fields are only included in one aggregate intentionally-omitted-known-field count; their values are never read. Array/object interiors and all values/enums/identifiers are never inspected or returned. Unknown keys are counted separately. No claim about installed-device support or server connectivity."
+          }
         }
       }
     },
@@ -8336,6 +8354,24 @@
             "platform_difference": "Same field/type schema in all three exports. Hardware/CBC mark ten row fields required; ER7212PC omits the required list. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
             "connector_projection": "Exactly one site-bound GET for page=1&pageSize=100. Returns row count and aggregate presence/type/missing/null/invalid counts for documented top-level fields, plus bounded grid consistency and partial flags. Does not read nested array items or return any source values, rule names, IDs, addresses, ports, groups or actions. No inference about gateway support or ACL enforcement."
           }
+        },
+        "site_iot_server_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridIotServer",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/setting/iot/servers",
+            "permission": "Site Settings Manager View Only; Device Config Page View Only",
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "response_media_type": "*/*",
+            "response": "GridVOIotServerOpenApiVO with totalRows:int64, currentPage/currentSize:int32 and data[] IotServerOpenApiVO. The row contract has 16 documented top-level fields; nine are required. Two array fields and one object field have no usable interior-value contract for this projection.",
+            "platform_difference": "Same operation, permission, field types and required-field set in all three exports. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
+            "connector_projection": "One fixed site-bound page=1&pageSize=100 GET. Returns aggregate row counts and top-level field presence/type counts. Endpoint URL, access token and client ID fields are only included in one aggregate intentionally-omitted-known-field count; their values are never read. Array/object interiors and all values/enums/identifiers are never inspected or returned. Unknown keys are counted separately. No claim about installed-device support or server connectivity."
+          }
         }
       }
     },
@@ -12383,6 +12419,24 @@
             "response": "OperationResponseGridVOGateway Custom ACL Info Entity with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Rows document id:string, index:int32, status:boolean, description:string, direction/policy/protocol:int32, sourceList/destinationList:string arrays, sourcePort/destinationPort:string, logStatus:boolean and hitCounts:int32. The two 6.3 exports mark the core fields required and port/hit count fields optional; ER7212PC does not provide a row required list.",
             "platform_difference": "Same field/type schema in all three exports. Hardware/CBC mark ten row fields required; ER7212PC omits the required list. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
             "connector_projection": "Exactly one site-bound GET for page=1&pageSize=100. Returns row count and aggregate presence/type/missing/null/invalid counts for documented top-level fields, plus bounded grid consistency and partial flags. Does not read nested array items or return any source values, rule names, IDs, addresses, ports, groups or actions. No inference about gateway support or ACL enforcement."
+          }
+        },
+        "site_iot_server_inventory_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridIotServer",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/setting/iot/servers",
+            "permission": "Site Settings Manager View Only; Device Config Page View Only",
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "response_media_type": "application/json",
+            "response": "GridVOIotServerOpenApiVO with totalRows:int64, currentPage/currentSize:int32 and data[] IotServerOpenApiVO. The row contract has 16 documented top-level fields; nine are required. Two array fields and one object field have no usable interior-value contract for this projection.",
+            "platform_difference": "Same operation, permission, field types and required-field set in all three exports. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
+            "connector_projection": "One fixed site-bound page=1&pageSize=100 GET. Returns aggregate row counts and top-level field presence/type counts. Endpoint URL, access token and client ID fields are only included in one aggregate intentionally-omitted-known-field count; their values are never read. Array/object interiors and all values/enums/identifiers are never inspected or returned. Unknown keys are counted separately. No claim about installed-device support or server connectivity."
           }
         }
       }

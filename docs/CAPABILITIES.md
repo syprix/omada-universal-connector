@@ -2624,3 +2624,13 @@ the result partial. No field values or nested configuration are returned. The
 source permission is Site Home View Only or Site Dashboard Manager View Only.
 This wizard-default read is separate from configured LAN inventory and does
 not establish an active LAN or device association. Live support is unknown.
+
+## Site IoT server inventory coverage
+
+`GET /v1/sites/{site_ref}/iot-server-inventory/coverage` reads one fixed
+`getGridIotServer` page (`page=1&pageSize=100`). It returns aggregate row and
+documented top-level field presence/type counts, grid consistency, and
+`partial`; unknown fields are counted separately from known fields that are
+intentionally omitted. Endpoint URL, access token, client ID, identifiers,
+names, enum values, and all array/object contents are omitted. No model support
+or IoT server connectivity is inferred. Live support is unknown.

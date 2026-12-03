@@ -1253,6 +1253,11 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_gateway_custom_acl_inventory_coverage",
                 "data": {"record_count": 0}, "partial": False}
 
+    def read_site_iot_server_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_iot_server_inventory_coverage", site_ref))
+        return {"status": "ok", "resource": "site_iot_server_inventory_coverage",
+                "data": {"record_count": 0}, "partial": False}
+
     def read_site_voucher_all_time_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_voucher_all_time_summary", site_ref))
         return {"status": "ok", "resource": "site_voucher_all_time_summary",
@@ -6731,6 +6736,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(direct["resource"], "site_gateway_custom_acl_inventory_coverage")
         self.assertEqual(self.fake.calls,
                          [("site_gateway_custom_acl_inventory_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_iot_server_inventory_coverage(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/iot-server-inventory/coverage"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        request = {"jsonrpc": "2.0", "id": 2485, "method": "tools/call",
+                   "params": {"name": "omada_site_iot_server_inventory_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(direct["resource"], "site_iot_server_inventory_coverage")
+        self.assertEqual(self.fake.calls,
+                         [("site_iot_server_inventory_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_voucher_all_time_summary(self) -> None:
         site_ref = "a" * 24

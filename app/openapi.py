@@ -627,6 +627,10 @@ try:
         PAGE_SIZE as GATEWAY_CUSTOM_ACL_PAGE_SIZE, project_custom_acl_grid,
         SiteGatewayCustomAclInventoryError,
     )
+    from .site_iot_server_inventory_coverage import (
+        PAGE_SIZE as IOT_SERVER_PAGE_SIZE, project_iot_server_grid,
+        SiteIotServerInventoryCoverageError,
+    )
     from .controller_ui_interface import (
         ControllerUiInterfaceError, project_controller_ui_interface,
     )
@@ -890,6 +894,10 @@ except ImportError:  # direct execution in the image
     from site_gateway_custom_acl_inventory import (
         PAGE_SIZE as GATEWAY_CUSTOM_ACL_PAGE_SIZE, project_custom_acl_grid,
         SiteGatewayCustomAclInventoryError,
+    )
+    from site_iot_server_inventory_coverage import (
+        PAGE_SIZE as IOT_SERVER_PAGE_SIZE, project_iot_server_grid,
+        SiteIotServerInventoryCoverageError,
     )
     from controller_ui_interface import (
         ControllerUiInterfaceError, project_controller_ui_interface,
@@ -1944,6 +1952,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/network-security/ips/grid/block-list")
     _SITE_GATEWAY_CUSTOM_ACL_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/acls/osg-custom-acls")
+    _SITE_IOT_SERVER_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/setting/iot/servers")
     _AP_SSID_OVERRIDE_AUDIT_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/audit-logs/"
         r"(?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2}/ssid-overrides")
@@ -1968,6 +1978,7 @@ class OmadaOpenApiClient:
         "site_ips_signature_coverage": "paged_1000",
         "site_ips_block_list_coverage": "paged_100",
         "site_gateway_custom_acl_inventory_coverage": "paged_100",
+        "site_iot_server_inventory_coverage": "paged_100",
         "site_lan_network_interface_summary": "optional_interface",
         "controller_try_beta_settings_summary": "plain",
         "controller_auto_check_upgrade_summary": "paged_100",
@@ -2881,6 +2892,10 @@ class OmadaOpenApiClient:
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
         r"([A-Za-z0-9_-]{1,128})/acls/osg-custom-acls"
     )
+    _SITE_IOT_SERVER_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
+        r"([A-Za-z0-9_-]{1,128})/setting/iot/servers"
+    )
     _CONTROLLER_UI_INTERFACE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/controller/setting/ui-interface"
     )
@@ -3597,6 +3612,7 @@ class OmadaOpenApiClient:
         ("site_ips_signature_coverage", "GET /v1/sites/{site_ref}/security/ips-signatures/coverage"),
         ("site_ips_block_list_coverage", "GET /v1/sites/{site_ref}/security/ips-block-list/coverage"),
         ("site_gateway_custom_acl_inventory_coverage", "GET /v1/sites/{site_ref}/security/gateway-custom-acls/coverage"),
+        ("site_iot_server_inventory_coverage", "GET /v1/sites/{site_ref}/iot-server-inventory/coverage"),
         ("site_voucher_all_time_summary", "GET /v1/sites/{site_ref}/hotspot/vouchers/all-time-summary"),
         ("site_hotspot_voucher_history_statistics_summary", "GET /v1/sites/{site_ref}/hotspot/vouchers/history-statistics/summary"),
         ("site_hotspot_voucher_history_duration_distribution_coverage", "GET /v1/sites/{site_ref}/hotspot/vouchers/history-duration-distribution/coverage"),
@@ -11222,6 +11238,24 @@ class OmadaOpenApiClient:
         except SiteGatewayCustomAclInventoryError:
             raise OpenApiError("openapi_response_invalid") from None
         return {"status": "ok", "resource": "site_gateway_custom_acl_inventory_coverage",
+                **projected}
+
+    @_track_capability("site_iot_server_inventory_coverage")
+    def read_site_iot_server_inventory_coverage(self, site_ref: str) -> dict[str, object]:
+        """Read one fixed IoT server page as value-free aggregate coverage."""
+        site_id = self._resolve_site_ref(site_ref)
+        base = self._SITE_IOT_SERVER_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        path = base + "?" + urlencode({"page": 1, "pageSize": IOT_SERVER_PAGE_SIZE})
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                or payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_iot_server_grid(payload.get("result"))
+        except SiteIotServerInventoryCoverageError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_iot_server_inventory_coverage",
                 **projected}
 
     @_track_capability("site_voucher_all_time_summary")
@@ -20641,6 +20675,7 @@ class OmadaOpenApiClient:
                                   self._site_ips_signature_request_valid(path) or
                                   self._site_ips_block_list_request_valid(path) or
                                   self._site_gateway_custom_acl_request_valid(path) or
+                                  self._site_iot_server_request_valid(path) or
                                   self._controller_ui_interface_request_valid(path) or
                                   self._controller_retention_request_valid(path) or
                                   self._controller_dst_request_valid(path) or
@@ -22603,6 +22638,20 @@ class OmadaOpenApiClient:
                 and query.get("page") == ["1"]
                 and query.get("pageSize") == [str(GATEWAY_CUSTOM_ACL_PAGE_SIZE)]
                 and urlencode({"page": 1, "pageSize": GATEWAY_CUSTOM_ACL_PAGE_SIZE}) == raw_query)
+
+    def _site_iot_server_request_valid(self, path: str) -> bool:
+        raw_path, separator, raw_query = path.partition("?")
+        match = self._SITE_IOT_SERVER_REQUEST.fullmatch(raw_path)
+        if not separator or not match or match.group(1) != self.config.controller_id:
+            return False
+        try:
+            query = parse_qs(raw_query, keep_blank_values=True, strict_parsing=True)
+        except ValueError:
+            return False
+        return (set(query) == {"page", "pageSize"}
+                and query.get("page") == ["1"]
+                and query.get("pageSize") == [str(IOT_SERVER_PAGE_SIZE)]
+                and urlencode({"page": 1, "pageSize": IOT_SERVER_PAGE_SIZE}) == raw_query)
 
     def _ap_ssid_override_audit_request_valid(self, path: str) -> bool:
         raw_path, separator, raw_query = path.partition("?")
