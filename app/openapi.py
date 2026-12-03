@@ -608,6 +608,9 @@ try:
     from .site_audit_notification import (
         SiteAuditNotificationError, project_site_audit_notification,
     )
+    from .site_application_control_application_catalog import (
+        MAX_APPLICATION_CATALOG_PAGES, MAX_APPLICATION_CATALOG_PAGE_SIZE,
+    )
     from .site_ips_signature_coverage import (
         MAX_SIGNATURE_PAGES, MAX_SIGNATURE_PAGE_SIZE, MAX_SIGNATURE_ROWS,
         SiteIpsSignatureCoverageError, accumulate_signature_rows,
@@ -857,6 +860,9 @@ except ImportError:  # direct execution in the image
     )
     from site_audit_notification import (
         SiteAuditNotificationError, project_site_audit_notification,
+    )
+    from site_application_control_application_catalog import (
+        MAX_APPLICATION_CATALOG_PAGES, MAX_APPLICATION_CATALOG_PAGE_SIZE,
     )
     from site_ips_signature_coverage import (
         MAX_SIGNATURE_PAGES, MAX_SIGNATURE_PAGE_SIZE, MAX_SIGNATURE_ROWS,
@@ -2031,7 +2037,8 @@ class OmadaOpenApiClient:
     )
     _SITE_APPLICATION_CONTROL_APPLICATIONS_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
-        r"/applicationControl/applications\?page=1&pageSize=([1-9][0-9]{0,2})"
+        r"/applicationControl/applications\?page=([1-9][0-9]{0,2})"
+        r"&pageSize=([1-9][0-9]{0,2})"
     )
     _SITE_APPLICATION_CONTROL_FILTERS_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
@@ -17748,32 +17755,49 @@ class OmadaOpenApiClient:
     @_track_capability("site_application_control_application_catalog")
     def read_site_application_control_application_catalog(
             self, site_ref: str) -> dict[str, object]:
-        """Read one fixed page of application-ID coverage without catalog values."""
+        """Read bounded pages of application-ID coverage without catalog values."""
         try:
             from .site_application_control_application_catalog import (
-                MAX_APPLICATION_CATALOG_PAGE_SIZE,
                 MISSING_APPLICATION_CATALOG_RESULT,
                 SiteApplicationControlApplicationCatalogError,
                 project_site_application_control_application_catalog,
+                project_site_application_control_application_catalog_pages,
             )
         except ImportError:  # direct execution in the image
             from site_application_control_application_catalog import (
-                MAX_APPLICATION_CATALOG_PAGE_SIZE,
                 MISSING_APPLICATION_CATALOG_RESULT,
                 SiteApplicationControlApplicationCatalogError,
                 project_site_application_control_application_catalog,
+                project_site_application_control_application_catalog_pages,
             )
         site_id = self._resolve_site_ref(site_ref)
         page_size = min(self.config.page_size, MAX_APPLICATION_CATALOG_PAGE_SIZE)
-        path = self._SITE_APPLICATION_CONTROL_APPLICATIONS_PATH.format(
-            controller_id=self.config.controller_id, site_id=site_id)
-        path += f"?page=1&pageSize={page_size}"
-        payload = self._request_json("GET", path, token=self._access_token())
-        if type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
-            raise OpenApiError("openapi_response_invalid")
+        page_limit = min(self.config.max_pages, MAX_APPLICATION_CATALOG_PAGES)
+        token = self._access_token()
+        page_results: list[object] = []
+        fetched_row_count = 0
         try:
-            projected = project_site_application_control_application_catalog(
-                payload.get("result", MISSING_APPLICATION_CATALOG_RESULT), page_size=page_size)
+            for page_number in range(1, page_limit + 1):
+                path = self._SITE_APPLICATION_CONTROL_APPLICATIONS_PATH.format(
+                    controller_id=self.config.controller_id, site_id=site_id)
+                path += f"?page={page_number}&pageSize={page_size}"
+                payload = self._request_json("GET", path, token=token)
+                if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                        or payload["errorCode"] != 0):
+                    raise OpenApiError("openapi_response_invalid")
+                result = payload.get("result", MISSING_APPLICATION_CATALOG_RESULT)
+                page_projection = project_site_application_control_application_catalog(
+                    result, page_size=page_size, expected_page=page_number)
+                page_results.append(result)
+                total_rows = page_projection.get("reported_total_row_count")
+                returned_rows = page_projection.get("returned_row_count")
+                if type(returned_rows) is int:
+                    fetched_row_count += returned_rows
+                if (type(total_rows) is not int or type(returned_rows) is not int or
+                        returned_rows == 0 or fetched_row_count >= total_rows):
+                    break
+            projected = project_site_application_control_application_catalog_pages(
+                page_results, page_size=page_size, page_limit=page_limit)
         except SiteApplicationControlApplicationCatalogError:
             raise OpenApiError("openapi_response_invalid") from None
         return {"status": "ok", "resource": "site_application_control_application_catalog",
@@ -21939,10 +21963,12 @@ class OmadaOpenApiClient:
         if not match or match.group(1) != self.config.controller_id:
             return False
         try:
-            page_size = int(match.group(2))
+            page_number = int(match.group(2))
+            page_size = int(match.group(3))
         except ValueError:
             return False
-        return page_size == min(self.config.page_size, 100)
+        return (page_number <= min(self.config.max_pages, MAX_APPLICATION_CATALOG_PAGES) and
+                page_size == min(self.config.page_size, MAX_APPLICATION_CATALOG_PAGE_SIZE))
 
     def _site_application_control_filters_request_valid(self, path: str) -> bool:
         match = self._SITE_APPLICATION_CONTROL_FILTERS_REQUEST.fullmatch(path)

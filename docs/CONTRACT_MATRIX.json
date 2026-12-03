@@ -845,14 +845,14 @@
             "tag": "Application Control",
             "permission": "Site Settings Manager View Only, Network Config Page View Only, or Site Device Manager View Only",
             "query": {
-              "page": "required int32, starts at 1; connector fixes page 1",
+              "page": "required int32, starts at 1; connector requests sequential pages up to configured max_pages (at most 20)",
               "pageSize": "required int32, source range 1–1000; connector uses the configured size capped at 100",
               "searchKey": "optional string; omitted by connector",
               "filtersFamilyId": "optional int32; omitted by connector"
             },
             "response": "paged GridVOApplicationEntity with int64 totalRows, int32 currentPage/currentSize and ApplicationEntity rows. applicationId is int32; applicationName, description and family are strings. The exports do not mark these row properties required. Documented errors: -35107 DPI protocols updating, -35112 gateway missing, -35113 gateway does not support DPI.",
             "selector_compatibility": "not established: getApplications documents applicationId as int32, while getSpecificAppInfo takes a string path parameter described as Application Id; none of the three exports explicitly says catalog IDs select that traffic-detail route.",
-            "connector_projection": "fixed site-bound GET for page 1 only, page size capped at 100, no search/family filter or follow-up page. Emits pagination and applicationId type/presence/duplicate counts only; no IDs, names, descriptions or family labels. Missing totalRows is null and partial; empty is complete only with reported total zero."
+            "connector_projection": "fixed site-bound GET for pages up to configured max_pages (at most 20), page size capped at 100; no search/family filter. Emits page count, pagination, aggregate row counts and applicationId type/presence/duplicate counts only; no IDs, names, descriptions or family labels. Missing totalRows stays null/partial; page-cap exhaustion remains bounded_partial, and complete pagination still preserves partial for malformed or unrecognized row fields."
           }
         },
         "site_application_control_filter_inventory_coverage": {
@@ -4960,14 +4960,14 @@
             "tag": "Application Control",
             "permission": "Site Settings Manager View Only, Network Config Page View Only, or Site Device Manager View Only",
             "query": {
-              "page": "required int32, starts at 1; connector fixes page 1",
+              "page": "required int32, starts at 1; connector requests sequential pages up to configured max_pages (at most 20)",
               "pageSize": "required int32, source range 1–1000; connector uses the configured size capped at 100",
               "searchKey": "optional string; omitted by connector",
               "filtersFamilyId": "optional int32; omitted by connector"
             },
             "response": "paged GridVOApplicationEntity with int64 totalRows, int32 currentPage/currentSize and ApplicationEntity rows. applicationId is int32; applicationName, description and family are strings. The exports do not mark these row properties required. Documented errors: -35107 DPI protocols updating, -35112 gateway missing, -35113 gateway does not support DPI.",
             "selector_compatibility": "not established: getApplications documents applicationId as int32, while getSpecificAppInfo takes a string path parameter described as Application Id; none of the three exports explicitly says catalog IDs select that traffic-detail route.",
-            "connector_projection": "fixed site-bound GET for page 1 only, page size capped at 100, no search/family filter or follow-up page. Emits pagination and applicationId type/presence/duplicate counts only; no IDs, names, descriptions or family labels. Missing totalRows is null and partial; empty is complete only with reported total zero."
+            "connector_projection": "fixed site-bound GET for pages up to configured max_pages (at most 20), page size capped at 100; no search/family filter. Emits page count, pagination, aggregate row counts and applicationId type/presence/duplicate counts only; no IDs, names, descriptions or family labels. Missing totalRows stays null/partial; page-cap exhaustion remains bounded_partial, and complete pagination still preserves partial for malformed or unrecognized row fields."
           }
         },
         "site_application_control_filter_inventory_coverage": {
@@ -9037,14 +9037,14 @@
             "tag": "Application Control",
             "permission": "Site Settings Manager View Only, Network Config Page View Only, or Site Device Manager View Only",
             "query": {
-              "page": "required int32, starts at 1; connector fixes page 1",
+              "page": "required int32, starts at 1; connector requests sequential pages up to configured max_pages (at most 20)",
               "pageSize": "required int32, source range 1–1000; connector uses the configured size capped at 100",
               "searchKey": "optional string; omitted by connector",
               "filtersFamilyId": "optional int32; omitted by connector"
             },
             "response": "paged GridVOApplicationEntity with int64 totalRows, int32 currentPage/currentSize and ApplicationEntity rows. applicationId is int32; applicationName, description and family are strings. The exports do not mark these row properties required. Documented errors: -35107 DPI protocols updating, -35112 gateway missing, -35113 gateway does not support DPI.",
             "selector_compatibility": "not established: getApplications documents applicationId as int32, while getSpecificAppInfo takes a string path parameter described as Application Id; none of the three exports explicitly says catalog IDs select that traffic-detail route.",
-            "connector_projection": "fixed site-bound GET for page 1 only, page size capped at 100, no search/family filter or follow-up page. Emits pagination and applicationId type/presence/duplicate counts only; no IDs, names, descriptions or family labels. Missing totalRows is null and partial; empty is complete only with reported total zero."
+            "connector_projection": "fixed site-bound GET for pages up to configured max_pages (at most 20), page size capped at 100; no search/family filter. Emits page count, pagination, aggregate row counts and applicationId type/presence/duplicate counts only; no IDs, names, descriptions or family labels. Missing totalRows stays null/partial; page-cap exhaustion remains bounded_partial, and complete pagination still preserves partial for malformed or unrecognized row fields."
           }
         },
         "site_application_control_filter_inventory_coverage": {

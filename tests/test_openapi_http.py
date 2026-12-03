@@ -3359,19 +3359,22 @@ class FakeOpenApiClient:
 
     def read_site_application_control_application_catalog(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_application_control_application_catalog", site_ref))
-        return {"status": "ok", "resource": "site_application_control_application_catalog",
+        return getattr(self, "application_catalog_result", {
+                "status": "ok", "resource": "site_application_control_application_catalog",
                 "site_ref": site_ref, "source_state": "empty_total_unknown",
                 "page_number": 1, "page_size": 100, "page_state": "empty_total_unknown",
+                "page_count": 1, "page_limit": 10,
                 "reported_total_row_count": None, "returned_row_count": 0,
                 "reported_remaining_row_count": None,
                 "first_page_covers_reported_total": None,
+                "fetched_rows_cover_reported_total": None,
                 "pagination_field_coverage": {"totalRows": {"present": 0, "type_valid": 0,
                     "missing": 1, "invalid": 0}},
                 "application_id_coverage": {"present": 0, "type_valid": 0,
                     "missing": 0, "invalid": 0},
                 "unique_application_id_count": 0, "duplicate_application_id_count": 0,
                 "invalid_row_count": 0, "unknown_field_count": 0, "partial": True,
-                "application_identifiers_and_labels_returned": False}
+                "application_identifiers_and_labels_returned": False})
 
     def read_site_application_control_filter_inventory_coverage(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_application_control_filter_inventory_coverage", site_ref))
@@ -10182,6 +10185,47 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertTrue(structured["partial"])
         json.dumps(response, allow_nan=False)
         json.dumps(structured, allow_nan=False)
+        self.assertEqual(self.fake.calls,
+                         [("site_application_control_application_catalog", site_ref)] * 2)
+
+    def test_http_and_mcp_serialize_bounded_partial_application_catalog_coverage(self) -> None:
+        site_ref = "a" * 24
+        self.fake.application_catalog_result = {
+            "status": "ok", "resource": "site_application_control_application_catalog",
+            "site_ref": site_ref, "source_state": "bounded_partial",
+            "page_number": 1, "page_size": 100, "page_count": 10,
+            "page_limit": 10, "page_state": "bounded_partial",
+            "reported_total_row_count": 2788, "returned_row_count": 1000,
+            "reported_remaining_row_count": 1788,
+            "first_page_covers_reported_total": False,
+            "fetched_rows_cover_reported_total": False,
+            "application_id_coverage": {"present": 1000, "type_valid": 1000,
+                                         "missing": 0, "invalid": 0},
+            "unique_application_id_count": 1000,
+            "duplicate_application_id_count": 0,
+            "invalid_row_count": 0, "unknown_field_count": 0,
+            "partial": True, "application_identifiers_and_labels_returned": False,
+        }
+        route = f"/v1/sites/{site_ref}/application-control/application-catalog"
+        status, response = self.request(route, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["page_count"], 10)
+        self.assertEqual(response["returned_row_count"], 1000)
+        self.assertEqual(response["reported_remaining_row_count"], 1788)
+        self.assertTrue(response["partial"])
+        rpc_request = {"jsonrpc": "2.0", "id": 163, "method": "tools/call",
+                       "params": {"name": "omada_site_application_control_application_catalog",
+                                  "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", rpc_request, self.token)
+        self.assertEqual(status, 200)
+        structured = rpc["result"]["structuredContent"]
+        self.assertEqual(structured["page_count"], 10)
+        self.assertEqual(structured["reported_remaining_row_count"], 1788)
+        self.assertTrue(structured["partial"])
+        for body in (response, structured):
+            text = json.dumps(body, allow_nan=False)
+            self.assertNotIn("applicationId", text)
+            self.assertNotIn("applicationName", text)
         self.assertEqual(self.fake.calls,
                          [("site_application_control_application_catalog", site_ref)] * 2)
 

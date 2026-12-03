@@ -2047,10 +2047,10 @@ gateway; live support is unknown.
 
 ## Site application-control catalog coverage
 
-`GET /v1/sites/{site_ref}/application-control/application-catalog` reads only
-the fixed first page of the documented `getApplications` catalog. Its page
-size is capped at 100 and the request does not send a search term or family
-filter. The response reports pagination and `applicationId` type/validity
+`GET /v1/sites/{site_ref}/application-control/application-catalog` reads
+sequential pages of the documented `getApplications` catalog up to the
+configured page limit, with at most 20 pages and 100 rows per page. It sends
+no search term or family filter. The response reports pagination and `applicationId` type/validity
 counts only; names, descriptions, family labels, IDs and source rows are
 omitted. A missing `totalRows` stays null and makes the result partial. An
 empty list is complete only when the reported total is zero. Although the
@@ -2060,7 +2060,8 @@ declare that one selects the other, so catalog IDs are not returned as
 selectors. The API lists Site Settings Manager, Network Config Page or Site
 Device Manager View Only and documents DPI-specific errors for updating
 protocols (`-35107`), a missing gateway (`-35112`), or a gateway without DPI
-support (`-35113`). Live support is unknown.
+support (`-35113`). The first page has been verified on an OC200. Multiple
+pages have been tested offline.
 
 ## Site application-control filter inventory coverage
 
