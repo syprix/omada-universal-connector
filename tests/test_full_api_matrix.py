@@ -117,6 +117,37 @@ class FullApiMatrixTests(unittest.TestCase):
             self.assertIn("500", review["connector_projection"])
             self.assertIn("enforcement", review["connector_projection"])
 
+    def test_site_ips_signature_coverage_is_documented_in_all_three_sources(self):
+        path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
+        matrix = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        expected_media = {
+            "Hardware Controller 6.3.0": "*/*",
+            "CBC Standard 6.3.0": "*/*",
+            "ER7212PC 6.2.14": "application/json",
+        }
+        for source in matrix["sources"]:
+            operation = source["operations"]["site_ips_signature_coverage"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            review = operation["contract_review"]
+            self.assertEqual(review["operation_id"], "getGridSignature")
+            self.assertEqual(review["method"], "GET")
+            self.assertEqual(
+                review["path"],
+                "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/signature")
+            self.assertEqual(review["query"], {
+                "page": "required int32; bounded to 1–10",
+                "pageSize": "required int32; fixed to 100",
+            })
+            self.assertEqual(review["response_media_type"], expected_media[source["label"]])
+            self.assertIn("IpsSignatureInfo", review["response"])
+            self.assertIn("never returns field values", review["connector_projection"].lower())
+        er = next(source for source in matrix["sources"]
+                  if source["label"] == "ER7212PC 6.2.14")
+        self.assertIn("envelope and row schema are the same", er["operations"][
+            "site_ips_signature_coverage"]["contract_review"]["platform_difference"].lower())
+
     def test_site_session_limit_rule_coverage_matches_three_source_contract(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))

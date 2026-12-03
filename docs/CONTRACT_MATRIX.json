@@ -3076,6 +3076,29 @@
             "projection": "Returns the documented enable and geo flags, documented mode and detection-level codes, and custom category list length. IDs, raw category values, timeRangeId and raw response are omitted. Describes configuration only; no attack detection or enforcement is inferred."
           }
         },
+        "site_ips_signature_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridSignature",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/signature",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "page": "required int32; bounded to 1–10",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "request_body": false,
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOIpsSignatureInfo contains GridVOIpsSignatureInfo with totalRows, currentPage, currentSize and data rows of IpsSignatureInfo. The row schema declares ten typed fields: id, classification, category, signature, sid, service, type, direction, trafficType and trafficSource.",
+            "connector_projection": "At most ten pages of 100 rows; only record/page totals and field presence/type/missing/null/invalid counts. Never returns field values, signatures, patterns, IDs, services or rules; malformed rows, unknown fields, incomplete schema or truncation make the result partial.",
+            "live_support": "unknown"
+          }
+        },
         "site_gateway_webfilter_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -7168,6 +7191,29 @@
             "projection": "Returns the documented enable and geo flags, documented mode and detection-level codes, and custom category list length. IDs, raw category values, timeRangeId and raw response are omitted. Describes configuration only; no attack detection or enforcement is inferred."
           }
         },
+        "site_ips_signature_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridSignature",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/signature",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "page": "required int32; bounded to 1–10",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "request_body": false,
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOIpsSignatureInfo contains GridVOIpsSignatureInfo with totalRows, currentPage, currentSize and data rows of IpsSignatureInfo. The row schema declares ten typed fields: id, classification, category, signature, sid, service, type, direction, trafficType and trafficSource.",
+            "connector_projection": "At most ten pages of 100 rows; only record/page totals and field presence/type/missing/null/invalid counts. Never returns field values, signatures, patterns, IDs, services or rules; malformed rows, unknown fields, incomplete schema or truncation make the result partial.",
+            "live_support": "unknown"
+          }
+        },
         "site_gateway_webfilter_summary": {
           "documented": true,
           "live_support": "unknown",
@@ -11189,6 +11235,30 @@
             "request_body": false,
             "response": "OperationResponseIpsInfo.result is IpsInfo; enable:boolean is required. Optional fields are ipsMode:int32 (0 detect only, 1 detect and block), dpLevel:int32 (0 Low, 1 Medium, 2 High, 3 Custom), geoEnable:boolean, customCategories:int32[] and timeRangeId:string.",
             "projection": "Returns the documented enable and geo flags, documented mode and detection-level codes, and custom category list length. IDs, raw category values, timeRangeId and raw response are omitted. Describes configuration only; no attack detection or enforcement is inferred."
+          }
+        },
+        "site_ips_signature_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridSignature",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/signature",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "page": "required int32; bounded to 1–10",
+              "pageSize": "required int32; fixed to 100"
+            },
+            "request_body": false,
+            "response_media_type": "application/json",
+            "response": "OperationResponseGridVOIpsSignatureInfo contains GridVOIpsSignatureInfo with totalRows, currentPage, currentSize and data rows of IpsSignatureInfo. The row schema declares ten typed fields: id, classification, category, signature, sid, service, type, direction, trafficType and trafficSource.",
+            "connector_projection": "At most ten pages of 100 rows; only record/page totals and field presence/type/missing/null/invalid counts. Never returns field values, signatures, patterns, IDs, services or rules; malformed rows, unknown fields, incomplete schema or truncation make the result partial.",
+            "live_support": "unknown",
+            "platform_difference": "ER uses application/json while Hardware/CBC use */*; the response envelope and row schema are the same."
           }
         },
         "site_gateway_webfilter_summary": {
