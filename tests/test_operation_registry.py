@@ -183,6 +183,27 @@ class OperationRegistryTests(unittest.TestCase):
             "site_group_profiles_coverage"],
             "GET /v1/sites/{site_ref}/group-profiles/coverage")
 
+    def test_site_ppsk_profile_inventory_is_a_fixed_site_read(self):
+        from app.openapi import OmadaOpenApiClient
+
+        operation = REGISTRY.get("site_ppsk_profile_inventory")
+        tool = _tool(operation)
+        site_ref = "a" * 24
+        self.assertEqual(tool["name"], "omada_site_ppsk_profile_inventory")
+        self.assertEqual(tool["inputSchema"]["required"], ["site_ref"])
+        self.assertEqual(tool["inputSchema"]["additionalProperties"], False)
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        route, bindings = REGISTRY.match(
+            "GET", f"/v1/sites/{site_ref}/ppsk-profiles/coverage")
+        self.assertEqual(route.operation_id, "site_ppsk_profile_inventory")
+        self.assertEqual(route.upstream_method, "GET")
+        self.assertEqual(route.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/ppsk-profiles")
+        self.assertEqual(dict(bindings), {"site_ref": site_ref})
+        self.assertEqual(dict(OmadaOpenApiClient.CAPABILITY_OPERATIONS)[
+            "site_ppsk_profile_inventory"],
+            "GET /v1/sites/{site_ref}/ppsk-profiles/coverage")
+
     def test_site_access_control_policy_coverage_is_a_fixed_site_read(self):
         from app.openapi import OmadaOpenApiClient
 
@@ -1879,6 +1900,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_ap_oui_vlan_rules_summary",
             "site_oui_profile_list_summary",
             "site_group_profiles_coverage",
+            "site_ppsk_profile_inventory",
             "site_access_control_policy_coverage",
             "site_vlan_ssid_usage_summary",
             "site_vlan_device_usage_summary",

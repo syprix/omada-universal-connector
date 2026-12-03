@@ -545,6 +545,9 @@ try:
         MISSING_GROUP_PROFILES_RESULT, SiteGroupProfilesCoverageError,
         project_site_group_profiles_coverage,
     )
+    from .site_ppsk_profile_inventory import (
+        SitePpskProfileInventoryError, project_site_ppsk_profile_inventory,
+    )
     from .site_access_control_policy_coverage import (
         MISSING_ACCESS_CONTROL_RESULT, SiteAccessControlPolicyCoverageError,
         project_site_access_control_policy_coverage,
@@ -797,6 +800,9 @@ except ImportError:  # direct execution in the image
     from site_group_profiles_coverage import (
         MISSING_GROUP_PROFILES_RESULT, SiteGroupProfilesCoverageError,
         project_site_group_profiles_coverage,
+    )
+    from site_ppsk_profile_inventory import (
+        SitePpskProfileInventoryError, project_site_ppsk_profile_inventory,
     )
     from site_access_control_policy_coverage import (
         MISSING_ACCESS_CONTROL_RESULT, SiteAccessControlPolicyCoverageError,
@@ -1895,6 +1901,7 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/ap-groups/{group_id}/info")
     _SITE_AP_OUI_VLAN_RULES_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ap-oui-rules"
     _SITE_OUI_PROFILE_LIST_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/oui-profiles"
+    _SITE_PPSK_PROFILE_LIST_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/ppsk-profiles"
     _SITE_GROUP_PROFILES_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/profiles/groups")
     _SITE_SWITCH_SUPPORT_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/switch-support"
@@ -4005,6 +4012,7 @@ class OmadaOpenApiClient:
         ("site_ap_oui_vlan_rules_summary", "GET /v1/sites/{site_ref}/ap-oui-rules/summary"),
         ("site_oui_profile_list_summary", "GET /v1/sites/{site_ref}/oui-profiles/summary"),
         ("site_group_profiles_coverage", "GET /v1/sites/{site_ref}/group-profiles/coverage"),
+        ("site_ppsk_profile_inventory", "GET /v1/sites/{site_ref}/ppsk-profiles/coverage"),
         ("site_access_control_policy_coverage",
          "GET /v1/sites/{site_ref}/access-control/policy-coverage"),
         ("site_vlan_ssid_usage_summary", "GET /v1/sites/{site_ref}/networks/{network_ref}/vlan-ssids/summary"),
@@ -7984,6 +7992,20 @@ class OmadaOpenApiClient:
             raise OpenApiError("openapi_response_invalid") from None
         return {"status": "ok", "resource": "site_group_profiles_coverage",
                 **projected}
+
+    @_track_capability("site_ppsk_profile_inventory")
+    def read_site_ppsk_profile_inventory(self, site_ref: str) -> dict[str, object]:
+        """Return bounded field coverage for the fixed site PPSK profile list."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_PPSK_PROFILE_LIST_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        try:
+            projected = project_site_ppsk_profile_inventory(payload.get("result"))
+        except SitePpskProfileInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_ppsk_profile_inventory",
+                "site_ref": site_ref, **projected}
 
     @_track_capability("site_vlan_ssid_usage_summary")
     def read_site_vlan_ssid_usage_summary(self, site_ref: str, network_ref: str,
@@ -20339,6 +20361,7 @@ class OmadaOpenApiClient:
                                   self._site_ap_oui_vlan_rules_request_valid(path) or
                                   self._site_oui_profile_list_request_valid(path) or
                                   self._site_group_profiles_coverage_request_valid(path) or
+                                  self._site_ppsk_profile_inventory_request_valid(path) or
                                   self._site_session_limit_rule_coverage_request_valid(path) or
                                   self._site_vlan_ssid_usage_request_valid(path) or
                                   self._site_vlan_device_usage_request_valid(path) or
@@ -23224,6 +23247,11 @@ class OmadaOpenApiClient:
         return bool(re.fullmatch(
             rf"/openapi/v1/{re.escape(self.config.controller_id)}/sites/"
             r"[A-Za-z0-9_-]{1,128}/profiles/groups", path))
+
+    def _site_ppsk_profile_inventory_request_valid(self, path: str) -> bool:
+        return bool(re.fullmatch(
+            rf"/openapi/v1/{re.escape(self.config.controller_id)}/sites/"
+            r"[A-Za-z0-9_-]{1,128}/ppsk-profiles", path))
 
     def _site_access_control_policy_coverage_request_valid(self, path: str) -> bool:
         return bool(re.fullmatch(
