@@ -398,6 +398,7 @@ IMPLEMENTED: dict[tuple[str, str], str] = {
     ("PUT", "/openapi/v1/{controller_id}/sites/{site_id}/switches/{switch_mac}/ports/{port}/poe-mode"): "implemented_controlled_write_unverified_live",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/switches/{switch_mac}/networks-detail"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/acls/osg-acls"): "implemented_read",
+    ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/acls/osg-custom-acls"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/acls/osw-acls"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/acls/eap-acls"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/setting/service/dhcp/user-list"): "implemented_read",

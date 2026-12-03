@@ -577,6 +577,18 @@ class OperationRegistryTests(unittest.TestCase):
         self.assertEqual(route.operation_id, "site_ips_block_list_coverage")
         self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
 
+    def test_site_gateway_custom_acl_inventory_is_fixed_site_bound_read(self):
+        operation = REGISTRY.get("site_gateway_custom_acl_inventory_coverage")
+        self.assertEqual(_tool(operation)["inputSchema"]["required"], ["site_ref"])
+        self.assertTrue(_tool(operation)["annotations"]["readOnlyHint"])
+        self.assertEqual(operation.upstream_method, "GET")
+        self.assertEqual(operation.upstream_template,
+                         "/openapi/v1/{controller_id}/sites/{site_id}/acls/osg-custom-acls")
+        route, bindings = REGISTRY.match(
+            "GET", "/v1/sites/" + "a" * 24 + "/security/gateway-custom-acls/coverage")
+        self.assertEqual(route.operation_id, "site_gateway_custom_acl_inventory_coverage")
+        self.assertEqual(dict(bindings), {"site_ref": "a" * 24})
+
     def test_site_voucher_all_time_summary_is_site_bound(self):
         operation = REGISTRY.get("site_voucher_all_time_summary")
         self.assertEqual(_tool(operation)["inputSchema"]["required"], ["site_ref"])
@@ -1771,6 +1783,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_audit_notification",
             "site_ips_signature_coverage",
             "site_ips_block_list_coverage",
+            "site_gateway_custom_acl_inventory_coverage",
             "site_voucher_all_time_summary",
             "site_hotspot_voucher_history_statistics_summary",
             "site_hotspot_voucher_history_duration_distribution_coverage",
