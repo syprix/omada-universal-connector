@@ -11090,8 +11090,7 @@ class OmadaOpenApiClient:
             controller_id=self.config.controller_id, site_id=site_id)
         coverage = empty_field_coverage()
         record_count = invalid_record_count = unknown_field_count = page_count = 0
-        reported_total_count: int | None = None
-        truncated = False
+        expected_total_count: int | None = None
         pages = min(self.config.max_pages, MAX_SIGNATURE_PAGES)
         for page in range(1, pages + 1):
             path = base + "?" + urlencode({"page": page, "pageSize": MAX_SIGNATURE_PAGE_SIZE})
@@ -11100,45 +11099,40 @@ class OmadaOpenApiClient:
                     or payload["errorCode"] != 0):
                 raise OpenApiError("openapi_response_invalid")
             result = payload.get("result")
+            data = result.get("data") if isinstance(result, dict) else None
             if (not isinstance(result, dict) or len(result) > 16
                     or type(result.get("currentPage")) is not int
                     or result.get("currentPage") != page
                     or type(result.get("currentSize")) is not int
                     or type(result.get("totalRows")) is not int
-                    or result["currentSize"] < 0 or result["totalRows"] < 0
-                    or result["currentSize"] > MAX_SIGNATURE_PAGE_SIZE
-                    or not isinstance(result.get("data"), list)
-                    or result["currentSize"] != len(result["data"])
-                    or result["totalRows"] < result["currentSize"]):
+                    or not isinstance(data, list)
+                    or len(data) > MAX_SIGNATURE_PAGE_SIZE
+                    or result["currentSize"] not in (len(data), MAX_SIGNATURE_PAGE_SIZE)
+                    or result["totalRows"] < record_count + len(data)):
                 raise OpenApiError("openapi_response_invalid")
-            if reported_total_count is None:
-                reported_total_count = min(result["totalRows"], MAX_SIGNATURE_ROWS)
-                truncated = result["totalRows"] > MAX_SIGNATURE_ROWS
-            elif not truncated and result["totalRows"] != reported_total_count:
+            if expected_total_count is None:
+                expected_total_count = result["totalRows"]
+            elif result["totalRows"] != expected_total_count:
                 raise OpenApiError("openapi_response_invalid")
             try:
-                counts = accumulate_signature_rows(result["data"], coverage)
+                counts = accumulate_signature_rows(data, coverage)
             except SiteIpsSignatureCoverageError:
                 raise OpenApiError("openapi_response_invalid") from None
             record_count += counts["record_count"]
             invalid_record_count += counts["invalid_record_count"]
             unknown_field_count += counts["unknown_field_count"]
             page_count += 1
-            if record_count >= MAX_SIGNATURE_ROWS:
-                truncated = truncated or record_count < (reported_total_count or 0)
+            if (record_count >= expected_total_count or record_count >= MAX_SIGNATURE_ROWS
+                    or len(data) < MAX_SIGNATURE_PAGE_SIZE):
                 break
-            if page * MAX_SIGNATURE_PAGE_SIZE >= result["totalRows"]:
-                break
-            if result["currentSize"] < MAX_SIGNATURE_PAGE_SIZE:
-                truncated = True
-                break
-        else:
-            truncated = record_count < (reported_total_count or 0)
+        reported_total_count = (min(expected_total_count, MAX_SIGNATURE_ROWS)
+                                if expected_total_count is not None else None)
         projected = project_signature_inventory(
             coverage=coverage, record_count=record_count,
             invalid_record_count=invalid_record_count,
             unknown_field_count=unknown_field_count, page_count=page_count,
-            reported_total_count=reported_total_count, truncated=truncated)
+            reported_total_count=reported_total_count,
+            truncated=expected_total_count is None or record_count < expected_total_count)
         return {"status": "ok", "resource": "site_ips_signature_coverage", **projected}
 
     @_track_capability("site_voucher_all_time_summary")

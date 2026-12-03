@@ -2328,8 +2328,12 @@ patterns, IDs, services, rules or original values. Truncation, malformed rows,
 unknown fields or incomplete schemas mark the result partial. All three API
 exports document this same method and route. The ER export uses
 `application/json` while Hardware/CBC use `*/*`; the response envelope and row
-schema are otherwise the same. Live support and suitability for any particular
-gateway model remain unknown.
+schema are otherwise the same. The reader accepts `currentSize` as either the
+number of returned rows or the requested page size. An OC200 diagnostic
+observed the second form on an empty page. The reader uses the actual row count
+to compare against `totalRows`, so a short page remains partial when more rows
+are reported. The compatibility change has been tested offline. Suitability
+for any particular gateway model remains unknown.
 
 A synthetic IDS/IPS response fixture measured 65 source JSON tokens and 46
 summary JSON tokens (29.23% fewer) with `js-tiktoken` 1.0.21 / `o200k_base`.
