@@ -619,6 +619,10 @@ try:
         SiteIpsSignatureCoverageError, accumulate_signature_rows,
         empty_field_coverage, project_signature_inventory,
     )
+    from .site_ips_block_list_coverage import (
+        PAGE_SIZE as IPS_BLOCK_LIST_PAGE_SIZE, project_block_list,
+        SiteIpsBlockListCoverageError,
+    )
     from .controller_ui_interface import (
         ControllerUiInterfaceError, project_controller_ui_interface,
     )
@@ -874,6 +878,10 @@ except ImportError:  # direct execution in the image
         MAX_SIGNATURE_PAGES, MAX_SIGNATURE_PAGE_SIZE, MAX_SIGNATURE_ROWS,
         SiteIpsSignatureCoverageError, accumulate_signature_rows,
         empty_field_coverage, project_signature_inventory,
+    )
+    from site_ips_block_list_coverage import (
+        PAGE_SIZE as IPS_BLOCK_LIST_PAGE_SIZE, project_block_list,
+        SiteIpsBlockListCoverageError,
     )
     from controller_ui_interface import (
         ControllerUiInterfaceError, project_controller_ui_interface,
@@ -1924,6 +1932,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/site/audit-notification")
     _SITE_IPS_SIGNATURE_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/network-security/ips/signature")
+    _SITE_IPS_BLOCK_LIST_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/network-security/ips/grid/block-list")
     _AP_SSID_OVERRIDE_AUDIT_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/audit-logs/"
         r"(?:(?:[0-9A-Fa-f]{2}:){5}|(?:[0-9A-Fa-f]{2}-){5})[0-9A-Fa-f]{2}/ssid-overrides")
@@ -1946,6 +1956,7 @@ class OmadaOpenApiClient:
         "site_log_notification_summary": "plain",
         "site_audit_notification": "plain",
         "site_ips_signature_coverage": "paged_1000",
+        "site_ips_block_list_coverage": "paged_100",
         "site_lan_network_interface_summary": "optional_interface",
         "controller_try_beta_settings_summary": "plain",
         "controller_auto_check_upgrade_summary": "paged_100",
@@ -2851,6 +2862,10 @@ class OmadaOpenApiClient:
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
         r"([A-Za-z0-9_-]{1,128})/network-security/ips/signature"
     )
+    _SITE_IPS_BLOCK_LIST_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
+        r"([A-Za-z0-9_-]{1,128})/network-security/ips/grid/block-list"
+    )
     _CONTROLLER_UI_INTERFACE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/controller/setting/ui-interface"
     )
@@ -3565,6 +3580,7 @@ class OmadaOpenApiClient:
         ("site_log_notification_summary", "GET /v1/sites/{site_ref}/log-notification-summary"),
         ("site_audit_notification", "GET /v1/sites/{site_ref}/audit-notification"),
         ("site_ips_signature_coverage", "GET /v1/sites/{site_ref}/security/ips-signatures/coverage"),
+        ("site_ips_block_list_coverage", "GET /v1/sites/{site_ref}/security/ips-block-list/coverage"),
         ("site_voucher_all_time_summary", "GET /v1/sites/{site_ref}/hotspot/vouchers/all-time-summary"),
         ("site_hotspot_voucher_history_statistics_summary", "GET /v1/sites/{site_ref}/hotspot/vouchers/history-statistics/summary"),
         ("site_hotspot_voucher_history_duration_distribution_coverage", "GET /v1/sites/{site_ref}/hotspot/vouchers/history-duration-distribution/coverage"),
@@ -11156,6 +11172,23 @@ class OmadaOpenApiClient:
             reported_total_count=reported_total_count,
             truncated=expected_total_count is None or record_count < expected_total_count)
         return {"status": "ok", "resource": "site_ips_signature_coverage", **projected}
+
+    @_track_capability("site_ips_block_list_coverage")
+    def read_site_ips_block_list_coverage(self, site_ref: str) -> dict[str, object]:
+        """Read one fixed IPS block-list page as aggregate field coverage only."""
+        site_id = self._resolve_site_ref(site_ref)
+        base = self._SITE_IPS_BLOCK_LIST_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        path = base + "?" + urlencode({"page": 1, "pageSize": IPS_BLOCK_LIST_PAGE_SIZE})
+        payload = self._request_json("GET", path, token=self._access_token())
+        if (not isinstance(payload, dict) or type(payload.get("errorCode")) is not int
+                or payload["errorCode"] != 0):
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            projected = project_block_list(payload.get("result"))
+        except SiteIpsBlockListCoverageError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_ips_block_list_coverage", **projected}
 
     @_track_capability("site_voucher_all_time_summary")
     def read_site_voucher_all_time_summary(self, site_ref: str) -> dict[str, object]:
@@ -20572,6 +20605,7 @@ class OmadaOpenApiClient:
                                   self._controller_audit_notification_request_valid(path) or
                                   self._site_audit_notification_request_valid(path) or
                                   self._site_ips_signature_request_valid(path) or
+                                  self._site_ips_block_list_request_valid(path) or
                                   self._controller_ui_interface_request_valid(path) or
                                   self._controller_retention_request_valid(path) or
                                   self._controller_dst_request_valid(path) or
@@ -22506,6 +22540,20 @@ class OmadaOpenApiClient:
         return (1 <= page <= MAX_SIGNATURE_PAGES
                 and page_size == MAX_SIGNATURE_PAGE_SIZE
                 and urlencode({"page": page, "pageSize": page_size}) == raw_query)
+
+    def _site_ips_block_list_request_valid(self, path: str) -> bool:
+        raw_path, separator, raw_query = path.partition("?")
+        match = self._SITE_IPS_BLOCK_LIST_REQUEST.fullmatch(raw_path)
+        if not separator or not match or match.group(1) != self.config.controller_id:
+            return False
+        try:
+            query = parse_qs(raw_query, keep_blank_values=True, strict_parsing=True)
+        except ValueError:
+            return False
+        return (set(query) == {"page", "pageSize"}
+                and query.get("page") == ["1"]
+                and query.get("pageSize") == [str(IPS_BLOCK_LIST_PAGE_SIZE)]
+                and urlencode({"page": 1, "pageSize": IPS_BLOCK_LIST_PAGE_SIZE}) == raw_query)
 
     def _ap_ssid_override_audit_request_valid(self, path: str) -> bool:
         raw_path, separator, raw_query = path.partition("?")

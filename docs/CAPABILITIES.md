@@ -2347,6 +2347,15 @@ for any particular gateway model remains unknown.
 
 A synthetic IDS/IPS response fixture measured 65 source JSON tokens and 46
 summary JSON tokens (29.23% fewer) with `js-tiktoken` 1.0.21 / `o200k_base`.
+`GET /v1/sites/{site_ref}/security/ips-block-list/coverage` and
+`omada_site_ips_block_list_coverage` read only page 1 (100 rows) of the
+site `getGridBlockList` inventory. Results contain aggregate row totals and
+presence/type counts for its five optional string fields. IDs, names, IP
+addresses, destinations, locations and source values are omitted. The reader
+rejects search filters and additional pages and uses returned row count for
+partial status. All three source exports document the route; controller support
+and any blocking behavior remain unknown.
+
 `site_gateway_webfilter_summary` reads the documented gateway URL-filter grid
 for one site, at most 1,000 rules. It summarizes the documented gateway/AP rule
 type, enabled state, optional keyword/category/schedule flags and source
