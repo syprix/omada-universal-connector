@@ -1421,3 +1421,5 @@ result does not establish an active LAN or device association. Live support is
 unknown.
 
 `omada_site_mac_auth_settings_summary` reads the fixed site MAC-auth settings endpoint. It returns a valid optional `enable` Boolean and field presence/type states only; it omits SSID elements, profile/NAS identifiers, MAC-format values, and MAB/password flag values. Missing optional fields alone are neutral. It does not report active authentication or AP support.
+
+`omada_site_iot_server_inventory_coverage` reads one fixed site IoT-server grid page (`page=1&pageSize=100`). It returns only aggregate row/grid and field presence/type counts. Endpoint URLs, credentials, identifiers, names, enum values, and nested array/object contents are omitted; known sensitive fields are counted only as one aggregate omitted-field count. This does not establish installed-device support or server connectivity.
