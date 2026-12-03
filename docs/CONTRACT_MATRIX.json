@@ -4154,6 +4154,30 @@
             "connector_projection": "Fixed site-bound GET with no query or filter; inspects at most 1,000 rows and returns only row counts plus documented field-presence/type counts. IDs, profile names, and SSID array contents are never returned or inspected. Missing required fields, malformed rows, extra fields, and omitted rows mark coverage partial; optional fields may be absent.",
             "live_support": "unknown"
           }
+        },
+        "site_ips_block_list_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridBlockList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/grid/block-list",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100",
+              "searchKey": "optional string; not used"
+            },
+            "request_body": false,
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOIps Block List Entry contains GridVOIps Block List Entry with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Each Ips block list entry has five optional string fields: id, name, sourceIp, destination and sourceLocation.",
+            "connector_projection": "Exactly one GET for page=1&pageSize=100. Returns row count, reported total, page metadata, and aggregate presence/type/missing/null/invalid counts for the five optional string fields. Never returns IDs, names, source/destination addresses, locations or other source values. Uses actual row count for omitted/partial semantics; no inference about activity or enforcement.",
+            "live_support": "unknown"
+          }
         }
       }
     },
@@ -8252,6 +8276,30 @@
             "connector_projection": "Fixed site-bound GET with no query or filter; inspects at most 1,000 rows and returns only row counts plus documented field-presence/type counts. IDs, profile names, and SSID array contents are never returned or inspected. Missing required fields, malformed rows, extra fields, and omitted rows mark coverage partial; optional fields may be absent.",
             "live_support": "unknown"
           }
+        },
+        "site_ips_block_list_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridBlockList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/grid/block-list",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100",
+              "searchKey": "optional string; not used"
+            },
+            "request_body": false,
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOIps Block List Entry contains GridVOIps Block List Entry with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Each Ips block list entry has five optional string fields: id, name, sourceIp, destination and sourceLocation.",
+            "connector_projection": "Exactly one GET for page=1&pageSize=100. Returns row count, reported total, page metadata, and aggregate presence/type/missing/null/invalid counts for the five optional string fields. Never returns IDs, names, source/destination addresses, locations or other source values. Uses actual row count for omitted/partial semantics; no inference about activity or enforcement.",
+            "live_support": "unknown"
+          }
         }
       }
     },
@@ -12256,6 +12304,30 @@
             "query": {},
             "response": "List of PpskProfileBriefInfo rows. id is an optional string, profileName is a required string, and ssid is an optional array.",
             "connector_projection": "Fixed site-bound GET with no query or filter; inspects at most 1,000 rows and returns only row counts plus documented field-presence/type counts. IDs, profile names, and SSID array contents are never returned or inspected. Missing required fields, malformed rows, extra fields, and omitted rows mark coverage partial; optional fields may be absent.",
+            "live_support": "unknown"
+          }
+        },
+        "site_ips_block_list_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getGridBlockList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/network-security/ips/grid/block-list",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only or Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100",
+              "searchKey": "optional string; not used"
+            },
+            "request_body": false,
+            "response_media_type": "application/json",
+            "response": "OperationResponseGridVOIps Block List Entry contains GridVOIps Block List Entry with totalRows:int64, currentPage/currentSize:int32 and data[] rows. Each Ips block list entry has five optional string fields: id, name, sourceIp, destination and sourceLocation.",
+            "connector_projection": "Exactly one GET for page=1&pageSize=100. Returns row count, reported total, page metadata, and aggregate presence/type/missing/null/invalid counts for the five optional string fields. Never returns IDs, names, source/destination addresses, locations or other source values. Uses actual row count for omitted/partial semantics; no inference about activity or enforcement.",
             "live_support": "unknown"
           }
         }
