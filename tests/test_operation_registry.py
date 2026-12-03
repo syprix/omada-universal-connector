@@ -1796,6 +1796,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_ips_signature_coverage",
             "site_ips_block_list_coverage",
             "site_gateway_custom_acl_inventory_coverage",
+            "site_iot_server_inventory_coverage",
             "site_voucher_all_time_summary",
             "site_hotspot_voucher_history_statistics_summary",
             "site_hotspot_voucher_history_duration_distribution_coverage",
