@@ -1238,6 +1238,11 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_audit_notification",
                 "site_ref": site_ref, "partial": False}
 
+    def read_site_ips_signature_coverage(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_ips_signature_coverage", site_ref))
+        return {"status": "ok", "resource": "site_ips_signature_coverage",
+                "data": {"record_count": 0}, "partial": False}
+
     def read_site_voucher_all_time_summary(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_voucher_all_time_summary", site_ref))
         return {"status": "ok", "resource": "site_voucher_all_time_summary",
@@ -6664,6 +6669,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(direct["resource"], "site_audit_notification")
         self.assertEqual(self.fake.calls,
                          [("site_audit_notification", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_ips_signature_coverage(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/security/ips-signatures/coverage"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        request = {"jsonrpc": "2.0", "id": 2482, "method": "tools/call",
+                   "params": {"name": "omada_site_ips_signature_coverage",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(direct["resource"], "site_ips_signature_coverage")
+        self.assertEqual(self.fake.calls,
+                         [("site_ips_signature_coverage", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_voucher_all_time_summary(self) -> None:
         site_ref = "a" * 24
