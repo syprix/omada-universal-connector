@@ -3563,6 +3563,9 @@ class Handler(BaseHTTPRequestHandler):
                     result = client.read_site_current_client_summary(registry_bindings["site_ref"])
                 elif registry_operation == "site_gateway_isp_summary":
                     result = client.read_site_gateway_isp_summary(registry_bindings["site_ref"])
+                elif registry_operation == "site_usb_wan_location_isp_coverage":
+                    result = client.read_site_usb_wan_location_isp_coverage(
+                        registry_bindings["site_ref"])
                 elif registry_operation == "site_top_ap_retry_drop_summary":
                     result = client.read_site_top_ap_retry_drop_summary(registry_bindings["site_ref"])
                 elif registry_operation == "site_active_ap_summary":

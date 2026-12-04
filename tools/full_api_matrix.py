@@ -150,6 +150,7 @@ IMPLEMENTED: dict[tuple[str, str], str] = {
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/past-client-num"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/current-client-num"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/gateway/isp/load"): "implemented_read",
+    ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/internet/location-isp"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/top-aps"): "implemented_read",
     ("GET", "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/most-active-eaps"): "implemented_read",
     ("GET", "/openapi/v2/{controller_id}/sites/{site_id}/dashboard/most-active-eaps"): "implemented_read",

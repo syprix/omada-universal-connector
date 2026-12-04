@@ -1628,6 +1628,9 @@ class OmadaOpenApiClient:
     _SITE_PAST_CLIENT_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/past-client-num"
     _SITE_CURRENT_CLIENT_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/current-client-num"
     _SITE_GATEWAY_ISP_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/gateway/isp/load"
+    _SITE_USB_WAN_LOCATION_ISP_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/internet/location-isp"
+    )
     _SITE_TOP_AP_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/top-aps"
     _SITE_ACTIVE_AP_PATH = "/openapi/v1/{controller_id}/sites/{site_id}/dashboard/most-active-eaps"
     _SITE_ACTIVE_AP_V2_PATH = "/openapi/v2/{controller_id}/sites/{site_id}/dashboard/most-active-eaps"
@@ -2042,6 +2045,10 @@ class OmadaOpenApiClient:
     _SITE_GATEWAY_ISP_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/dashboard/gateway/isp/load"
+    )
+    _SITE_USB_WAN_LOCATION_ISP_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
+        r"/internet/location-isp"
     )
     _SITE_TOP_AP_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
@@ -3877,6 +3884,7 @@ class OmadaOpenApiClient:
         ("site_past_client_summary", "GET /v1/sites/{site_ref}/past-client-summary"),
         ("site_current_client_summary", "GET /v1/sites/{site_ref}/current-client-summary"),
         ("site_gateway_isp_summary", "GET /v1/sites/{site_ref}/gateway-isp-summary"),
+        ("site_usb_wan_location_isp_coverage", "GET /v1/sites/{site_ref}/usb-wan-location-isp/coverage"),
         ("site_top_ap_retry_drop_summary", "GET /v1/sites/{site_ref}/top-ap-retry-drop-summary"),
         ("site_active_ap_summary", "GET /v1/sites/{site_ref}/active-ap-summary"),
         ("site_active_ap_v2_summary", "GET /v1/sites/{site_ref}/active-ap-summary-v2"),
@@ -15864,6 +15872,29 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_gateway_isp_summary",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_usb_wan_location_isp_coverage")
+    def read_site_usb_wan_location_isp_coverage(self, site_ref: str) -> dict[str, object]:
+        """Read location and ISP choices without returning source names or indices."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_USB_WAN_LOCATION_ISP_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            from .site_usb_wan_location_isp_coverage import (
+                UsbWanLocationIspError, project_usb_wan_location_isp,
+            )
+        except ImportError:  # direct execution in the image
+            from site_usb_wan_location_isp_coverage import (
+                UsbWanLocationIspError, project_usb_wan_location_isp,
+            )
+        try:
+            projected = project_usb_wan_location_isp(payload.get("result"))
+        except UsbWanLocationIspError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_usb_wan_location_isp_coverage", **projected}
+
     @_track_capability("site_top_ap_retry_drop_summary")
     def read_site_top_ap_retry_drop_summary(self, site_ref: str) -> dict[str, object]:
         """Read the documented top-AP ranking as counts and peak ratios only."""
@@ -20276,6 +20307,7 @@ class OmadaOpenApiClient:
                                   self._site_past_client_request_valid(path) or
                                   self._site_current_client_request_valid(path) or
                                   self._site_gateway_isp_request_valid(path) or
+                                  self._site_usb_wan_location_isp_request_valid(path) or
                                   self._site_top_ap_request_valid(path) or
                                   self._site_active_ap_request_valid(path) or
                                   self._site_active_ap_v2_request_valid(path) or
@@ -21601,6 +21633,10 @@ class OmadaOpenApiClient:
 
     def _site_gateway_isp_request_valid(self, path: str) -> bool:
         match = self._SITE_GATEWAY_ISP_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_usb_wan_location_isp_request_valid(self, path: str) -> bool:
+        match = self._SITE_USB_WAN_LOCATION_ISP_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_top_ap_request_valid(self, path: str) -> bool:
