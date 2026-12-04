@@ -1379,6 +1379,18 @@
             "projection": "site-bound HTTP/MCP GET; validates each required threshold and boolean, reports missing, invalid and unknown fields, and omits unrelated values."
           }
         },
+        "site_usb_wan_location_isp_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getLocationAndIspInfo",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseLocationAndIspInfoOpenApiVO result is an object with optional locationAndIsp array. Each location has required int32 index and string name, and optional ispInfo array. ISP items require int32 index and string name.",
+            "connector_projection": "Fixed site-bound GET for USB WAN configuration choices. Returns bounded aggregate location and ISP counts and shape checks. Names and indices are omitted."
+          }
+        },
         "site_gateway_isp_summary": {
           "documented": true,
           "live_support": "unknown"
@@ -5566,6 +5578,18 @@
             "projection": "site-bound HTTP/MCP GET; validates each required threshold and boolean, reports missing, invalid and unknown fields, and omits unrelated values."
           }
         },
+        "site_usb_wan_location_isp_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getLocationAndIspInfo",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseLocationAndIspInfoOpenApiVO result is an object with optional locationAndIsp array. Each location has required int32 index and string name, and optional ispInfo array. ISP items require int32 index and string name.",
+            "connector_projection": "Fixed site-bound GET for USB WAN configuration choices. Returns bounded aggregate location and ISP counts and shape checks. Names and indices are omitted."
+          }
+        },
         "site_gateway_isp_summary": {
           "documented": true,
           "live_support": "unknown"
@@ -9705,6 +9729,18 @@
             "query": "none",
             "response": "Firewall setting response has 16 required fields in all three exports: 12 int32 thresholds in the range 1–2097151 and four booleans.",
             "projection": "site-bound HTTP/MCP GET; validates each required threshold and boolean, reports missing, invalid and unknown fields, and omits unrelated values."
+          }
+        },
+        "site_usb_wan_location_isp_coverage": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getLocationAndIspInfo",
+            "permission": "Site Settings Manager View Only or Network Config Page View Only",
+            "query": {},
+            "request_body": false,
+            "response": "OperationResponseLocationAndIspInfoOpenApiVO result is an object with optional locationAndIsp array. Each location has required int32 index and string name, and optional ispInfo array. ISP items require int32 index and string name.",
+            "connector_projection": "Fixed site-bound GET for USB WAN configuration choices. Returns bounded aggregate location and ISP counts and shape checks. Names and indices are omitted."
           }
         },
         "site_gateway_isp_summary": {

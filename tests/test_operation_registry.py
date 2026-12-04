@@ -1707,6 +1707,7 @@ class OperationRegistryTests(unittest.TestCase):
             "site_past_client_summary",
             "site_current_client_summary",
             "site_gateway_isp_summary",
+            "site_usb_wan_location_isp_coverage",
             "site_top_ap_retry_drop_summary",
             "site_active_ap_summary",
             "site_active_ap_v2_summary",
