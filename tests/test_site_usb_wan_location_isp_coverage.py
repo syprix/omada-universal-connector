@@ -45,6 +45,25 @@ class UsbWanLocationIspCoverageTests(unittest.TestCase):
         self.assertNotIn(marker, repr(bounded))
         self.assertNotIn("12345", repr(bounded))
 
+    def test_oc200_isp_list_alias_is_projected_without_source_values(self):
+        marker = "PRIVATE_OC200_ISP_VALUE"
+        location = {"index": 927417, "name": marker, "ispInLocation": [
+            {"index": 276531, "name": marker},
+        ]}
+        summary = project_usb_wan_location_isp({"locationAndIsp": [location]})
+        self.assertFalse(summary["partial"])
+        self.assertEqual(summary["data"]["examined_isp_count"], 1)
+        self.assertEqual(summary["data"]["unknown_field_count"], 0)
+        self.assertNotIn(marker, repr(summary))
+        self.assertNotIn("276531", repr(summary))
+
+        ambiguous = project_usb_wan_location_isp({
+            "locationAndIsp": [location | {"ispInfo": []}],
+        })
+        self.assertTrue(ambiguous["partial"])
+        self.assertEqual(ambiguous["data"]["invalid_isp_list_count"], 1)
+        self.assertEqual(ambiguous["data"]["examined_isp_count"], 0)
+
     def test_site_usb_wan_location_isp_coverage_fixed_transport(self):
         client = OmadaOpenApiClient(OpenApiConfig(
             "https://controller.example", "ctrl", "client-id", "client-secret",

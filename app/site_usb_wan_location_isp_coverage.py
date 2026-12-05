@@ -3,6 +3,10 @@ from __future__ import annotations
 
 MAX_LOCATIONS = 256
 MAX_ISP_ROWS = 4096
+# OpenAPI documents ispInfo. OC200 6.3 can return the same choices as ispInLocation.
+_ISP_LIST_FIELDS = {"ispInfo", "ispInLocation"}
+_LOCATION_FIELDS = {"index", "name"} | _ISP_LIST_FIELDS
+
 
 
 class UsbWanLocationIspError(ValueError):
@@ -43,10 +47,14 @@ def project_usb_wan_location_isp(result: object) -> dict[str, object]:
             invalid_locations += 1
             continue
         invalid_locations += not _choice_fields_valid(location)
-        unknown_fields += len(location.keys() - {"index", "name", "ispInfo"})
-        if "ispInfo" not in location:
+        unknown_fields += len(location.keys() - _LOCATION_FIELDS)
+        isp_list_fields = location.keys() & _ISP_LIST_FIELDS
+        if not isp_list_fields:
             continue
-        isps = location["ispInfo"]
+        if len(isp_list_fields) != 1:
+            invalid_isp_lists += 1
+            continue
+        isps = location[isp_list_fields.pop()]
         if not isinstance(isps, list):
             invalid_isp_lists += 1
             continue
