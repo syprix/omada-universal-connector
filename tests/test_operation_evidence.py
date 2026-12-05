@@ -143,8 +143,8 @@ class OperationEvidenceTests(unittest.TestCase):
         self.assertEqual(generated["operation_count"], 2445)
         self.assertEqual(generated["connector_evidence_counts"], {
             "not_mapped": 1867,
-            "fixed_get_registry_route": 553,
-            "manual_source_map_only": 25,
+            "fixed_get_registry_route": 554,
+            "manual_source_map_only": 24,
         })
         registry_rows = [row for row in generated["operations"]
                          if row["connector_evidence"] == "fixed_get_registry_route"]

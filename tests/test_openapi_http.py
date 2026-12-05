@@ -2629,6 +2629,11 @@ class FakeOpenApiClient:
                 "online_isp_count": 1, "maximum_download_utilization_percent": 81.25},
                 "partial": False}
 
+    def read_site_time_range_profile_inventory(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_time_range_profile_inventory", site_ref))
+        return {"status": "ok", "resource": "site_time_range_profile_inventory",
+                "data": {"profile_count": 1}, "partial": False}
+
     def read_site_usb_wan_location_isp_coverage(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_usb_wan_location_isp_coverage", site_ref))
         return {"status": "ok", "resource": "site_usb_wan_location_isp_coverage",
@@ -10119,6 +10124,20 @@ class OpenApiHttpTests(unittest.TestCase):
                          "site_gateway_isp_summary")
         self.assertEqual(self.fake.calls,
                          [("site_gateway_isp_summary", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_time_range_profile_inventory(self) -> None:
+        site_ref = "a" * 24
+        status, response = self.request(
+            f"/v1/sites/{site_ref}/time-range-profiles/coverage", self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["data"]["profile_count"], 1)
+        request = {"jsonrpc": "2.0", "id": 149, "method": "tools/call",
+                   "params": {"name": "omada_site_time_range_profile_inventory",
+                              "arguments": {"site_ref": site_ref}}}
+        status, rpc = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(rpc["result"]["structuredContent"], response)
+        self.assertEqual(self.fake.calls, [("site_time_range_profile_inventory", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_usb_wan_location_isp_coverage(self) -> None:
         site_ref = "a" * 24

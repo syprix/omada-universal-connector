@@ -3448,6 +3448,8 @@ class Handler(BaseHTTPRequestHandler):
                     result = client.read_site_client_connection_summary(registry_bindings["site_ref"])
                 elif registry_operation == "site_poe_usage_summary":
                     result = client.read_site_poe_usage_summary(registry_bindings["site_ref"])
+                elif registry_operation == "site_time_range_profile_inventory":
+                    result = client.read_site_time_range_profile_inventory(registry_bindings["site_ref"])
                 elif registry_operation == "site_poe_schedule_summary":
                     result = client.read_site_poe_schedule_summary(registry_bindings["site_ref"])
                 elif registry_operation == "site_port_schedule_summary":

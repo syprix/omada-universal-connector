@@ -2046,6 +2046,9 @@ class OmadaOpenApiClient:
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/dashboard/gateway/isp/load"
     )
+    _SITE_TIME_RANGE_PROFILES_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}/time-range-profiles"
+    )
     _SITE_USB_WAN_LOCATION_ISP_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/[A-Za-z0-9_-]{1,128}"
         r"/internet/location-isp"
@@ -3870,6 +3873,7 @@ class OmadaOpenApiClient:
         ("site_client_connection_summary", "GET /v1/sites/{site_ref}/client-connection-summary"),
         ("site_poe_usage_summary", "GET /v1/sites/{site_ref}/poe-usage-summary"),
         ("site_poe_schedule_summary", "GET /v1/sites/{site_ref}/poe/schedule-summary"),
+        ("site_time_range_profile_inventory", "GET /v1/sites/{site_ref}/time-range-profiles/coverage"),
         ("site_port_schedule_summary", "GET /v1/sites/{site_ref}/port-schedules/summary"),
         ("site_routing_table_summary", "GET /v1/sites/{site_ref}/routing-table/summary"),
         ("site_device_counts_summary", "GET /v1/sites/{site_ref}/device-counts-summary"),
@@ -15433,6 +15437,29 @@ class OmadaOpenApiClient:
         return {"status": "ok", "resource": "site_client_connection_summary",
                 "site_ref": site_ref, **projected}
 
+    @_track_capability("site_time_range_profile_inventory")
+    def read_site_time_range_profile_inventory(self, site_ref: str) -> dict[str, object]:
+        """Read the fixed site profile list without returning schedule details."""
+        site_id = self._resolve_site_ref(site_ref)
+        path = self._SITE_TIME_RANGE_PROFILES_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id)
+        payload = self._request_json("GET", path, token=self._access_token())
+        if type(payload.get("errorCode")) is not int or payload["errorCode"] != 0:
+            raise OpenApiError("openapi_response_invalid")
+        try:
+            from .site_time_range_profile_inventory import (
+                TimeRangeProfileInventoryError, project_time_range_profile_inventory,
+            )
+        except ImportError:
+            from site_time_range_profile_inventory import (
+                TimeRangeProfileInventoryError, project_time_range_profile_inventory,
+            )
+        try:
+            projected = project_time_range_profile_inventory(payload.get("result"))
+        except TimeRangeProfileInventoryError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_time_range_profile_inventory", **projected}
+
     @_track_capability("site_poe_schedule_summary")
     def read_site_poe_schedule_summary(self, site_ref: str) -> dict[str, object]:
         """Join documented switch PoE budgets, port telemetry and schedule mappings."""
@@ -20308,6 +20335,7 @@ class OmadaOpenApiClient:
                                   self._site_current_client_request_valid(path) or
                                   self._site_gateway_isp_request_valid(path) or
                                   self._site_usb_wan_location_isp_request_valid(path) or
+                                  self._site_time_range_profiles_request_valid(path) or
                                   self._site_top_ap_request_valid(path) or
                                   self._site_active_ap_request_valid(path) or
                                   self._site_active_ap_v2_request_valid(path) or
@@ -21633,6 +21661,10 @@ class OmadaOpenApiClient:
 
     def _site_gateway_isp_request_valid(self, path: str) -> bool:
         match = self._SITE_GATEWAY_ISP_REQUEST.fullmatch(path)
+        return bool(match and match.group(1) == self.config.controller_id)
+
+    def _site_time_range_profiles_request_valid(self, path: str) -> bool:
+        match = self._SITE_TIME_RANGE_PROFILES_REQUEST.fullmatch(path)
         return bool(match and match.group(1) == self.config.controller_id)
 
     def _site_usb_wan_location_isp_request_valid(self, path: str) -> bool:
