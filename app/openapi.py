@@ -619,6 +619,10 @@ try:
         SiteIpsSignatureCoverageError, accumulate_signature_rows,
         empty_field_coverage, project_signature_inventory,
     )
+    from .site_threat_list_summary import (
+        PAGE_SIZE as SITE_THREAT_LIST_PAGE_SIZE, project_site_threat_list,
+        SiteThreatListError,
+    )
     from .site_ips_block_list_coverage import (
         PAGE_SIZE as IPS_BLOCK_LIST_PAGE_SIZE, project_block_list,
         SiteIpsBlockListCoverageError,
@@ -886,6 +890,10 @@ except ImportError:  # direct execution in the image
         MAX_SIGNATURE_PAGES, MAX_SIGNATURE_PAGE_SIZE, MAX_SIGNATURE_ROWS,
         SiteIpsSignatureCoverageError, accumulate_signature_rows,
         empty_field_coverage, project_signature_inventory,
+    )
+    from site_threat_list_summary import (
+        PAGE_SIZE as SITE_THREAT_LIST_PAGE_SIZE, project_site_threat_list,
+        SiteThreatListError,
     )
     from site_ips_block_list_coverage import (
         PAGE_SIZE as IPS_BLOCK_LIST_PAGE_SIZE, project_block_list,
@@ -1951,6 +1959,8 @@ class OmadaOpenApiClient:
         "/openapi/v1/{controller_id}/sites/{site_id}/site/audit-notification")
     _SITE_IPS_SIGNATURE_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/network-security/ips/signature")
+    _SITE_IPS_THREAT_LIST_PATH = (
+        "/openapi/v1/{controller_id}/sites/{site_id}/ips/grid/threat-management")
     _SITE_IPS_BLOCK_LIST_PATH = (
         "/openapi/v1/{controller_id}/sites/{site_id}/network-security/ips/grid/block-list")
     _SITE_GATEWAY_CUSTOM_ACL_PATH = (
@@ -1979,6 +1989,7 @@ class OmadaOpenApiClient:
         "site_log_notification_summary": "plain",
         "site_audit_notification": "plain",
         "site_ips_signature_coverage": "paged_1000",
+        "site_ips_threat_list_summary": "site_ips_threat_list",
         "site_ips_block_list_coverage": "paged_100",
         "site_gateway_custom_acl_inventory_coverage": "paged_100",
         "site_iot_server_inventory_coverage": "paged_100",
@@ -2893,6 +2904,10 @@ class OmadaOpenApiClient:
     _SITE_IPS_SIGNATURE_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
         r"([A-Za-z0-9_-]{1,128})/network-security/ips/signature"
+    )
+    _SITE_IPS_THREAT_LIST_REQUEST = re.compile(
+        r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
+        r"([A-Za-z0-9_-]{1,128})/ips/grid/threat-management"
     )
     _SITE_IPS_BLOCK_LIST_REQUEST = re.compile(
         r"/openapi/v1/([A-Za-z0-9_-]{1,128})/sites/"
@@ -11216,6 +11231,48 @@ class OmadaOpenApiClient:
             reported_total_count=reported_total_count,
             truncated=expected_total_count is None or record_count < expected_total_count)
         return {"status": "ok", "resource": "site_ips_signature_coverage", **projected}
+
+    @_track_capability("site_ips_threat_list_summary")
+    def read_site_ips_threat_list_summary(self, site_ref: str) -> dict[str, object]:
+        """Summarize one fixed 24-hour page without exposing threat records."""
+        site_id = self._resolve_site_ref(site_ref)
+        end_time = int(datetime.now(timezone.utc).timestamp())
+        start_time = end_time - 24 * 60 * 60
+        query = urlencode({
+            "archived": "false",
+            "page": 1,
+            "pageSize": SITE_THREAT_LIST_PAGE_SIZE,
+            "filters.startTime": start_time,
+            "filters.endTime": end_time,
+        })
+        path = (self._SITE_IPS_THREAT_LIST_PATH.format(
+            controller_id=self.config.controller_id, site_id=site_id) + "?" + query)
+        try:
+            payload = self._request_json("GET", path, token=self._access_token())
+        except OpenApiError as exc:
+            if exc.code == "openapi_rejected":
+                category = {
+                    -1505: "site_permission_denied",
+                    -1001: "request_invalid",
+                }.get(exc.upstream_error_code, "controller_rejected")
+                raise OpenApiError(category) from None
+            if exc.code == "openapi_authentication_failed":
+                raise OpenApiError("authentication_failed") from None
+            raise
+        if not isinstance(payload, dict) or type(payload.get("errorCode")) is not int:
+            raise OpenApiError("openapi_response_invalid")
+        if payload["errorCode"] != 0:
+            category = {
+                -1505: "site_permission_denied",
+                -1001: "request_invalid",
+            }.get(payload["errorCode"], "controller_rejected")
+            raise OpenApiError(category)
+        try:
+            projected = project_site_threat_list(payload.get("result"))
+        except SiteThreatListError:
+            raise OpenApiError("openapi_response_invalid") from None
+        return {"status": "ok", "resource": "site_ips_threat_list_summary",
+                "window_seconds": 24 * 60 * 60, **projected}
 
     @_track_capability("site_ips_block_list_coverage")
     def read_site_ips_block_list_coverage(self, site_ref: str) -> dict[str, object]:
@@ -20733,6 +20790,7 @@ class OmadaOpenApiClient:
                                   self._controller_audit_notification_request_valid(path) or
                                   self._site_audit_notification_request_valid(path) or
                                   self._site_ips_signature_request_valid(path) or
+                                  self._site_ips_threat_list_request_valid(path) or
                                   self._site_ips_block_list_request_valid(path) or
                                   self._site_gateway_custom_acl_request_valid(path) or
                                   self._site_iot_server_request_valid(path) or
@@ -22387,7 +22445,7 @@ class OmadaOpenApiClient:
             if parts.scheme or parts.netloc or parts.fragment or not parts.path.startswith("/"):
                 return False
             query_pairs = parse_qsl(parts.query, keep_blank_values=True,
-                                    strict_parsing=bool(parts.query), max_num_fields=4)
+                                    strict_parsing=bool(parts.query), max_num_fields=8)
         except (TypeError, ValueError):
             return False
         if len({key for key, _ in query_pairs}) != len(query_pairs):
@@ -22399,6 +22457,8 @@ class OmadaOpenApiClient:
                 return not query
             if profile == "optional_interface":
                 return not query or query == {"type": "0"}
+            if profile == "site_ips_threat_list":
+                return self._site_ips_threat_list_request_valid(path)
             if profile in {"paged_100", "paged_200", "paged_1000"}:
                 if set(query) != {"page", "pageSize"}:
                     return False
@@ -22678,6 +22738,33 @@ class OmadaOpenApiClient:
         return (1 <= page <= MAX_SIGNATURE_PAGES
                 and page_size == MAX_SIGNATURE_PAGE_SIZE
                 and urlencode({"page": page, "pageSize": page_size}) == raw_query)
+
+    def _site_ips_threat_list_request_valid(self, path: str) -> bool:
+        raw_path, separator, raw_query = path.partition("?")
+        match = self._SITE_IPS_THREAT_LIST_REQUEST.fullmatch(raw_path)
+        if not separator or not match or match.group(1) != self.config.controller_id:
+            return False
+        try:
+            query = parse_qs(raw_query, keep_blank_values=True, strict_parsing=True)
+            required = {"archived", "page", "pageSize", "filters.startTime", "filters.endTime"}
+            if set(query) != required or any(len(values) != 1 for values in query.values()):
+                return False
+            start_time = int(query["filters.startTime"][0])
+            end_time = int(query["filters.endTime"][0])
+        except (ValueError, TypeError):
+            return False
+        now = int(datetime.now(timezone.utc).timestamp())
+        canonical_query = urlencode({
+            "archived": "false", "page": 1,
+            "pageSize": SITE_THREAT_LIST_PAGE_SIZE,
+            "filters.startTime": start_time, "filters.endTime": end_time,
+        })
+        return (query["archived"] == ["false"] and query["page"] == ["1"]
+                and query["pageSize"] == [str(SITE_THREAT_LIST_PAGE_SIZE)]
+                and 946_684_800 <= start_time <= end_time <= now + 60
+                and end_time - start_time == 24 * 60 * 60
+                and now - end_time <= 60
+                and canonical_query == raw_query)
 
     def _site_ips_block_list_request_valid(self, path: str) -> bool:
         raw_path, separator, raw_query = path.partition("?")

@@ -1243,6 +1243,14 @@ class FakeOpenApiClient:
         return {"status": "ok", "resource": "site_ips_signature_coverage",
                 "data": {"record_count": 0}, "partial": False}
 
+    def read_site_ips_threat_list_summary(self, site_ref: str) -> dict[str, object]:
+        self.calls.append(("site_ips_threat_list_summary", site_ref))
+        return {"status": "ok", "resource": "site_ips_threat_list_summary",
+                "window_seconds": 86400,
+                "data": {"record_count": 0, "reported_total_count": 0,
+                         "severity_counts": {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0}},
+                "partial": False}
+
     def read_site_ips_block_list_coverage(self, site_ref: str) -> dict[str, object]:
         self.calls.append(("site_ips_block_list_coverage", site_ref))
         return {"status": "ok", "resource": "site_ips_block_list_coverage",
@@ -6717,6 +6725,21 @@ class OpenApiHttpTests(unittest.TestCase):
         self.assertEqual(direct["resource"], "site_ips_signature_coverage")
         self.assertEqual(self.fake.calls,
                          [("site_ips_signature_coverage", site_ref)] * 2)
+
+    def test_http_and_mcp_expose_site_ips_threat_list_summary(self) -> None:
+        site_ref = "a" * 24
+        path = f"/v1/sites/{site_ref}/security/ips-threat-list-summary"
+        status, direct = self.request(path, self.token)
+        self.assertEqual(status, 200)
+        request = {"jsonrpc": "2.0", "id": 2488, "method": "tools/call",
+                   "params": {"name": "omada_site_ips_threat_list_summary",
+                              "arguments": {"site_ref": site_ref}}}
+        status, response = self.request_post("/mcp", request, self.token)
+        self.assertEqual(status, 200)
+        self.assertEqual(response["result"]["structuredContent"], direct)
+        self.assertEqual(direct["resource"], "site_ips_threat_list_summary")
+        self.assertEqual(self.fake.calls,
+                         [("site_ips_threat_list_summary", site_ref)] * 2)
 
     def test_http_and_mcp_expose_site_ips_block_list_coverage(self) -> None:
         site_ref = "a" * 24
