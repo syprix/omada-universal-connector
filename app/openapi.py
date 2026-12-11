@@ -3635,6 +3635,7 @@ class OmadaOpenApiClient:
         ("site_log_notification_summary", "GET /v1/sites/{site_ref}/log-notification-summary"),
         ("site_audit_notification", "GET /v1/sites/{site_ref}/audit-notification"),
         ("site_ips_signature_coverage", "GET /v1/sites/{site_ref}/security/ips-signatures/coverage"),
+        ("site_ips_threat_list_summary", "GET /v1/sites/{site_ref}/security/ips-threat-list-summary"),
         ("site_ips_block_list_coverage", "GET /v1/sites/{site_ref}/security/ips-block-list/coverage"),
         ("site_gateway_custom_acl_inventory_coverage", "GET /v1/sites/{site_ref}/security/gateway-custom-acls/coverage"),
         ("site_iot_server_inventory_coverage", "GET /v1/sites/{site_ref}/iot-server-inventory/coverage"),
