@@ -165,6 +165,23 @@ class FullApiMatrixTests(unittest.TestCase):
         self.assertIn("envelope and row schema are the same", er["operations"][
             "site_ips_signature_coverage"]["contract_review"]["platform_difference"].lower())
 
+    def test_site_ips_threat_list_summary_documents_the_manufacturer_runtime_contract(self):
+        path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
+        matrix = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(matrix["sources"]), 3)
+        for source in matrix["sources"]:
+            operation = source["operations"]["site_ips_threat_list_summary"]
+            self.assertTrue(operation["documented"])
+            self.assertEqual(operation["live_support"], "unknown")
+            review = operation["contract_review"]
+            self.assertEqual(review["operation_id"], "getThreatList")
+            self.assertEqual(review["query"]["archived"], "required boolean; fixed false")
+            self.assertEqual(review["query"]["pageSize"], "required int32; fixed to 100")
+            self.assertIn("currentSize is the requested pageSize", review["response"])
+            self.assertIn("never returns ids", review["connector_projection"].lower())
+            self.assertIn("Exact unsupported-feature error remains unconfirmed",
+                          review["manufacturer_clarification"])
+
     def test_site_ips_block_list_coverage_contract_is_documented_in_all_three_sources(self):
         path = Path(__file__).resolve().parents[1] / "docs/CONTRACT_MATRIX.json"
         matrix = json.loads(path.read_text(encoding="utf-8"))

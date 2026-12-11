@@ -2329,6 +2329,23 @@ IDs and raw category values, and reports configuration only; it does not claim
 that attacks were detected or blocked. All three API exports document the
 operation; live support remains unknown.
 
+`GET /v1/sites/{site_ref}/security/ips-threat-list-summary` and
+`omada_site_ips_threat_list_summary` read one fixed page of 100 unarchived IPS
+records from the last 24 hours, using UTC Unix seconds. The summary returns
+the number of delivered rows, the controller's total, severity counts for
+the documented 0–4 scale, and partial/invalid counts. It omits record IDs,
+timestamps, country, service, category, classification, and all source rows.
+`currentSize` is checked against the requested page size; delivered rows are
+counted from `data`. A short page with a larger total is partial. An empty
+list does not establish whether IDS/IPS is enabled. Use the separate
+`site_ids_ips_config_summary` read to see the documented IDS/IPS enable flag.
+The manufacturer confirmed ER7206 v2.0 IDS/IPS support starting with firmware
+2.1.0 Build 20231220 and support on firmware 2.3.6. A disabled feature returns
+the same empty-list shape as no threat records. Whether the exact controller
+and gateway combination returns threat records remains subject to a passive
+read on the installed controller. TP-Link did not confirm an exact error for
+an unsupported feature.
+
 `GET /v1/sites/{site_ref}/security/ips-signatures/coverage` and
 `omada_site_ips_signature_coverage` read the site's documented
 `getGridSignature` inventory in at most ten pages of 100 rows. The result

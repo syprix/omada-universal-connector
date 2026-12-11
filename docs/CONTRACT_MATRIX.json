@@ -4238,6 +4238,33 @@
             "platform_difference": "Same operation, permission, field types and required-field set in all three exports. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
             "connector_projection": "One fixed site-bound page=1&pageSize=100 GET. Returns aggregate row counts and top-level field presence/type counts. Endpoint URL, access token and client ID fields are only included in one aggregate intentionally-omitted-known-field count; their values are never read. Array/object interiors and all values/enums/identifiers are never inspected or returned. Unknown keys are counted separately. No claim about installed-device support or server connectivity."
           }
+        },
+        "site_ips_threat_list_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getThreatList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/ips/grid/threat-management",
+            "permission": "Site Insight Manager View Only; Global Threat Manager View Only; Device Config Page View Only; Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "archived": "required boolean; fixed false",
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100",
+              "filters.startTime": "required int64; Unix timestamp in seconds; rolling 24-hour UTC start",
+              "filters.endTime": "required int64; Unix timestamp in seconds; rolling 24-hour UTC end"
+            },
+            "request_body": false,
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOGet Grid Ips Threat with errorCode:int32, msg:string and result grid (totalRows:int64, currentPage/currentSize:int32, data array). Grid and row schemas have no OpenAPI required-field lists. Each successful data row has id:string, time:int64, srcCountry:string, service:string, severity:int32, category:int32 and classification:string, per TP-Link support clarification dated 2026-12-10. currentSize is the requested pageSize, not delivered row count.",
+            "connector_projection": "One fixed first-page read of unarchived records from the last 24 UTC hours. Returns delivered row count, reported total, bounded severity 0–4 counts and redacted invalid/partial counts only. Determines delivered rows from data.length. Never returns IDs, timestamps, countries, service/classification strings, categories or rows. Empty list does not establish IDS/IPS enablement; use the separate getIpsConfig reader.",
+            "manufacturer_clarification": "ER7206 v2.0 IDS/IPS support is documented from firmware 2.1.0 Build 20231220 and on 2.3.6. IDS/IPS-disabled and no-threat responses are identical empty grids. Exact unsupported-feature error remains unconfirmed. This does not constitute a live OC200 site response.",
+            "live_support": "unknown"
+          }
         }
       }
     },
@@ -8420,6 +8447,33 @@
             "platform_difference": "Same operation, permission, field types and required-field set in all three exports. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
             "connector_projection": "One fixed site-bound page=1&pageSize=100 GET. Returns aggregate row counts and top-level field presence/type counts. Endpoint URL, access token and client ID fields are only included in one aggregate intentionally-omitted-known-field count; their values are never read. Array/object interiors and all values/enums/identifiers are never inspected or returned. Unknown keys are counted separately. No claim about installed-device support or server connectivity."
           }
+        },
+        "site_ips_threat_list_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getThreatList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/ips/grid/threat-management",
+            "permission": "Site Insight Manager View Only; Global Threat Manager View Only; Device Config Page View Only; Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "archived": "required boolean; fixed false",
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100",
+              "filters.startTime": "required int64; Unix timestamp in seconds; rolling 24-hour UTC start",
+              "filters.endTime": "required int64; Unix timestamp in seconds; rolling 24-hour UTC end"
+            },
+            "request_body": false,
+            "response_media_type": "*/*",
+            "response": "OperationResponseGridVOGet Grid Ips Threat with errorCode:int32, msg:string and result grid (totalRows:int64, currentPage/currentSize:int32, data array). Grid and row schemas have no OpenAPI required-field lists. Each successful data row has id:string, time:int64, srcCountry:string, service:string, severity:int32, category:int32 and classification:string, per TP-Link support clarification dated 2026-12-10. currentSize is the requested pageSize, not delivered row count.",
+            "connector_projection": "One fixed first-page read of unarchived records from the last 24 UTC hours. Returns delivered row count, reported total, bounded severity 0–4 counts and redacted invalid/partial counts only. Determines delivered rows from data.length. Never returns IDs, timestamps, countries, service/classification strings, categories or rows. Empty list does not establish IDS/IPS enablement; use the separate getIpsConfig reader.",
+            "manufacturer_clarification": "ER7206 v2.0 IDS/IPS support is documented from firmware 2.1.0 Build 20231220 and on 2.3.6. IDS/IPS-disabled and no-threat responses are identical empty grids. Exact unsupported-feature error remains unconfirmed. This does not constitute a live OC200 site response.",
+            "live_support": "unknown"
+          }
         }
       }
     },
@@ -12509,6 +12563,33 @@
             "response": "GridVOIotServerOpenApiVO with totalRows:int64, currentPage/currentSize:int32 and data[] IotServerOpenApiVO. The row contract has 16 documented top-level fields; nine are required. Two array fields and one object field have no usable interior-value contract for this projection.",
             "platform_difference": "Same operation, permission, field types and required-field set in all three exports. Wrapper media type is */* in Hardware/CBC and application/json in ER7212PC.",
             "connector_projection": "One fixed site-bound page=1&pageSize=100 GET. Returns aggregate row counts and top-level field presence/type counts. Endpoint URL, access token and client ID fields are only included in one aggregate intentionally-omitted-known-field count; their values are never read. Array/object interiors and all values/enums/identifiers are never inspected or returned. Unknown keys are counted separately. No claim about installed-device support or server connectivity."
+          }
+        },
+        "site_ips_threat_list_summary": {
+          "documented": true,
+          "live_support": "unknown",
+          "contract_review": {
+            "operation_id": "getThreatList",
+            "method": "GET",
+            "path": "GET /openapi/v1/{omadacId}/sites/{siteId}/ips/grid/threat-management",
+            "permission": "Site Insight Manager View Only; Global Threat Manager View Only; Device Config Page View Only; Site Device Manager View Only",
+            "path_parameters": [
+              "omadacId required",
+              "siteId required"
+            ],
+            "query": {
+              "archived": "required boolean; fixed false",
+              "page": "required int32; fixed to 1",
+              "pageSize": "required int32; fixed to 100",
+              "filters.startTime": "required int64; Unix timestamp in seconds; rolling 24-hour UTC start",
+              "filters.endTime": "required int64; Unix timestamp in seconds; rolling 24-hour UTC end"
+            },
+            "request_body": false,
+            "response_media_type": "application/json",
+            "response": "OperationResponseGridVOGet Grid Ips Threat with errorCode:int32, msg:string and result grid (totalRows:int64, currentPage/currentSize:int32, data array). Grid and row schemas have no OpenAPI required-field lists. Each successful data row has id:string, time:int64, srcCountry:string, service:string, severity:int32, category:int32 and classification:string, per TP-Link support clarification dated 2026-12-10. currentSize is the requested pageSize, not delivered row count.",
+            "connector_projection": "One fixed first-page read of unarchived records from the last 24 UTC hours. Returns delivered row count, reported total, bounded severity 0–4 counts and redacted invalid/partial counts only. Determines delivered rows from data.length. Never returns IDs, timestamps, countries, service/classification strings, categories or rows. Empty list does not establish IDS/IPS enablement; use the separate getIpsConfig reader.",
+            "manufacturer_clarification": "ER7206 v2.0 IDS/IPS support is documented from firmware 2.1.0 Build 20231220 and on 2.3.6. IDS/IPS-disabled and no-threat responses are identical empty grids. Exact unsupported-feature error remains unconfirmed. This does not constitute a live OC200 site response.",
+            "live_support": "unknown"
           }
         }
       }
